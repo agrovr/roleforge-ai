@@ -449,7 +449,7 @@ function DiffResumeDocument({
         <p>{documentName}</p>
         <span>{comparisonHelp}</span>
       </div>
-      <div className="rf-diff-readiness" aria-label="Comparison readiness">
+      {(!hasBefore || !hasAfter || sourceSample) && <div className="rf-diff-readiness" aria-label="Comparison readiness">
         <span className={hasBefore ? "" : "waiting"}>
           <strong>Original</strong>
           {hasBefore ? (sourceSample ? "Sample" : "Ready") : missingSavedSource ? "Not saved" : "Waiting"}
@@ -462,19 +462,19 @@ function DiffResumeDocument({
           <strong>Compare</strong>
           {hasBefore && hasAfter && changedLineCount ? `${changedLineCount} changed lines` : comparisonStatus}
         </span>
-      </div>
-      <section>
-        <h4>Generated change notes</h4>
+      </div>}
+      <details className="change-notes">
+        <summary>{changeLog?.length ?? 0} change {changeLog?.length === 1 ? "note" : "notes"}{changedLineCount ? ` · ${changedLineCount} changed line${changedLineCount === 1 ? "" : "s"}` : ""}</summary>
         {changeLog?.length ? (
           <ul className="rf-resume-change-list">
-            {changeLog.slice(0, 8).map((change, index) => (
+            {changeLog.map((change, index) => (
               <li key={`preview-change-${index}`}>{change}</li>
             ))}
           </ul>
         ) : (
           <p>{isGenerating ? "Change notes are generating with the tailored draft." : "Change notes appear here after a completed tailoring run."}</p>
         )}
-      </section>
+      </details>
       <div className="rf-diff-grid" aria-label="Original and tailored resume comparison">
         <article className="rf-diff-column before">
           <div className="rf-diff-kicker">Original</div>
@@ -2991,7 +2991,6 @@ export default function Page() {
                         : { label: "Review preflight", href: "#preflight", detail: preflightStatusDetail };
   const coverLetterWordCount = countReadableWords(coverLetterText);
   const interviewQuestionCount = interviewPrep.length;
-  const hasGeneratedAssets = Boolean(coverLetterText || interviewQuestionCount);
   const restoredRunOpen = Boolean(restoredHistoryId);
   const previewPanelState = derivePreviewPanelState({
     mode: previewMode,
@@ -3024,23 +3023,6 @@ export default function Page() {
       );
     }
   }, [selectedExportAllowed, selectedExportFormat, selectedFormatLabel]);
-  const generatedAssetSummary = [
-    {
-      label: "Letter",
-      value: coverLetterWordCount ? `${coverLetterWordCount} words` : "Waiting",
-      ready: Boolean(coverLetterWordCount),
-    },
-    {
-      label: "Interview prep",
-      value: interviewQuestionCount ? `${interviewQuestionCount} question${interviewQuestionCount === 1 ? "" : "s"}` : "Waiting",
-      ready: Boolean(interviewQuestionCount),
-    },
-    {
-      label: "State",
-      value: hasGeneratedAssets ? "Ready to use" : "Ready after run",
-      ready: hasGeneratedAssets,
-    },
-  ];
   const accountButtonLabel = signedIn ? accountInitials(accountUser) : "IN";
   const accountImageUrl = signedIn ? accountUser?.imageUrl || "" : "";
   const accountReferenceLabel = accountUser?.reference || "";
@@ -4219,7 +4201,7 @@ export default function Page() {
                   <button className="studio-expand" type="button" aria-pressed={widePreview} onClick={() => setWidePreview(value => !value)}>
                     <RoleForgeIcon name="scan" size={16} /> {widePreview ? "Split view" : "Wide preview"}
                   </button>
-                  <div className="studio-tabs-mini" role="tablist" aria-label="Preview mode">
+                  <div className="studio-tabs-mini" data-ready={Object.values(previewTabState).every(value => value === "Ready")} role="tablist" aria-label="Preview mode">
                     <button
                       className={previewMode === "tailored" ? "active" : ""}
                       id="preview-tab-tailored"
@@ -4279,17 +4261,20 @@ export default function Page() {
                   aria-live="polite"
                   aria-busy={stage === "uploading" || stage === "tailoring" || stage === "exporting"}
                 >
-                  <div className="rf-preview-status" aria-label="Preview status">
-                    {previewStatusItems.map((item, index) => (
-                      <span
-                        className={previewStatusTone(item.value, { uploadState: previewUploadState, mode: previewMode, index })}
-                        key={`${item.label}-${item.value}`}
-                      >
-                        <strong>{item.label}</strong>
-                        {item.value}
-                      </span>
-                    ))}
-                  </div>
+                  <details className="preview-info" key={previewMode}>
+                    <summary>Preview details</summary>
+                    <div className="rf-preview-status" aria-label="Preview status">
+                      {previewStatusItems.map((item, index) => (
+                        <span
+                          className={previewStatusTone(item.value, { uploadState: previewUploadState, mode: previewMode, index })}
+                          key={`${item.label}-${item.value}`}
+                        >
+                          <strong>{item.label}</strong>
+                          {item.value}
+                        </span>
+                      ))}
+                    </div>
+                  </details>
                   {previewUploadError ? <div className="rf-preview-alert">{previewUploadError}</div> : null}
                   <MiniResumeDocument
                     text={previewMode === "original" ? sourcePreviewText : result?.tailored_text}
@@ -4312,25 +4297,20 @@ export default function Page() {
               <section className="studio-card" id="suggestions">
                 <div className="studio-card-head">
                   <div>
-                    <div className="eyebrow">AI suggestions</div>
-                    <h2 className="panel-title">{suggestionCards.length || "No"} changes for your review</h2>
+                    <h2 className="panel-title">Review suggestions</h2>
                   </div>
-                  <span className="suggestion-review-status">{suggestionReviewSummary}</span>
+                  <span role="status" className="suggestion-review-status">{suggestionReviewSummary}</span>
                 </div>
                 <div className="suggestion-list">
-                  {suggestionCards.length ? suggestionCards.map((suggestion) => {
+                  {suggestionCards.length ? suggestionCards.map((suggestion, index) => {
                     const decision = reviewDecisions[suggestion.id];
                     return (
                       <article className={`suggestion${decision ? ` ${decision}` : ""}`} key={suggestion.id}>
                         <div className="suggestion-head">
-                          <span className={`suggestion-tag ${suggestion.tone === "good" ? "good" : suggestion.tone === "warn" ? "warn" : ""}`}>{suggestion.label}</span>
-                          <span className="suggestion-meta">{suggestion.meta}</span>
-                          {decision ? (
-                            <span className={`suggestion-decision ${decision}`}>
-                              <RoleForgeIcon name={decision === "reviewed" ? "check" : "edit"} size={12} />
-                              {decision === "reviewed" ? "Reviewed" : "Needs edit"}
-                            </span>
-                          ) : null}
+                          <span>{suggestion.kind === "change" ? `Change ${index + 1}` : suggestion.label}</span>
+                          <button type="button" onClick={() => openPreviewMode(suggestion.kind === "change" ? "diff" : "tailored")}>
+                            {suggestion.kind === "change" ? "View changes" : "View draft"}
+                          </button>
                         </div>
                         <div className="suggestion-body">
                           <div className="suggestion-after">{suggestion.after}</div>
@@ -4342,7 +4322,7 @@ export default function Page() {
                             aria-pressed={decision === "reviewed"}
                             onClick={() => markReviewDecision(suggestion.id, "reviewed")}
                           >
-                            <RoleForgeIcon name="check" size={12} />Reviewed
+                            <RoleForgeIcon name="check" size={12} />{decision === "reviewed" ? "Reviewed" : "Mark reviewed"}
                           </button>
                           <button
                             className="btn btn-soft btn-sm suggestion-decision-button edit"
@@ -4351,9 +4331,6 @@ export default function Page() {
                             onClick={() => markReviewDecision(suggestion.id, "edit")}
                           >
                             <RoleForgeIcon name="edit" size={12} />Needs edit
-                          </button>
-                          <button className="btn btn-soft btn-sm" type="button" onClick={() => openPreviewMode(suggestion.kind === "change" ? "diff" : "tailored")}>
-                            {suggestion.kind === "change" ? "View changes" : "View draft"}
                           </button>
                         </div>
                       </article>
@@ -4437,22 +4414,13 @@ export default function Page() {
             <section className="studio-card" id="assets">
               <div className="studio-card-head">
                 <div>
-                  <div className="eyebrow">Generated assets</div>
-                  <h2 className="panel-title">Cover letter · interview prep</h2>
+                  <h2 className="panel-title">Application materials</h2>
                 </div>
                 {assetCopyState ? <span className="copy-state generated-copy-state" role="status">{assetCopyState}</span> : null}
               </div>
-              <div className="generated-summary" aria-label="Generated asset status">
-                {generatedAssetSummary.map((item) => (
-                  <span className={item.ready ? "ready" : ""} key={`${item.label}-${item.value}`}>
-                    <strong>{item.label}</strong>
-                    {item.value}
-                  </span>
-                ))}
-              </div>
               <div className={`generated-grid rf-generated-grid${coverRailActive ? " focus-cover" : interviewRailActive ? " focus-interview" : ""}`}>
                 <article className={`generated-card ${coverRailActive ? "active" : ""}${coverLetterText ? " filled" : ""}`} id="cover-letter">
-                  <div className="generated-head"><RoleForgeIcon name="mail" size={14} /> Cover letter</div>
+                  <div className="generated-head"><RoleForgeIcon name="mail" size={14} /> Cover letter{coverLetterWordCount > 0 && <small>{coverLetterWordCount} words</small>}</div>
                   <div
                     className={`generated-body${coverLetterText ? " generated-scroll" : ""}`}
                     id="generated-cover-letter-copy"
@@ -4471,11 +4439,16 @@ export default function Page() {
                   </div>
                 </article>
                 <article className={`generated-card ${interviewRailActive ? "active" : ""}${interviewPrep.length ? " filled" : ""}`} id="interview-prep">
-                  <div className="generated-head"><RoleForgeIcon name="briefcase" size={14} /> Likely interview questions</div>
+                  <div className="generated-head"><RoleForgeIcon name="briefcase" size={14} /> Interview prep{interviewQuestionCount > 0 && <small>{interviewQuestionCount} {interviewQuestionCount === 1 ? "question" : "questions"}</small>}</div>
                   {interviewPrep.length ? (
                     <ul className="generated-list" id="generated-interview-prep-copy">
-                      {interviewPrep.slice(0, 5).map((item, index) => (
-                        <li key={`${item.question}-${index}`}><strong>{item.question}</strong><span>{item.answer_bullets.slice(0, 3).join(" · ")}</span></li>
+                      {interviewPrep.map((item, index) => (
+                        <li key={`${item.question}-${index}`}>
+                          <details>
+                            <summary>{item.question}</summary>
+                            <ul>{item.answer_bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul>
+                          </details>
+                        </li>
                       ))}
                     </ul>
                   ) : (

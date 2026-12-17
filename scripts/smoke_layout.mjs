@@ -459,6 +459,9 @@ const PAGE_CHECKS = [
       ".studio-tabs-mini button",
       ".preview-tab-state",
       ".rf-preview-status span",
+      ".suggestion-review-status",
+      ".suggestion-actions button",
+      ".generated-list summary",
       ".rf-intake-card-header",
       ".rf-file-drop strong",
       ".history-actions .ghost-button",
@@ -1096,6 +1099,32 @@ async function evaluateLayout(send, baseUrl, page, width, options = {}) {
           opacity,
         });
       }
+    }
+
+    // A restored document can fit its box while still being illegible in dark mode.
+    const paper = document.querySelector("#preview-panel .rf-resume-paper");
+    if (paper) {
+      const luminance = (rgb) => {
+        const channels = rgb.match(/[0-9.]+/g).slice(0, 3).map(value => {
+          const c = Number(value) / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+      };
+      const background = luminance(getComputedStyle(paper).backgroundColor);
+      for (const line of paper.querySelectorAll("h3, h4, p, li")) {
+        if (!line.getClientRects().length) continue;
+        const ink = luminance(getComputedStyle(line).color);
+        const ratio = (Math.max(ink, background) + 0.05) / (Math.min(ink, background) + 0.05);
+        if (ratio < 4.5) {
+          failures.push({ selector: ".rf-resume-paper " + line.localName, reason: "low-document-contrast", ratio });
+          break;
+        }
+      }
+    }
+    const counter = document.querySelector(".suggestion-review-status");
+    if (counter && counter.offsetHeight > 2 * parseFloat(getComputedStyle(counter).lineHeight) + 2) {
+      failures.push({ selector: ".suggestion-review-status", reason: "review-count-wrapped" });
     }
 
     for (const selector of textFitSelectors) {
@@ -1829,6 +1858,8 @@ async function evaluateHistoryRestore(send, baseUrl) {
             "Layout smoke improved keyword coverage"
           ],
           suggestions: ["Review the restored draft before exporting"],
+          cover_letter: "Dear hiring team, I would like to bring my experience in sales and customer support to your store.",
+          interview_prep: [{ question: "How do you recommend products to a first-time customer?", answer_bullets: ["Ask about fit and budget.", "Explain the trade-offs."] }],
           ats_before: { issues: [] },
           ats_after: { issues: [] }
         }
