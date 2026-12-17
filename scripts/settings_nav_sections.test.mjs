@@ -25,7 +25,7 @@ test("settings section nav can filter by common account tasks", () => {
   assert.match(settingsNav, /type="search"/);
   assert.match(settingsNav, /ref=\{searchInputRef\}/);
   assert.match(settingsNav, /onKeyDown=\{onSearchKeyDown\}/);
-  assert.match(settingsNav, /placeholder="Billing, exports, saved projects\.\.\."/);
+  assert.match(settingsNav, /placeholder="Search settings"/);
   assert.match(settingsNav, /settings-section-search/);
   assert.match(settingsNav, /settings-section-clear/);
   assert.match(settingsNav, /aria-label="Clear settings search"/);

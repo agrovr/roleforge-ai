@@ -76,6 +76,18 @@ html.rf-polish-ready :where(.landing-page) :is(.steps, .faq-grid, .cta-band)[dat
   :where(.landing-page).page-shell > #final-cta { contain-intrinsic-size: auto 492px; }
 }
 
+/* Let the browser measure the editorial columns before anchor navigation.
+   Very narrow phones also wrap cards too variably for a shared estimate. */
+.landing-page.page-shell > #pricing { content-visibility: visible; }
+@media (min-width: 901px) {
+  .landing-page.page-shell > #features { content-visibility: visible; }
+}
+@media (max-width: 360px) {
+  .landing-page.page-shell > :is(#templates, #features, #faq, #final-cta),
+  .landing-page.page-shell #templates .template-card { content-visibility: visible; }
+  .landing-page.page-shell > #studio { contain-intrinsic-size: auto 1910px; }
+}
+
 :where(.landing-page).page-shell {
   position: relative;
   z-index: 2;
@@ -230,7 +242,6 @@ html.rf-polish-ready :where(.landing-page) :is(.steps, .faq-grid, .cta-band)[dat
   position: relative;
   z-index: 2;
   max-width: 100%;
-  animation: rise-in 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 :where(.landing-page) .hero-trust {
@@ -318,7 +329,11 @@ html.rf-polish-ready :where(.landing-page) :is(.steps, .faq-grid, .cta-band)[dat
   place-items: center;
   overflow: hidden;
   isolation: isolate;
-  animation: rise-in 760ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.landing-page) .hero-copy { animation: rise-in 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  :where(.landing-page) .hero-stage { animation: rise-in 760ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 }
 
 :where(.landing-page) .hero-stage::before {

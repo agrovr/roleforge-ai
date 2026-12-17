@@ -38,7 +38,7 @@ test("support page provides signed-in account-linked request flow", () => {
   assert.match(supportPage, /title: "Support"/);
   assert.match(supportPage, /canonical: "\/support"/);
   assert.match(supportPage, /account, billing, privacy, export/);
-  assert.match(supportPage, /Send a request with real context/);
+  assert.match(supportPage, /How can we help\?/);
   assert.match(supportPage, /Signed-in requests are saved to your account/);
   assert.match(supportPage, /Each request gets an RF reference/);
   assert.doesNotMatch(supportPage, /support-category-row|Prefill request/);

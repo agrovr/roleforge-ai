@@ -10,15 +10,18 @@ test("background resume sheets use the compact decorative preview path", () => {
   assert.match(preview, /detail === "decorative" \? decorativeSectionsFor\(sections\) : sections/);
   assert.match(preview, /aria-hidden=\{detail === "decorative" \? true : undefined\}/);
 
-  const decorativeCalls = page.match(/<ResumePreview detail="decorative"/g) ?? [];
-  assert.equal(decorativeCalls.length, 3);
-  assert.match(page, /resume-card resume-card-back-l[\s\S]*?<ResumePreview detail="decorative"/);
-  assert.match(page, /resume-card resume-card-back-r[\s\S]*?<ResumePreview detail="decorative"/);
-  assert.match(page, /resume-card back"><ResumePreview detail="decorative"/);
+  const closing = page.slice(page.indexOf("function CTABand"), page.indexOf("export default async function Landing"));
+  assert.doesNotMatch(closing, /<ResumePreview/);
+  assert.match(closing, /<PaperSwift/);
+  assert.match(closing, /className="cta-visual" aria-hidden="true"/);
 });
 
 test("front-facing, template, and studio previews remain fully detailed", () => {
-  assert.match(page, /resume-card resume-card-front[\s\S]*?<ResumePreview variant="essential" highlight \/>/);
+  const proof = readFileSync("app/components/ResumeProof.tsx", "utf8");
+  assert.match(page, /<ResumeProof \/>/);
+  assert.match(proof, /"Original", "Tailored"/);
+  assert.equal(proof.match(/24%/g)?.length, 2, "both versions preserve the measured outcome");
+  assert.doesNotMatch(proof, /fetch\(|<ResumePreview/);
   assert.match(page, /resumePreview=\{<ResumePreview highlight \/>\}/);
   assert.match(page, /<ResumePreview variant=\{template\.variant\} name=\{template\.previewName\} role=\{template\.previewRole\} \/>/);
 });

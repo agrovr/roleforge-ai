@@ -1,0 +1,39 @@
+.format-dialog {position:fixed;inset:0;margin:auto;padding:0;width:min(660px,94vw);height:min(940px,92dvh);max-height:94dvh;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink-0)}
+.format-dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.format-dialog::backdrop {background:#0c1639a8;backdrop-filter:blur(6px)}
+body:has(.format-dialog[open]) {overflow:hidden}
+.format-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px}
+.format-toolbar h3 {font:500 23px var(--font-fraunces),serif;margin:0}
+.format-toolbar small {font:500 13px var(--font-inter),sans-serif;color:var(--ink-2)}
+.format-toolbar button {font-size:21px;min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--action);cursor:pointer}
+.format-toolbar .format-use {background:var(--action);color:var(--action-text);font-size:14px;padding-inline:14px}
+.format-sheet {container-type:inline-size;overflow:auto;background:white;overscroll-behavior:contain}
+html[data-theme] :is(.studio-first-guide,.format-dialog) .r-doc {
+  --print-size:3.8cqw;--title:8.8cqw;--margin:8%;
+  display:block;aspect-ratio:auto;overflow:visible;height:auto;background:white;color:#303640;
+  padding:var(--margin);font:400 var(--print-size)/1.38 Arial,sans-serif;
+}
+html[data-theme] .format-sheet .r-doc {--print-size:clamp(12px,2.15cqw,15px);--title:clamp(24px,4.6cqw,32px)}
+html[data-theme] :is(.studio-first-guide,.format-dialog) .r-doc {
+  &.professional {--title:2.4em;--margin:9%}
+  &.technical {--print-size:3.55cqw;--margin:6%;line-height:1.26}
+  &.compact {--print-size:3.4cqw;--margin:5%;--title:2em;line-height:1.22}
+  &.impact {--title:2.55em}
+  &:is(.academic,.editorial,.executive) {font-family:Georgia,serif;--margin:9%;line-height:1.45}
+  &.editorial .r-name {font-style:italic;font-size:2.55em}
+  &.executive .r-name {font-size:2.4em}
+  & .r-header {margin-bottom:1.25em}
+  & .r-name {line-height:1.05;font-family:inherit;font-weight:700;font-size:var(--title);color:var(--resume-accent)}
+  & .r-role {font:inherit;font-size:1.1em;color:#303640;margin:.25em 0}
+  & .r-contact {font:inherit;font-size:.84em;color:#555e69}
+  & .r-section-title {font:inherit;font-size:1.05em;font-weight:700;color:var(--resume-accent);margin:0 0 .38em}
+  & .r-section {margin:0 0 1em}
+  & :is(.r-copy,.r-bullet,.r-skill,.r-job-org,.r-job-title,.r-job-date) {font:inherit;background:none;color:#303640}
+  & .r-job-head {font:inherit;gap:.5em;flex-wrap:wrap}
+  & .r-job-title {font-weight:bold}
+  & .r-job-date {font-size:.9em}
+  & .r-skills {gap:.3em .65em}
+  & .r-skill::after {margin-inline-start:.6em}
+  & .r-copy {margin:0}
+}
+html[data-theme] :is(.studio-first-guide,.format-dialog) .format-sheet .r-doc:is(.compact,.technical) {--print-size:clamp(12px,2cqw,14px)}

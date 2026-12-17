@@ -1,4 +1,4 @@
-/* Final Claude palette, applied as surfaces migrate. */
+/* Base semantic colors. The shared editorial theme loads after these defaults. */
 :is(.landing-page, .studio-auth-shell, .templates-page-shell, .pricing-page, .login-page, .home-page, .rf-studio-page, .rf-settings-page, .help-hub-page, .rf-admin-page, .public-info-page) {
   --bg: #f6eee1;
   --bg-alt: #e9e0cc;

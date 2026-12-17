@@ -9,10 +9,11 @@ const stylesheet = [
 ].join("\n");
 
 test("landing preview artwork stays concise for assistive technology", () => {
-  assert.match(
-    landing,
-    /className="hero-stage"\s*role="img"\s*aria-label="Layered resume previews showing structure, keyword, and export guidance"/s,
-  );
+  const proof = readFileSync("app/components/ResumeProof.tsx", "utf8");
+  assert.match(landing, /<ResumeProof \/>/);
+  assert.match(proof, /role="group" aria-label="Compare sample resume edits"/);
+  assert.match(proof, /aria-pressed=/);
+  assert.match(proof, /aria-live="polite"/);
   assert.match(landing, /className="template-thumb" aria-hidden="true"/);
   assert.match(landing, /className="cta-visual" aria-hidden="true"/);
 });

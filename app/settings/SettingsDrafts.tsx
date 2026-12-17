@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { FormatDialog, type FormatViewer } from "../components/FormatDialog";
 import { useRouter } from "next/navigation";
 import { APPLICATION_STATUS_OPTIONS } from "../lib/applicationStatus";
 import { RESUME_TEMPLATES, getResumeTemplate, resumeTemplateStudioHref } from "../lib/resumeTemplates";
@@ -34,6 +35,11 @@ export function SettingsDraftProvider({ fields, saveAction, children }: {
   const saving = useRef(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice || busy || Object.keys(errors).length) return;
+    const timer = window.setTimeout(() => setNotice(""), 4500);
+    return () => window.clearTimeout(timer);
+  }, [notice, busy, errors]);
   const router = useRouter();
   const changes = settingsChanges(baseline, draft);
   const dirty = changes.length > 0;
@@ -83,7 +89,7 @@ export function SettingsDraftProvider({ fields, saveAction, children }: {
   }
   return <Context.Provider value={{ baseline, draft, busy, errors, change, save }}><div className="rf-settings-page">
     {children}
-    <aside className={`settings-save-bar${dirty || Object.keys(errors).length ? " has-changes" : ""}`} aria-label="Settings changes" aria-busy={busy}>
+    <aside className={`settings-save-bar${dirty || Object.keys(errors).length ? " has-changes" : ""}`} hidden={!dirty && !notice && !busy && !Object.keys(errors).length} aria-label="Settings changes" aria-busy={busy}>
       <div role="status" aria-live="polite">{busy ? "Saving changes…" : notice || (dirty ? `${changes.length} unsaved ${changes.length === 1 ? "change" : "changes"}` : "No unsaved changes")}</div>
       {Object.keys(errors).length > 0 && <div role="alert">{Object.entries(errors).map(([key, error]) => <p key={key}>{fields.find((field) => field.key === key)?.label ?? "Save"}: {error}</p>)}</div>}
       {dirty && <>
@@ -122,8 +128,14 @@ export function SettingsDraftProject({ projectId, children }: { projectId: strin
 
 export function SettingsDraftTemplates() {
   const { baseline, draft, busy, change, save } = useDraft();
+  const viewer = useRef<FormatViewer>(null);
   const selectedTemplate = getResumeTemplate(String(draft.template));
   return <>
+    <div className="direction-summary">
+      <strong>{selectedTemplate.name}</strong>
+      <button type="button" aria-haspopup="dialog" disabled={busy} onClick={() => viewer.current?.open(selectedTemplate.slug)}>Preview formats ↗</button>
+    </div>
+    <FormatDialog ref={viewer} formats={RESUME_TEMPLATES} onSelect={slug => change("template", slug)} />
     <div className="settings-direction-list" role="group" aria-label="Default resume direction">
       {RESUME_TEMPLATES.map((template) => (
         <button key={template.slug} type="button" disabled={busy}

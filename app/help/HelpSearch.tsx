@@ -1,5 +1,6 @@
 "use client";
 
+import { PaperScene } from "../components/PaperScene";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -49,55 +50,61 @@ export function HelpSearch({ quickLinks, helpSections }: HelpSearchProps) {
 
   return (
     <section className="help-search-shell" aria-label="Search RoleForge help">
-      <div className="help-search-card">
-        <div className="help-search-intro">
-          <span aria-hidden="true"><RoleForgeIcon name="scan" size={16} /></span>
-          <div>
-            <strong>Find the right route</strong>
-            <small>Search topics, pages, and support paths.</small>
+      <section className="legal-hero help-hero" aria-labelledby="help-title">
+        <div className="help-search-card">
+          <div className="help-search-intro">
+            <div className="eyebrow">Help center</div>
+            <h1 id="help-title">What do you <em>need?</em></h1>
           </div>
-        </div>
-        <label className="help-search-field">
-          <span>Search help</span>
+          <label className="help-search-field">
+            <RoleForgeIcon name="search" size={20} />
+            <span className="sr-only">Search help</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search billing, exports, saved projects, account..."
+            placeholder="Search topics and actions"
             aria-describedby="help-search-results"
           />
         </label>
         <div className="help-search-meta" id="help-search-results" role="status">
-          <RoleForgeIcon name="scan" size={15} />
+
           <span>{resultLabel}</span>
         </div>
-      </div>
+        </div>
+        <PaperScene scene="help" />
+      </section>
 
       {hasResults ? (
-        <>
+        <div className="help-matches">
           {matchingLinks.length ? (
             <nav className="help-quick-grid" aria-label="Help quick links">
+              <h2>Quick links</h2>
               {matchingLinks.map((item) => <HelpQuickCard item={item} key={item.href} />)}
             </nav>
           ) : null}
 
           {matchingSections.length ? (
             <section className="legal-grid" aria-label="Help topics">
+              <h2>Help topics</h2>
               {matchingSections.map((section) => (
                 <article className="legal-card" key={section.title}>
-                  <h2>{section.title}</h2>
+                  <details key={normalizedQuery} open={Boolean(normalizedQuery)}>
+                    <summary>{section.title}</summary>
                   {section.body.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}
+                  </details>
                 </article>
               ))}
             </section>
           ) : null}
-        </>
+        </div>
       ) : (
         <div className="help-search-empty" role="status">
           <strong>No matching help topic</strong>
-          <span>Try account, export, billing, template, saved project, or send a support request with the current context attached.</span>
+          <span>Try a shorter phrase like “billing” or “export”.</span>
+          <button type="button" onClick={() => setQuery("")}>Clear search</button>
           <Link className="btn btn-soft btn-sm" href="/support?category=workflow&subject=Help+center+question&context=%2Fhelp#request">
             Contact support <RoleForgeIcon name="mail" size={13} />
           </Link>

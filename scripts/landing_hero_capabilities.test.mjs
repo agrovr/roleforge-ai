@@ -14,9 +14,10 @@ assert.notEqual(mobileGuardEnd, -1, "final mobile landing guardrail boundary is 
 const mobileGuard = stylesheet.slice(mobileGuardStart, mobileGuardEnd);
 
 test("landing hero explains the four real workflow steps without outcome claims", () => {
-  assert.match(landingPage, /aria-label="The RoleForge workflow"/);
-  for (const copy of ["DOCX, PDF, or TXT", "Job text or public URL", "Fit, gaps, formatting", "Clean PDF draft"]) assert.ok(landingPage.includes(copy));
-  assert.match(landingPage, /You review every change/);
+  const hero = landingPage.slice(landingPage.indexOf("function Hero"), landingPage.indexOf("function HowItWorks"));
+  for (const copy of ["your resume", "job description", "Review the edits", "export a PDF"]) assert.ok(hero.includes(copy));
+  assert.match(hero, /href=\{studioHref\}/);
+  assert.doesNotMatch(hero, /guaranteed|interview rate/i);
 });
 
 test("landing hero capability rhythm is deterministic across desktop and phones", () => {

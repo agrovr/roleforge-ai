@@ -1,0 +1,18 @@
+.studio-sky {
+  display:block; position:relative; isolation:isolate; overflow:hidden;
+  background:#cedbff; color:#142349; pointer-events:none;
+}
+.studio-sky > svg:first-child {display:block;position:absolute;inset:0;width:100%;height:100%}
+.studio-sky .sky-sun {fill:#fff0cb}
+.studio-sky > .paper-swift {display:block;position:absolute;top:5%;left:15%;width:62%;height:54%;color:#b3431f}
+html[data-theme="dark"] .studio-sky {background:#192448}
+html[data-theme="dark"] .studio-sky .sky-sun {fill:#e4eaff}
+html[data-theme="dark"] .studio-sky > .paper-swift {color:#ffbc8e}
+@media(prefers-reduced-motion:no-preference){
+  .studio-sky :is(.sky-near,.sky-far,.paper-swift) {transition:transform .85s cubic-bezier(.16,.76,.23,1)}
+  .studio-sky .sky-near {animation:ridge-rise .85s ease-out}
+  :is(.home-greeting,.rf-file-drop):is(:hover,:focus-within,.active) .studio-sky .paper-swift {transform:translate(9%,-6%) rotate(-5deg)}
+  :is(.home-greeting,.rf-file-drop):is(:hover,:focus-within,.active) .sky-near {transform:translateX(-14px)}
+  :is(.home-greeting,.rf-file-drop):is(:hover,:focus-within,.active) .sky-far {transform:translateX(8px)}
+  @keyframes ridge-rise {from {translate:0 42px}}
+}

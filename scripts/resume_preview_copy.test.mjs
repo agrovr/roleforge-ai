@@ -21,7 +21,7 @@ test("public template preview names are deliberate sample identities", () => {
     assert.doesNotMatch(previewSources, new RegExp(staleName));
   }
 
-  for (const previewName of ["Avery Stone", "Noor Vale", "Mina Okafor", "Iris Calder", "Rafael Ko", "Elena Voss"]) {
+  for (const previewName of ["Avery Stone", "Camille Hart", "Mina Okafor", "Iris Calder", "Rafael Ko", "Elena Voss"]) {
     assert.match(previewSources, new RegExp(previewName));
   }
 });

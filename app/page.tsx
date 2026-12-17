@@ -1,4 +1,9 @@
+import { PaperSwift } from "./components/PaperSwift";
+import { ResumeProof } from "./components/ResumeProof";
 import "./landing.css";
+import "./landing-story.css";
+import { Flight, Lookbook } from "./components/Flight";
+import { resumeTemplateEntryHref } from "./lib/resumeTemplates";
 import HomePage from "./home/page";
 
 import NextLink from "next/link";
@@ -243,159 +248,59 @@ function Hero({ studioHref }: Pick<LandingLinks, "studioHref">) {
   return (
     <section className="hero" id="top" tabIndex={-1}>
       <div className="hero-copy">
-        <div className="hero-trust">
-          <span className="badge">New</span>
-          <span>AI-assisted resume tailoring for focused applications</span>
+        <div className="proof-heading">
+          <div className="hero-trust proof-label">AI resume studio</div>
+          <h1 className="display h1">Your experience,<br /><span className="swift-title"><em>in focus.</em><PaperSwift /></span></h1>
         </div>
-        <h1 className="display h1">
-          <span className="hero-line">The resume that</span><br />
-          <span className="italic underline-brand">actually fits</span>{" "}<br />
-          <span className="hero-line">the role.</span>
-        </h1>
-        <p className="hero-sub">
-          Upload your resume, point at the role, and read the structure and keyword signals side by side. You review every change before a cleaner draft leaves the workspace.
-        </p>
-        <div className="hero-ctas">
-          <Link className="btn btn-brand btn-lg" href={studioHref}>
-            Build my resume <RoleForgeIcon name="arrow" size={14} />
-          </Link>
-          <a className="btn btn-ghost btn-lg" href="#how">See how it works</a>
-        </div>
-        <p className="hero-free-note">Free to start · No credit card · PDF export on the free plan</p>
-        <ol className="hero-workflow" aria-label="The RoleForge workflow">
-          {[
-            ["Upload", "DOCX, PDF, or TXT"],
-            ["Target", "Job text or public URL"],
-            ["Review", "Fit, gaps, formatting"],
-            ["Export", "Clean PDF draft"],
-          ].map(([label, detail], index) => (
-            <li key={label}><span className="hero-workflow-step">Step 0{index + 1}</span><strong>{label}</strong><span>{detail}</span></li>
-          ))}
-        </ol>
-      </div>
-
-      <div
-        className="hero-stage"
-        role="img"
-        aria-label="Layered resume previews showing structure, keyword, and export guidance"
-      >
-        <div className="resume-card resume-card-back-l">
-          <ResumePreview detail="decorative" variant="technical" name="Noor Vale" role="Software Engineer" />
-        </div>
-        <div className="resume-card resume-card-front">
-          <ResumePreview variant="essential" highlight />
-        </div>
-        <div className="resume-card resume-card-back-r">
-          <ResumePreview detail="decorative" variant="editorial" name="Mina Okafor" role="Product Designer" />
-        </div>
-
-        <div className="hero-badge b-score">
-          <div className="b-icon"><RoleForgeIcon name="check" size={16} /></div>
-          <div>
-            <div>Structure review</div>
-            <div className="b-meta">Common formatting signals</div>
+        <div className="proof-intro">
+          <p className="hero-sub">
+            Turn your resume and a job description into a tailored draft. Review the edits and export a PDF.
+          </p>
+          <div className="hero-ctas">
+            <Link className="btn btn-brand btn-lg" href={studioHref}>
+              Build my resume <RoleForgeIcon name="arrow" size={16} />
+            </Link>
+            <a className="btn btn-ghost btn-lg" href="#how">See how it works</a>
           </div>
-        </div>
-        <div className="hero-badge b-keyword">
-          <div className="b-icon"><RoleForgeIcon name="sparkle" size={16} /></div>
-          <div>
-            <div>Keyword guidance</div>
-            <div className="b-meta">Matched and missing terms</div>
-          </div>
-        </div>
-        <div className="hero-badge b-ats">
-          <div className="b-icon"><RoleForgeIcon name="scan" size={16} /></div>
-          <div>
-            <div>Export workflow</div>
-            <div className="b-meta">Review before download</div>
-          </div>
+          <p className="hero-free-note">Free to start · No credit card required</p>
         </div>
       </div>
-    </section>
-  );
-}
-
-function RoleStrip() {
-  return (
-    <section className="logos" aria-label="RoleForge focus areas">
-      <div className="logos-inner">
-        <div className="logos-label">Built for focused applications across roles</div>
-        <div className="logos-row">
-          <span className="l-bold">Product</span>
-          <span>Operations</span>
-          <span className="l-mono">Engineering</span>
-          <span>Design</span>
-          <span className="l-bold">Analytics</span>
-          <span>Support</span>
-          <span className="l-mono">Leadership</span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ReviewExample() {
-  return (
-    <section className="section section-alt" id="example" aria-labelledby="example-title">
-      <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="eyebrow">The review</div>
-            <h2 className="display h2" id="example-title">You see the change. <em>Then</em> you decide.</h2>
-          </div>
-          <p className="lede">Compare the original wording with a suggested draft before exporting your resume.</p>
-        </div>
-        <div className="review-example-grid">
-          <article>
-            <header><h3>Your original</h3><span>Kept visible</span></header>
-            <p>Responsible for launch coordination and working with different teams on product releases.</p>
-            <ul><li>Opens with a responsibility</li><li>The action is buried in “coordination”</li><li>“Launch” and “releases” overlap</li></ul>
-          </article>
-          <article className="review-example-draft">
-            <header><h3>Suggested draft</h3><span>Awaiting your review</span></header>
-            <p><mark>Coordinated product launches</mark> across teams.</p>
-            <ul><li>Leads with the action</li><li>Keeps the cross-team scope</li><li>Uses only details in the original</li></ul>
-          </article>
-        </div>
-        <p className="review-example-caption">Illustrative example. Your draft uses your own resume and target role.</p>
-      </div>
+      <ResumeProof />
     </section>
   );
 }
 
 function HowItWorks() {
   const steps = [
-    ["upload", "Upload your resume", "Drop in a DOCX, PDF, or TXT resume. RoleForge reads the current structure, headings, and content before generating changes."],
-    ["target", "Paste the job", "Drop in the role description or use a public posting URL, then add optional company context when useful."],
-    ["sparkle", "Review & tailor", "See fit signals, missing terms, formatting notes, and generated changes in a single review flow."],
-    ["download", "Export & apply", "Download a clean PDF after the generated result and notes look ready for your own review."],
+    ["upload", "Upload your resume", "Start with a PDF, DOCX, or TXT file. RoleForge reads your experience and how you've organized it."],
+    ["target", "Choose a role", "Paste the job description or a public posting link. Add company details if they matter to the role."],
+    ["sparkle", "Review the edits", "Compare the draft with your original. Check missing skills and keep the wording that sounds like you."],
+    ["download", "Export & apply", "Download a PDF for your application. Premium also includes editable DOCX and plain text files."],
   ] as const;
 
   return (
     <section className="section" id="how">
       <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="eyebrow">How it works</div>
-            <h2 className="display h2">Four steps. <span className="italic">One</span> tailored resume.</h2>
+        <Flight>
+          <div className="eyebrow">How it works</div>
+          <h2>From first draft <br />to <em>takeoff.</em></h2>
+          <div className="steps">
+            <div className="steps-track" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            {steps.map(([icon, title, text], index) => (
+              <article className="step" key={title}>
+                <input type="radio" name="flight" value={index} defaultChecked={index===0} aria-label={title} aria-describedby={"phase-"+index} />
+                <div className="step-num">{String(index + 1).padStart(2, "0")}</div>
+                <div className="step-icon"><RoleForgeIcon name={icon} size={18} /></div>
+                <h3 className="step-title">{title}</h3>
+                <p id={"phase-"+index}>{text}</p>
+              </article>
+            ))}
           </div>
-          <p className="lede">Drop your resume, point at the role, review the suggested changes, and export a cleaner draft from the same workspace.</p>
-        </div>
-        <div className="steps">
-          <div className="steps-track" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-          {steps.map(([icon, title, text], index) => (
-            <article className="step" key={title}>
-              <div className="step-num">{String(index + 1).padStart(2, "0")}</div>
-              <div className="step-icon"><RoleForgeIcon name={icon} size={18} /></div>
-              <h3 className="step-title">{title}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
-        </div>
+        </Flight>
       </div>
     </section>
   );
@@ -405,12 +310,9 @@ function StudioPreview({ studioHref }: Pick<LandingLinks, "studioHref">) {
   return (
     <section className="dash-section" id="studio">
       <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="eyebrow">The studio</div>
-            <h2 className="display h2">Everything you need.{" "}<br /><span className="italic">Nothing</span> you don&apos;t.</h2>
-          </div>
-          <p className="lede">A focused workspace that shows your resume, the job, and generated suggestions side-by-side. Fit signals, gaps, and export controls stay in one calm panel.</p>
+        <div className="story-title">
+          <h2>Try the <em>studio.</em></h2>
+          <p>Explore a sample project, check the edits and preview the export. Nothing here changes your files.</p>
         </div>
         <DeferredLandingStudioDemo
           studioHref={studioHref}
@@ -421,39 +323,32 @@ function StudioPreview({ studioHref }: Pick<LandingLinks, "studioHref">) {
   );
 }
 
-function Templates() {
+function Templates({ signedIn }: Pick<LandingLinks, "signedIn">) {
   const templates = RESUME_TEMPLATES.filter((template) => template.featured);
 
   return (
     <section className="templates" id="templates">
-      <div className="templates-head">
-        <div className="section-head">
-          <div>
-            <div className="eyebrow">Templates</div>
-              <h2 className="display h2">Resume formats.{" "}<br /><span className="italic">Beautifully</span> simple.</h2>
-          </div>
-          <p className="lede">Browse the visual directions RoleForge can carry into cleaner resume exports. Pick a direction before opening the studio.</p>
-        </div>
+      <div className="story-title">
+        <h2>Find your <em>format.</em></h2>
+        <Link href="/templates">All templates <RoleForgeIcon name="arrow" size={16} /></Link>
       </div>
-      <div className="templates-row" aria-label="Featured resume templates">
-        {templates.map((template) => (
-          <article className="template-card" aria-labelledby={`landing-template-${template.slug}`} key={template.slug}>
-            <div className="template-thumb" aria-hidden="true">
-              <ResumePreview variant={template.variant} name={template.previewName} role={template.previewRole} />
-            </div>
-            <div className="template-info">
-              <div>
-                {template.recommended ? <small>Recommended default</small> : null}
-                <h3 className="template-name" id={`landing-template-${template.slug}`}>{template.name}</h3>
+      <Lookbook labels={templates.map(template => template.name)}>
+        <div className="templates-row" aria-label="Featured resume templates">
+          {templates.map((template) => (
+            <article className="template-card" aria-labelledby={`landing-template-${template.slug}`} key={template.slug}>
+              <div className="template-thumb" aria-hidden="true">
+                <ResumePreview variant={template.variant} name={template.previewName} role={template.previewRole} />
               </div>
-              <span className="template-tag">{template.tag}</span>
-            </div>
-          </article>
-        ))}
-      </div>
-      <div className="templates-actions">
-        <Link className="btn btn-ghost btn-lg" href="/templates">Open template workspace</Link>
-      </div>
+              <div className="template-info">
+                <h3 className="template-name" id={`landing-template-${template.slug}`}>{template.name}</h3>
+                <span className="template-tag">{template.tag}</span>
+                <p>{template.detail}</p>
+                <Link className="btn btn-brand btn-lg" href={resumeTemplateEntryHref(template.slug,signedIn)}>Use {template.name} <RoleForgeIcon name="arrow" size={16} /></Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Lookbook>
     </section>
   );
 }
@@ -507,28 +402,29 @@ function Features() {
   return (
     <section className="section" id="features">
       <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="eyebrow">Features</div>
-            <h2 className="display h2">More than a builder.{" "}<br /><span className="italic">A guided workspace.</span></h2>
-          </div>
-          <p className="lede">RoleForge compares the target role with your resume and shows practical next steps without rewriting your career.</p>
+        <div className="story-title">
+          <h2>Beyond the <em>resume.</em></h2>
+          <p>See what travels with each application. Open a tool for the details.</p>
         </div>
         <div className="features-grid">
-          {features.map(([icon, tone, title, text, bullets], index) => (
-            <article className="feature-card" key={title}>
-              <div className={`feature-icon${tone ? ` ${tone}` : ""}`}><RoleForgeIcon name={icon} size={22} /></div>
-              <div className="feature-card-heading">
-                <h3>{title}</h3>
-                <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              </div>
+          {features.map(([icon, tone, title, text, bullets]) => (
+            <details className="tool-sheet" key={title} name="tool">
+              <summary>
+                <span className={"tool-art " + tone} aria-hidden="true">
+                  <span /><span /><span><RoleForgeIcon name={icon} size={34} /></span>
+                </span>
+                <div className="feature-card-heading">
+                  <h3>{title}</h3>
+                  <span aria-hidden="true">+</span>
+                </div>
+              </summary>
               <p>{text}</p>
               <ul className="feature-card-list">
                 {bullets.map((bullet) => (
                   <li key={bullet}><span className="feature-check" aria-hidden="true">✓</span><span>{bullet}</span></li>
                 ))}
               </ul>
-            </article>
+            </details>
           ))}
         </div>
       </div>
@@ -566,16 +462,8 @@ function Pricing({
   return (
     <section className="section" id="pricing">
       <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="eyebrow">Pricing</div>
-            <h2 className="display h2">Start lean, upgrade when you need more room.</h2>
-          </div>
-          <p className="lede">
-            {checkoutReady || premiumActive
-              ? "Free covers the core PDF workflow with a monthly run limit. Premium is available for early users who need more exports and runs."
-              : "Free covers the core PDF workflow with a monthly run limit. Premium details stay visible while checkout is unavailable."}
-          </p>
+        <div className="story-title">
+          <h2>Pick your <em>plan.</em></h2>
         </div>
         <div className="pricing-grid two">
           <article className="price-card" aria-labelledby="studio-plan-title">
@@ -583,7 +471,7 @@ function Pricing({
               <h3 className="price-name" id="studio-plan-title">Studio</h3>
               <span className={`price-status ${freeStatusTone}`}>{freeStatus}</span>
             </div>
-            <div className="price-amount"><span className="v">$0</span></div>
+            <div className="price-amount"><PaperSwift /><span className="v">$0</span></div>
             <div className="price-desc">Start with {FREE_RUN_ALLOWANCE} for upload, targeting, review, and PDF export.</div>
             <ul className="price-list">
               <li><RoleForgeIcon name="check" size={14} />{FREE_RUN_ALLOWANCE}</li>
@@ -599,7 +487,7 @@ function Pricing({
               <h3 className="price-name" id="premium-plan-title">Premium</h3>
               <span className={`price-status ${premiumStatusTone}`}>{premiumStatus}</span>
             </div>
-            <div className="price-amount"><span className="v">${PREMIUM_MONTHLY_PRICE}</span><span className="m">/mo</span></div>
+            <div className="price-amount"><PaperSwift /><span className="v">${PREMIUM_MONTHLY_PRICE}</span><span className="m">/mo</span></div>
             <div className="price-desc">
               {premiumActive
                 ? "Your account has unlimited runs plus PDF, DOCX, and TXT exports in the studio."
@@ -611,7 +499,6 @@ function Pricing({
               <li><RoleForgeIcon name="check" size={14} />Everything in Studio</li>
               <li><RoleForgeIcon name="check" size={14} />Unlimited tailoring runs</li>
               <li><RoleForgeIcon name="check" size={14} />PDF, DOCX, and TXT exports</li>
-              <li><RoleForgeIcon name="check" size={14} />No monthly run cap</li>
             </ul>
             <Link className="btn btn-brand btn-lg" href={premiumHref}>{premiumCta}</Link>
           </article>
@@ -654,12 +541,9 @@ function FAQ({ checkoutReady }: Pick<LandingLinks, "checkoutReady">) {
   return (
     <section className="section section-alt" id="faq">
       <div className="section-inner">
-        <div className="section-head">
-          <div>
-            <div className="eyebrow">FAQ</div>
-            <h2 className="display h2">Clear answers for this launch.</h2>
-          </div>
-          <p className="lede">Straight answers about what RoleForge does today, what stays gated, and how billing works.</p>
+        <div className="story-title">
+          <h2>Still have <br /><em>questions?</em></h2>
+          <Link href="/help">Visit the help center <RoleForgeIcon name="arrow" size={16} /></Link>
         </div>
         <FaqAccordion items={items} />
       </div>
@@ -673,17 +557,23 @@ function CTABand({ studioHref }: Pick<LandingLinks, "studioHref">) {
       <div className="section-inner">
         <div className="cta-band">
           <div>
-            <div className="eyebrow">Ready when you are</div>
-            <h2>Stop tailoring by hand. <em>Start</em> applying with clarity.</h2>
-            <p>Free to start. No credit card required. Upload your resume, target the role, and review a cleaner draft.</p>
+            <h2>Where will you<br /><em>go next?</em></h2>
+            <p>Free to start. No credit card required.</p>
             <div className="cta-cluster">
               <Link className="btn btn-brand btn-lg" href={studioHref}>Build my resume <RoleForgeIcon name="arrow" size={14} /></Link>
               <Link className="btn btn-ghost btn-lg" href="/templates">Browse templates</Link>
             </div>
           </div>
           <div className="cta-visual" aria-hidden="true">
-            <div className="resume-card back"><ResumePreview detail="decorative" variant="technical" name="Noor Vale" role="Software Engineer" /></div>
-            <div className="resume-card"><ResumePreview variant="essential" highlight /></div>
+            <svg viewBox="0 0 600 440" className="horizon" preserveAspectRatio="none">
+              <circle cx="352" cy="204" r="140" fill="#fff0cb" />
+              <path fill="#a3b5f9" d="M0 440 242 174 376 320 543 147 630 223V470H0Z"/>
+              <path fill="#7486df" d="M0 440 242 174 131 338 358 263 406 312 543 147 630 223V470H0Z"/>
+              <path fill="#4a59bd" d="M0 440 153 260 295 365 409 333 600 215V470H0Z"/>
+              <path fill="#31419b" d="M0 440 153 260 84 398 600 215V470H0Z"/>
+              <path fill="#1e2e71" d="M0 440 250 363 490 416 600 310V470H0Z"/>
+            </svg>
+            <PaperSwift />
           </div>
         </div>
       </div>
@@ -718,11 +608,9 @@ export default async function Landing({ searchParams }: { searchParams?: Promise
         supportAdmin={links.supportAdmin}
       />
       <Hero studioHref={links.studioHref} />
-      <RoleStrip />
-      <ReviewExample />
       <HowItWorks />
       <StudioPreview studioHref={links.studioHref} />
-      <Templates />
+      <Templates signedIn={links.signedIn} />
       <Features />
       <Pricing
         signedIn={links.signedIn}

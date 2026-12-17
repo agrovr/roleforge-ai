@@ -253,7 +253,7 @@ export function classifySupportInbox(output = "") {
 function ageDays(value, now = new Date()) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return Number.POSITIVE_INFINITY;
-  return Math.max(0, (now.getTime() - date.getTime()) / 86_400_000);
+  return (now.getTime() - date.getTime()) / 86_400_000;
 }
 
 export function summarizeLiveBillingProofEvidence(evidence = {}, { now = new Date(), freshDays = DEFAULT_PROOF_FRESH_DAYS } = {}) {
@@ -262,7 +262,7 @@ export function summarizeLiveBillingProofEvidence(evidence = {}, { now = new Dat
   return {
     completedAt,
     ageDays: Number.isFinite(age) ? Number.parseFloat(age.toFixed(2)) : null,
-    fresh: Number.isFinite(age) && age <= freshDays,
+    fresh: Number.isFinite(age) && age >= 0 && age <= freshDays,
     checkoutMode: evidence.checkoutMode === "live" ? "live" : "unknown",
     productionUrl: evidence.productionUrl === DEFAULT_PRODUCTION_URL ? DEFAULT_PRODUCTION_URL : "",
     premiumActive: evidence.premiumActive === true,
@@ -290,6 +290,7 @@ export function classifyLiveBillingProofEvidence(evidence, { now = new Date(), f
     && summary.premiumActive
     && summary.webhookVerified
     && summary.cleanupUserDeleted
+    && summary.cleanupSubscriptionCanceled
     && Boolean(summary.checkoutSessionPrefix);
 
   if (!complete) {
@@ -299,6 +300,10 @@ export function classifyLiveBillingProofEvidence(evidence, { now = new Date(), f
       warnings: ["Rerun the one-shot live billing proof so the audit can confirm live checkout, webhook Premium activation, and cleanup evidence."],
       proofEvidence: summary,
     };
+  }
+
+  if (summary.ageDays === null || summary.ageDays < 0) {
+    return { status: "fail", detail: "Live checkout proof timestamp is invalid or in the future.", warnings: [], proofEvidence: summary };
   }
 
   if (!summary.fresh) {

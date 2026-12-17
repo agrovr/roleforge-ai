@@ -110,17 +110,17 @@ const quickLinks: readonly HelpQuickLink[] = [
 const helpSignals = [
   {
     label: "Self-service first",
-    detail: "Use Status for operational health and Settings for account-specific state.",
+    detail: "Check Status for service issues and Settings for your account.",
     icon: "scan" as const,
   },
   {
     label: "Prefilled support",
-    detail: "Issue routes keep category and page context attached when you need help.",
+    detail: "Support requests keep an account-visible RF reference so you can follow up.",
     icon: "mail" as const,
   },
   {
     label: "Plan clarity",
-    detail: "PDF is free; DOCX and TXT follow the active Premium entitlement.",
+    detail: "Free includes PDF exports. Premium adds DOCX and TXT.",
     icon: "lock" as const,
   },
 ] as const;
@@ -194,42 +194,16 @@ export default function HelpPage() {
       <HelpHubHeader active="help" />
       <main className="legal-shell help-shell" id="help-hub-main">
 
-      <section className="legal-hero help-hero" aria-labelledby="help-title">
-        <div>
-          <div className="eyebrow">Help center</div>
-          <h1 id="help-title" className="display">Use RoleForge with fewer surprises.</h1>
-          <p>
-            Compact guidance for account access, saved work, exports, templates, Premium billing, and support.
-          </p>
-        </div>
-        <div className="legal-hero-card help-hero-card" aria-label="Help summary">
-          <RoleForgeIcon name="settings" size={18} />
-          <span>Start with the page that owns the live state</span>
-          <span>Free export is PDF; Premium adds DOCX and TXT</span>
-          <span>Support requests keep an account-visible RF reference</span>
-        </div>
-      </section>
-
-      <section className="help-signal-strip" aria-label="Help center operating model">
-        {helpSignals.map((signal) => (
-          <article className="help-signal-card" key={signal.label}>
-            <span aria-hidden="true"><RoleForgeIcon name={signal.icon} size={15} /></span>
-            <div>
-              <strong>{signal.label}</strong>
-              <p>{signal.detail}</p>
-            </div>
-          </article>
-        ))}
-      </section>
+      <HelpSearch quickLinks={quickLinks} helpSections={helpSections} />
 
       <section className="help-action-routes" id="try-first" aria-labelledby="help-action-title">
         <div className="help-action-head">
           <div>
             <span className="eyebrow">Try this first</span>
-            <h2 id="help-action-title">Route the issue to the right place.</h2>
+            <h2 id="help-action-title">Troubleshoot an issue.</h2>
           </div>
           <p>
-            Start with the account or status page that owns the live state, then send a prefilled support request if the issue still looks wrong.
+            Check the suggested page first. If you still need help, we’ll fill in the support topic for you.
           </p>
         </div>
         <div className="help-action-grid">
@@ -250,7 +224,17 @@ export default function HelpPage() {
         </div>
       </section>
 
-      <HelpSearch quickLinks={quickLinks} helpSections={helpSections} />
+      <section className="help-signal-strip" aria-label="Help center operating model">
+        {helpSignals.map((signal) => (
+          <article className="help-signal-card" key={signal.label}>
+            <span aria-hidden="true"><RoleForgeIcon name={signal.icon} size={15} /></span>
+            <div>
+              <strong>{signal.label}</strong>
+              <p>{signal.detail}</p>
+            </div>
+          </article>
+        ))}
+      </section>
 
       <section className="legal-footer-card" aria-label="Help footer">
         <div>

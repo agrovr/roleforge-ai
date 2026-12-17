@@ -31,18 +31,16 @@ const PAGE_CHECKS = [
     ],
     noOverlapPairs: [
       [".hero-copy", ".hero-stage"],
-      [".hero-copy", ".hero-stage .resume-card-front"],
+      [".hero-copy", ".hero-stage .proof-paper"],
       [".cta-band > div:first-child", ".cta-visual"],
     ],
     disjointSelectorGroups: [
-      { first: ".hero-copy", second: ".hero-stage .resume-card" },
+      { first: ".hero-copy", second: ".hero-stage .proof-paper" },
       { first: ".steps-track span", second: ".step-icon" },
     ],
     containedSelectors: [
-      // The rotated cards intentionally extend beyond the stage's grid cell.
-      // Keep them inside the hero and clear of its copy instead.
-      { container: ".hero", selector: ".hero-stage .resume-card", tolerance: 8 },
-      { container: ".hero-stage", selector: ".hero-badge", tolerance: 8 },
+      { container: ".hero", selector: ".hero-stage .proof-paper", tolerance: 8 },
+      { container: ".hero-stage", selector: ".proof-toolbar", tolerance: 8 },
       { container: ".dash-mock", selector: ".dash-mock .btn", tolerance: 4 },
       { container: "closest:.dash-stat", selector: ".dash-mock .dash-stat-label", tolerance: 4 },
       { container: "closest:.dash-stat", selector: ".dash-mock .dash-stat-value", tolerance: 4 },
@@ -78,6 +76,8 @@ const PAGE_CHECKS = [
       ".hero .h1",
       ".hero-trust",
       ".hero-sub",
+      ".proof-toolbar button",
+      ".proof-paper p",
       ".dash-main-head .btn",
       ".dash-mock .dash-stat-label",
       ".dash-stat-value",
@@ -138,6 +138,25 @@ const PAGE_CHECKS = [
     ],
   },
   {
+    path: "/pricing",
+    name: "pricing",
+    selectors: [".site-header", ".pricing-hero", ".pricing-interval", ".pricing-plans", ".pricing-comparison table", ".pricing-faq", ".pricing-final-cta"],
+    textFitSelectors: [
+      ".pricing-hero h1",
+      ".pricing-interval button",
+      ".pricing-plan-heading span",
+      ".pricing-amount strong",
+      ".pricing-button",
+      ".pricing-comparison td",
+      ".pricing-faq summary",
+    ],
+    containedSelectors: [
+      { container: ".pricing-plans", selector: ".pricing-plan", tolerance: 4 },
+      { container: ".pricing-comparison", selector: "table", tolerance: 4 },
+      { container: "closest:.pricing-plan", selector: ".pricing-plan-heading", tolerance: 4 },
+    ],
+  },
+  {
     path: "/login?next=%2Fapp&account=signin-required",
     name: "login",
     selectors: [".login-nav", ".login-panel", ".login-copy", ".login-card", ".login-supporting", ".studio-oauth-button"],
@@ -145,12 +164,9 @@ const PAGE_CHECKS = [
       ".login-copy h1",
       ".login-copy p",
       ".login-benefits span",
-      ".login-preview-top strong",
-      ".login-preview-sheet strong",
       ".login-status",
       ".login-card-head h2",
       ".login-card-head p",
-      ".login-session-strip span",
       ".studio-oauth-button",
       ".studio-account-submit",
     ],
@@ -328,11 +344,11 @@ const PAGE_CHECKS = [
     path: "/privacy",
     name: "privacy",
     pseudoContentChecks: SHARED_HEADER_PSEUDO_CHECKS,
-    selectors: [".legal-shell", ".site-header", ".legal-hero", ".legal-hero-meta", ".legal-index", ".legal-grid", ".legal-card", ".legal-footer-card"],
+    selectors: [".legal-shell", ".site-header", ".legal-hero", ".policy-account", ".legal-index", ".legal-grid", ".legal-card", ".legal-footer-card"],
     textFitSelectors: [
       ".legal-hero h1",
       ".legal-hero p",
-      ".legal-hero-meta span",
+      ".policy-account",
       ".legal-hero-card span",
       ".legal-index-head strong",
       ".legal-index-head small",
@@ -356,11 +372,11 @@ const PAGE_CHECKS = [
     path: "/terms",
     name: "terms",
     pseudoContentChecks: SHARED_HEADER_PSEUDO_CHECKS,
-    selectors: [".legal-shell", ".site-header", ".legal-hero", ".legal-hero-meta", ".legal-index", ".legal-grid", ".legal-card", ".legal-footer-card"],
+    selectors: [".legal-shell", ".site-header", ".legal-hero", ".policy-account", ".legal-index", ".legal-grid", ".legal-card", ".legal-footer-card"],
     textFitSelectors: [
       ".legal-hero h1",
       ".legal-hero p",
-      ".legal-hero-meta span",
+      ".policy-account",
       ".legal-hero-card span",
       ".legal-index-head strong",
       ".legal-index-head small",
@@ -383,14 +399,12 @@ const PAGE_CHECKS = [
   {
     path: "/missing-layout-smoke",
     name: "not-found",
-    selectors: [".not-found-shell", ".site-header", ".not-found-hero", ".not-found-docket", ".not-found-recovery", ".not-found-recovery-card"],
+    selectors: [".not-found-shell", ".site-header", ".not-found-hero", ".not-found-docket", ".not-found-docket .paper-swift", ".not-found-recovery", ".not-found-recovery-card"],
     textFitSelectors: [
       ".not-found-copy h1",
       ".not-found-copy p",
       ".not-found-actions .btn",
       ".not-found-code",
-      ".not-found-docket-footer span",
-      ".not-found-docket-footer strong",
       ".not-found-recovery-card strong",
       ".not-found-recovery-card small",
     ],
@@ -877,6 +891,19 @@ async function evaluateLayout(send, baseUrl, page, width, options = {}) {
     const settleMs = page.requiresAuth ? 3200 : 1800;
     if (!options.preserveDocument) await navigateAndWaitForDocument(send, url.toString(), settleMs);
     else await delay(250);
+
+    // Streaming routes can have a complete document while the fallback is still visible.
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      if (!(await documentHasSelector(send, ".route-wait"))) break;
+      await delay(150);
+    }
+    if (page.name === "help" || page.name === "updates") {
+      // Measure answers and publishing notes in their expanded state.
+      await send("Runtime.evaluate", {
+        expression: 'document.querySelectorAll(".help-matches details, .publishing-notes").forEach(panel => panel.open = true)',
+      });
+      await delay(350);
+    }
 
     const authenticatedShell = page.requiresAuth ? page.selectors?.[0] : null;
     if (authenticatedShell && !(await documentHasSelector(send, authenticatedShell))) {

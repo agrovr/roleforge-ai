@@ -88,3 +88,12 @@ test("successful live billing proof writes non-secret local evidence", () => {
   assert.match(script, /cleanupUserDeleted/);
   assert.doesNotMatch(script, /sk_live_.*live-billing-proof/);
 });
+
+test("failed cleanup stops the live proof and cannot record a successful subscription check", () => {
+  const cleanup = script.slice(script.indexOf("$cleanupEvidence = Invoke-NodeJson"));
+  const write = cleanup.indexOf("Write-LiveBillingProofEvidence");
+  assert.ok(write > 0);
+  assert.match(cleanup.slice(0, write), /-not \$cleanupEvidence\.userDeleted/);
+  assert.match(cleanup.slice(0, write), /-not \$cleanupEvidence\.subscriptionCanceled/);
+  assert.match(cleanup.slice(write), /catch \{\s*\$exitCode = 1\s*Write-Warning "Proof cleanup failed/);
+});

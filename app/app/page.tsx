@@ -1,12 +1,14 @@
 "use client";
 
+import { StudioSky } from "../components/StudioSky";
 import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccountAvatar } from "../components/AccountAvatar";
 import { AccountReferenceCopyButton } from "../components/AccountReferenceCopyButton";
 import { SiteHeader } from "../components/SiteHeader";
 import { RoleForgeIcon, type RoleForgeIconName } from "../components/RoleForgeIcons";
-import { PasteResumeInput, StudioFirstRunGuide } from "../components/StudioFirstRun";
+import type { FormatViewer } from "../components/FormatDialog";
+import { FirstRunWelcome, PasteResumeInput, StudioFirstRunGuide } from "../components/StudioFirstRun";
 import { StudioGatewayFooter, StudioGatewayHeader } from "../components/StudioGatewayChrome";
 import { loadAccountStatus } from "../lib/accountStatusClient";
 import { writeClipboardText } from "../lib/clipboard";
@@ -901,7 +903,19 @@ function accountNoticeLabel(value: string, detail = "") {
 }
 
 function StudioAccountGate({ state }: { state: "loading" | "required" }) {
-  const isLoading = state === "loading";
+  if (state === "loading") {
+    return (
+      <main className="login-shell studio-auth-shell">
+        <StudioGatewayHeader />
+        <div className="studio-opening" role="status">
+          <StudioSky />
+          <div className="proof-label">RoleForge Studio</div>
+          <h1 className="display">Opening your workspace.</h1>
+          <div className="studio-auth-progress" aria-hidden="true" />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="login-shell studio-auth-shell">
@@ -909,55 +923,21 @@ function StudioAccountGate({ state }: { state: "loading" | "required" }) {
 
       <section id="top" className="login-panel studio-auth-panel" aria-labelledby="studio-auth-title">
         <div className="login-copy studio-auth-copy">
-          <div className="eyebrow">Protected studio</div>
-          <h1 id="studio-auth-title" className="display">
-            {isLoading ? "Opening your workspace." : "Sign in to open RoleForge AI."}
-          </h1>
-          <p>
-            {isLoading
-              ? "Checking your account before the resume tools load."
-              : "The studio stays behind your account so saved projects, exports, and usage stay connected."}
-          </p>
-          <div className="login-benefits" aria-label="Protected workspace benefits">
-            <span><RoleForgeIcon name="lock" size={14} /><span className="login-benefit-copy">Studio tools stay account protected</span></span>
-            <span><RoleForgeIcon name="chart" size={14} /><span className="login-benefit-copy">Saved projects reopen cleanly</span></span>
-            <span><RoleForgeIcon name="download" size={14} /><span className="login-benefit-copy">Exports stay tied to completed runs</span></span>
-          </div>
+          <div className="proof-label">Protected studio</div>
+          <h1 id="studio-auth-title" className="display">Sign in to open RoleForge AI.</h1>
+          <p>Sign in to access your saved projects and exports.</p>
         </div>
 
         <div className="login-card studio-auth-card">
-          <div className="login-card-head">
-            <span role="status" className={`login-status ${isLoading ? "neutral" : "info"}`}>
-              {isLoading ? "Checking session" : "Account required"}
-            </span>
-            <h2>{isLoading ? "Almost there" : "Continue to the studio"}</h2>
-            <p>
-              {isLoading
-                ? "Your workspace will open as soon as your session is ready."
-                : "Use Google or email sign-in, then you will land back in the resume studio."}
-            </p>
+          <h2>Continue to Studio</h2>
+          <div className="studio-auth-actions">
+            <Link className="primary-button studio-account-submit" href="/login?next=%2Fapp&account=signin-required">
+              Sign in <RoleForgeIcon name="arrow" size={16} />
+            </Link>
+            <Link className="ghost-button" href="/">
+              Back home
+            </Link>
           </div>
-          <div className="studio-auth-preview" aria-label="Protected studio state">
-            <span><RoleForgeIcon name="file" size={15} /> Resume workflow</span>
-            <strong>{isLoading ? "Preparing workspace" : "Sign in required"}</strong>
-            <div className="studio-auth-preview-grid" aria-hidden="true">
-              <small>{isLoading ? "Session check" : "Account gate"}</small>
-              <small>Saved projects</small>
-              <small>Export access</small>
-            </div>
-          </div>
-          {isLoading ? (
-            <div className="studio-auth-progress" aria-hidden="true" />
-          ) : (
-            <div className="studio-auth-actions">
-              <Link className="primary-button studio-account-submit" href="/login?next=%2Fapp&account=signin-required">
-                Sign in <RoleForgeIcon name="arrow" size={16} />
-              </Link>
-              <Link className="ghost-button" href="/">
-                Back home
-              </Link>
-            </div>
-          )}
         </div>
       </section>
       <StudioGatewayFooter />
@@ -978,6 +958,7 @@ export default function Page() {
   const [jdUrl, setJdUrl] = useState("");
   const [jdText, setJdText] = useState("");
   const [companyUrl, setCompanyUrl] = useState("");
+  const [widePreview, setWidePreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<Stage>("idle");
   const [dragActive, setDragActive] = useState(false);
@@ -1041,6 +1022,7 @@ export default function Page() {
   );
   const maxUploadBytes = capabilities?.max_upload_bytes ?? DEFAULT_MAX_UPLOAD_BYTES;
   const maxJobDescriptionChars = capabilities?.max_job_description_chars ?? DEFAULT_MAX_JOB_DESCRIPTION_CHARS;
+  const formatViewer = useRef<FormatViewer>(null);
   const editorSectionRef = useRef<HTMLElement | null>(null);
   const historySectionRef = useRef<HTMLElement | null>(null);
   const historyDetailRef = useRef<HTMLElement | null>(null);
@@ -3516,7 +3498,10 @@ export default function Page() {
                         aria-invalid={uploadFailed}
                         aria-describedby="resumeUploadHint"
                       />
-                      <span className="rf-file-icon"><RoleForgeIcon name="file" size={24} /></span>
+                      {hasActiveWorkspace || targetRailActive ? (
+                        sourcePreviewText.trim() ? <span className="intake-sheet" aria-hidden="true">{sourcePreviewText.slice(0, 460)}</span> :
+                        <span className="rf-file-icon"><RoleForgeIcon name="file" size={24} /></span>
+                      ) : <StudioSky />}
                       <span className="rf-file-copy">
                         <strong>{file ? file.name : "Drop your resume here"}</strong>
                         <small id="resumeUploadHint" aria-live="polite">{uploadStatusCopy}</small>
@@ -3529,11 +3514,11 @@ export default function Page() {
   );
 
   const intakePanel = (
-<section className="studio-card rf-workflow-card">
+<section className="studio-card rf-workflow-card" data-running={busy}>
               <div className="studio-card-head">
                 <div>
                   <div className="eyebrow">New run</div>
-                  <h2 className="panel-title">Resume intake · role target</h2>
+                  <h2 className="panel-title">Resume and job target</h2>
                 </div>
               </div>
               <div className="rf-workflow-panel rf-intake-grid" aria-label="Workflow controls">
@@ -3825,11 +3810,11 @@ export default function Page() {
               disabled={!canDuplicateCurrentRun}
               title={canDuplicateCurrentRun ? "Duplicate this completed run in History" : "Complete a run before duplicating it"}
             >
-              <RoleForgeIcon name="copy" size={16} /> Duplicate
+              <RoleForgeIcon name="copy" size={16} /><span>Duplicate</span>
             </button>
             {topDownloadReady && downloadUrl ? (
               <a className="ghost-button studio-top-button" href={downloadUrl} download title={topExportTitle}>
-                <RoleForgeIcon name="download" size={16} /> {topExportLabel}
+                <RoleForgeIcon name="download" size={16} /><span>{topExportLabel}</span>
               </a>
             ) : (
               <button
@@ -3839,7 +3824,7 @@ export default function Page() {
                 disabled={!result?.tailored_text || !selectedExportAllowed || busy}
                 title={topExportTitle}
               >
-                <RoleForgeIcon name="download" size={16} /> {topExportLabel}
+                <RoleForgeIcon name="download" size={16} /><span>{topExportLabel}</span>
               </button>
             )}
             <div className="studio-account-menu" id="account" ref={accountMenuRef}>
@@ -4120,11 +4105,11 @@ export default function Page() {
           </aside>
 
           <section className="rf-studio-main" id="editor" ref={editorSectionRef} tabIndex={-1}>
-            {!hasActiveWorkspace && <div className="studio-first-welcome"><div className="eyebrow">First run</div><h1>Start with your resume.</h1><p>Upload the resume you already send out. Add the role you are targeting next, then review the generated draft before you export.</p></div>}
+            {!hasActiveWorkspace && <FirstRunWelcome roleFirst={targetRailActive} selected={selectedTemplateSlug} viewer={formatViewer} />}
             {hasActiveWorkspace && !hasTailoredDraft && <div className="studio-run-summary"><span>{accountUsageValue} · {accountUsageCaption}</span><Link href="/home">Your projects →</Link></div>}
 
             {!hasTailoredDraft ? (!hasActiveWorkspace && !targetRailActive ? <div className="studio-first-upload">{resumeUploadCard}<div className="studio-run-summary">{accountPlanValue} · {accountUsageValue} · {accountUsageCaption}</div></div> : intakePanel) : null}
-            {!hasActiveWorkspace && <StudioFirstRunGuide selected={selectedTemplateSlug} onSelect={(slug) => { setSelectedTemplateSlug(slug); saveResumeTemplatePreference(slug); }} />}
+            {!hasActiveWorkspace && <StudioFirstRunGuide viewer={formatViewer} selected={selectedTemplateSlug} onSelect={(slug) => { setSelectedTemplateSlug(slug); saveResumeTemplatePreference(slug); }} />}
             {hasActiveWorkspace && <>
             <div className="rf-studio-hero">
               <div>
@@ -4224,13 +4209,16 @@ export default function Page() {
               <StudioMetric label="Read time" value={readSeconds ? `${readSeconds}` : "Draft"} unit={readSeconds ? "seconds" : "waiting"} detail={result ? "Review before export" : "Generated after run"} progress={readSeconds ? 72 : readiness} tone="sky" />
             </div>
 
-            <div className="rf-studio-grid">
+            <div className="rf-studio-grid" data-wide={widePreview}>
               <section className="studio-card rf-live-card" id="preview">
                 <div className="studio-card-head history-card-head">
                   <div>
                     <div className="eyebrow">Live preview</div>
                     <h2 className="panel-title">{previewTitle}</h2>
                   </div>
+                  <button className="studio-expand" type="button" aria-pressed={widePreview} onClick={() => setWidePreview(value => !value)}>
+                    <RoleForgeIcon name="scan" size={16} /> {widePreview ? "Split view" : "Wide preview"}
+                  </button>
                   <div className="studio-tabs-mini" role="tablist" aria-label="Preview mode">
                     <button
                       className={previewMode === "tailored" ? "active" : ""}

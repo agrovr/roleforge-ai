@@ -12,10 +12,9 @@ test("protected studio gate keeps real auth states and actions", () => {
   assert.match(studioPage, /Opening your workspace\./);
   assert.match(studioPage, /Sign in to open RoleForge AI\./);
   assert.match(studioPage, /href="\/login\?next=%2Fapp&account=signin-required"/);
-  assert.match(studioPage, /className="studio-auth-preview-grid"/);
-  assert.match(studioPage, /Session check/);
-  assert.match(studioPage, /Saved projects/);
-  assert.match(studioPage, /Export access/);
+  assert.match(studioPage, /className="studio-opening" role="status"/);
+  assert.match(studioPage, /className="studio-auth-progress" aria-hidden="true"/);
+  assert.match(studioPage, /Back home/);
 });
 
 test("protected studio gate has a layered workspace preview surface", () => {
