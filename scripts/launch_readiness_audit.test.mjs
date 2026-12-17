@@ -59,6 +59,14 @@ test("classifies local live checkout proof evidence", () => {
     checkoutSessionPrefix: "cs_live_1234",
   });
 
+  for (const invalid of [
+    { cleanupSubscriptionCanceled: false },
+    { cleanupUserDeleted: false },
+    { completedAt: "2099-01-01T00:00:00Z" },
+    { completedAt: "invalid" },
+  ]) {
+    assert.equal(classifyLiveBillingProofEvidence({ ...freshEvidence, ...invalid }, { now, freshDays: 14 }).status, "fail");
+  }
   assert.equal(classifyLiveBillingProofEvidence(freshEvidence, { now, freshDays: 14 }).status, "pass");
   assert.equal(classifyLiveBillingProofEvidence(null, { now, freshDays: 14 }).status, "fail");
   assert.equal(classifyLiveBillingProofEvidence({ ...freshEvidence, premiumActive: false }, { now, freshDays: 14 }).status, "fail");

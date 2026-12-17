@@ -2,7 +2,7 @@
 .admin-support-shell {
   min-height: 100dvh;
   padding: clamp(24px, 5vw, 56px);
-  background: linear-gradient(180deg, var(--bg), var(--bg-alt));
+  background: var(--bg);
   color: var(--ink-1);
 }
 

@@ -18,7 +18,7 @@ export function Brand({
       </span>
       <span>
         <span className="brand-name">
-          RoleForge <span className="brand-ai">AI</span>
+          RoleForge<span className="brand-ai">AI</span>
         </span>
         {studio ? <span className="brand-kicker">Resume studio</span> : null}
       </span>

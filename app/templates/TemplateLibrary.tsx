@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { FormatDialog, type FormatViewer } from "../components/FormatDialog";
+import { PaperSwift } from "../components/PaperSwift";
 import { ResumePreview } from "../components/ResumePreview";
 import { RoleForgeIcon } from "../components/RoleForgeIcons";
 import {
@@ -44,7 +46,7 @@ const TEMPLATE_DECISION_GROUPS = [
 type TemplateDecisionGroupId = "all" | (typeof TEMPLATE_DECISION_GROUPS)[number]["id"];
 
 function rememberTemplate(slug: ResumeTemplateSlug) {
-  window.localStorage.setItem(RESUME_TEMPLATE_STORAGE_KEY, slug);
+  try { window.localStorage.setItem(RESUME_TEMPLATE_STORAGE_KEY, slug); } catch { /* Storage may be disabled. */ }
   document.cookie = resumeTemplateCookieAssignment(slug);
 }
 
@@ -112,10 +114,13 @@ export function TemplateLibrary({
   const [compareSlugs, setCompareSlugs] = useState<ResumeTemplateSlug[]>([]);
   const [compareNotice, setCompareNotice] = useState("");
   const [comparisonLimitSlug, setComparisonLimitSlug] = useState<ResumeTemplateSlug | null>(null);
+  const changedByUser = useRef(false);
+  const viewer = useRef<FormatViewer>(null);
   const comparison = useRef<HTMLElement>(null);
   const browseHeading = useRef<HTMLHeadingElement>(null);
 
   function selectTemplate(slug: ResumeTemplateSlug) {
+    changedByUser.current = true;
     setSelectedSlug(slug);
     rememberTemplate(slug);
   }
@@ -144,15 +149,24 @@ export function TemplateLibrary({
   }
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(RESUME_TEMPLATE_STORAGE_KEY);
+    let stored = null;
+    try { stored = window.localStorage.getItem(RESUME_TEMPLATE_STORAGE_KEY); } catch { /* Use the server preference. */ }
     const resolved = resolveResumeTemplatePreference({ cookie: initialTemplateSlug, stored });
-    rememberTemplate(resolved);
+    if (!changedByUser.current) rememberTemplate(resolved);
 
-    const frame = window.requestAnimationFrame(() => setSelectedSlug(resolved));
+    const frame = window.requestAnimationFrame(() => {
+      if (!changedByUser.current) setSelectedSlug(resolved);
+    });
     return () => window.cancelAnimationFrame(frame);
   }, [initialTemplateSlug]);
 
   const selectedTemplate = getResumeTemplate(selectedSlug);
+  const selectedIndex = RESUME_TEMPLATES.findIndex(item => item.slug === selectedSlug);
+  function stepTemplate(delta: number) {
+    const total = RESUME_TEMPLATES.length;
+    selectTemplate(RESUME_TEMPLATES[(selectedIndex + delta + total) % total].slug);
+  }
+
   const activeGroup = activeGroupId === "all"
     ? null
     : TEMPLATE_DECISION_GROUPS.find((group) => group.id === activeGroupId) ?? null;
@@ -165,10 +179,15 @@ export function TemplateLibrary({
       <section className="templates-page-hero" aria-labelledby="templates-title">
         <div className="templates-page-hero-copy">
           <div className="eyebrow">Template library</div>
-          <h1 id="templates-title">Resume formats for cleaner exports.</h1>
+          <h1 id="templates-title">Find your <em>format.</em></h1>
           <p>
-            Choose the visual direction RoleForge should carry into new PDF and premium DOCX exports. You can change it before each run.
+            Compare layouts for your next PDF or Premium DOCX. You can switch formats in Studio.
           </p>
+          <div className="format-selector">
+            <button type="button" aria-label="Select previous template" onClick={() => stepTemplate(-1)}>&#8592;</button>
+            <span>{selectedTemplate.name}<small>{selectedTemplate.tag}</small></span>
+            <button type="button" aria-label="Select next template" onClick={() => stepTemplate(1)}>&#8594;</button>
+          </div>
           <div className="templates-page-actions">
             <Link className="primary-button" href={resumeTemplateEntryHref(selectedSlug, signedIn)}>
               Use {selectedTemplate.name} <RoleForgeIcon name="arrow" size={14} />
@@ -179,17 +198,23 @@ export function TemplateLibrary({
           </div>
         </div>
         <aside className="templates-hero-preview" aria-label={`${selectedTemplate.name} template preview`}>
+          <PaperSwift />
           <div className="templates-hero-preview-head">
-            <span>Selected now</span>
+            <span>Selected · {selectedIndex + 1} / {RESUME_TEMPLATES.length}</span>
             <strong>{selectedTemplate.name}</strong>
           </div>
-          <div className="template-thumb templates-hero-thumb" key={selectedTemplate.slug} aria-hidden="true">
-            <ResumePreview
-              variant={selectedTemplate.variant}
-              name={selectedTemplate.previewName}
-              role={selectedTemplate.previewRole}
-              highlight
-            />
+          <div className="paper-stage">
+            <div className="template-thumb templates-hero-thumb" key={selectedTemplate.slug} aria-hidden="true">
+              <ResumePreview
+                variant={selectedTemplate.variant}
+                name={selectedTemplate.previewName}
+                role={selectedTemplate.previewRole}
+                highlight
+              />
+            </div>
+            <button className="gallery-zoom" type="button" aria-label={`Enlarge selected ${selectedTemplate.name}`} aria-haspopup="dialog" onClick={() => viewer.current?.open(selectedSlug)}>
+              <RoleForgeIcon name="search" size={18} />
+            </button>
           </div>
         </aside>
       </section>
@@ -226,10 +251,10 @@ export function TemplateLibrary({
         <div className="templates-decision-head">
           <div>
             <span className="eyebrow">Browse by use case</span>
-            <h2 id="templates-decision-title" ref={browseHeading} tabIndex={-1}>Find the right starting point.</h2>
+            <h2 id="templates-decision-title" ref={browseHeading} tabIndex={-1}>Explore the collection.</h2>
           </div>
           <p>
-            Narrow the real formats available in the studio, then compare full previews before choosing what carries into your next export.
+            Open any page for a closer look, or pin up to three layouts to compare them side by side.
           </p>
         </div>
         <div className="templates-filter-list" aria-label="Filter templates by use case">
@@ -242,7 +267,7 @@ export function TemplateLibrary({
             <span aria-hidden="true"><RoleForgeIcon name="layers" size={16} /></span>
             <span>
               <strong>All templates</strong>
-              <small>{RESUME_TEMPLATES.length} directions</small>
+              <small>{RESUME_TEMPLATES.length} formats</small>
             </span>
           </button>
           {TEMPLATE_DECISION_GROUPS.map((group) => (
@@ -256,7 +281,7 @@ export function TemplateLibrary({
               <span aria-hidden="true"><RoleForgeIcon name={group.icon} size={16} /></span>
               <span>
                 <strong>{group.title}</strong>
-                <small>{group.slugs.length} directions</small>
+                <small>{group.slugs.length} formats</small>
               </span>
             </button>
           ))}
@@ -264,7 +289,7 @@ export function TemplateLibrary({
         <div className="templates-browse-controls">
         <p className="templates-filter-summary" role="status" aria-live="polite">
           <strong>{visibleTemplates.length} {visibleTemplates.length === 1 ? "template" : "templates"}</strong>
-          <span>{activeGroup?.detail ?? "Compare every export-backed direction. Essential is the recommended default for most roles."}</span>
+          <span>{activeGroup?.detail ?? "Essential is a good starting point for most roles."}</span>
         </p>
         <div className="templates-preview-size" role="group" aria-label="Preview size">
           {(["small", "medium", "large"] as const).map((size) => (
@@ -289,7 +314,12 @@ export function TemplateLibrary({
               const template = getResumeTemplate(slug);
               const selected = selectedSlug === slug;
               return <article className="templates-page-card" key={slug} aria-label={`${template.name} comparison`}>
-                <div className="template-thumb" aria-hidden="true"><ResumePreview variant={template.variant} name={template.previewName} role={template.previewRole} highlight={selected} /></div>
+                <div className="paper-stage">
+                  <div className="template-thumb" aria-hidden="true"><ResumePreview variant={template.variant} name={template.previewName} role={template.previewRole} /></div>
+                  <button type="button" className="gallery-zoom" aria-label={`Enlarge ${template.name} comparison`} aria-haspopup="dialog" onClick={() => viewer.current?.open(template.slug)}>
+                    <RoleForgeIcon name="search" size={18} />
+                  </button>
+                </div>
                 <div className="templates-page-card-copy">
                   <h3 className="template-name">{template.name}</h3>
                   <p>{layoutLabel(template.variant)} — {layoutDetail(template.variant)}</p>
@@ -313,13 +343,17 @@ export function TemplateLibrary({
               key={template.name}
               aria-labelledby={`template-${template.slug}-title`}
             >
-              <div className="template-thumb" aria-hidden="true">
-                <ResumePreview
-                  variant={template.variant}
-                  name={template.previewName}
-                  role={template.previewRole}
-                  highlight={selected}
-                />
+              <div className="paper-stage">
+                <div className="template-thumb" aria-hidden="true">
+                  <ResumePreview
+                    variant={template.variant}
+                    name={template.previewName}
+                    role={template.previewRole}
+                  />
+                </div>
+                <button type="button" className="gallery-zoom" aria-label={`Enlarge ${template.name} preview`} aria-haspopup="dialog" onClick={() => viewer.current?.open(template.slug)}>
+                  <RoleForgeIcon name="search" size={18} />
+                </button>
               </div>
               <div className="templates-page-card-copy">
                 <div className="template-title-row">
@@ -354,6 +388,7 @@ export function TemplateLibrary({
           );
         })}
       </section>
+      <FormatDialog ref={viewer} formats={RESUME_TEMPLATES} onSelect={selectTemplate} />
     </>
   );
 }

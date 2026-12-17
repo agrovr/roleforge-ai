@@ -1,3 +1,5 @@
+import { PaperScene } from "../components/PaperScene";
+import { RefreshStatus } from "./RefreshStatus";
 import { HelpHubHeader } from "../components/HelpHubHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import type { Metadata } from "next";
@@ -108,7 +110,7 @@ export default async function StatusPage() {
   const checkedAt = new Date();
   const checkedAtLabel = new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
-    timeStyle: "short",
+    timeStyle: "medium",
     timeZone: "America/Chicago",
   }).format(checkedAt);
   const billing = billingReadiness(getStripeBillingConfig(), {
@@ -200,8 +202,8 @@ export default async function StatusPage() {
   const incidentTone: StatusTone = hasWarning ? "warn" : "good";
   const incidentTitle = hasWarning ? "Some checks need attention" : "No active incident detected";
   const incidentDetail = hasWarning
-    ? "At least one live readiness check is degraded. Use the action cards below to retry the workflow or contact support with this Status page context."
-    : "Account access, live workflow readiness, export capabilities, and billing readiness are reporting healthy from this deployment check.";
+    ? "Review the checks below for details and ways to get help."
+    : "The latest checks found no issues with access, tailoring, exports, or billing.";
   const diagnostics: StatusDiagnostic[] = [
     {
       label: "Last checked",
@@ -248,18 +250,18 @@ export default async function StatusPage() {
 
       <section className="legal-hero status-hero" aria-labelledby="status-title">
         <div>
-          <div className="eyebrow">System status</div>
-          <h1 id="status-title" className="display">RoleForge readiness at a glance.</h1>
-          <p>
-            Live checks for account access, resume workflow availability, export formats, and Premium billing readiness.
-          </p>
+          <div className="eyebrow">RoleForge AI</div>
+          <h1 id="status-title">System status</h1>
+        <article className={`status-incident-card ${incidentTone}`}>
+          <span><RoleForgeIcon name={incidentTone === "good" ? "check" : "settings"} size={17} /></span>
+          <div>
+            <strong>{incidentTitle}</strong>
+            <p>{incidentDetail}</p>
+          </div>
+        </article>
+          <div className="check-again"><time dateTime={checkedAt.toISOString()}>Checked {checkedAtLabel} CT</time><RefreshStatus /></div>
         </div>
-        <div className="legal-hero-card status-hero-card" aria-label="Status summary">
-          <RoleForgeIcon name="check" size={18} />
-          <span>Status uses current deployment configuration</span>
-          <span>Backend workflow status comes from live readiness</span>
-          <span>Billing status reflects whether Stripe checkout is configured</span>
-        </div>
+        <PaperScene scene="status" />
       </section>
 
       <section className="status-grid" aria-label="RoleForge system status">
@@ -278,13 +280,8 @@ export default async function StatusPage() {
       </section>
 
       <section className="status-diagnostics" aria-label="Status diagnostics">
-        <article className={`status-incident-card ${incidentTone}`}>
-          <span><RoleForgeIcon name={incidentTone === "good" ? "check" : "settings"} size={17} /></span>
-          <div>
-            <strong>{incidentTitle}</strong>
-            <p>{incidentDetail}</p>
-          </div>
-        </article>
+        <h2>Check details</h2>
+        <p>Backend workflow status comes from live readiness checks. Account and billing checks reflect the current configuration.</p>
         <div className="status-diagnostic-grid">
           {diagnostics.map((diagnostic) => (
             <article className={`status-diagnostic-card ${diagnostic.tone}`} key={diagnostic.label}>

@@ -1,3 +1,4 @@
+import { StudioSky } from "../components/StudioSky";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -515,11 +516,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
   }> = [
     {
       icon: emailVerificationLabel === "Confirmed" ? "check" : "mail",
-      label: "Email confirmation",
+      label: "Email status",
       value: emailVerificationLabel,
       detail: emailVerificationLabel === "Confirmed"
         ? "Supabase marks this email as confirmed for account notices and sign-in."
-        : "Use a fresh confirmation link or update the email if this looks wrong.",
+        : "Email confirmation is pending. Use a fresh confirmation link or update the email.",
       href: "#account-email",
       action: emailVerificationLabel === "Confirmed" ? "Review email" : "Update email",
       tone: emailVerificationLabel === "Confirmed" ? "good" : "warn",
@@ -532,13 +533,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
         ? "Provider metadata is unavailable; sign out and sign in again if this looks wrong."
         : `${signInMethodLabel} is the provider Supabase reports for this account.`,
       href: "#security",
-      action: "Review method",
+      action: "Sign-in details",
       tone: signInMethodLabel === "Not recorded" ? "warn" : "good",
     },
     {
       icon: "download",
       label: "Account record",
-      value: "Export ready",
+      value: "Projects, runs, and support references",
       detail: "Download account, project, run, and support-reference details before major account changes.",
       href: "/api/account/export",
       action: "Download record",
@@ -547,7 +548,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
     {
       icon: "mail",
       label: "Security support",
-      value: latestSupportRequest?.referenceLabel ?? "Available",
+      value: latestSupportRequest?.referenceLabel ?? "Get help with account access",
       detail: latestSupportRequest
         ? `${latestSupportRequest.statusLabel} support request is already attached to this account.`
         : "Open an account-linked request if sign-in or email access looks wrong.",
@@ -777,30 +778,39 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
         <SettingsSectionNav />
 
         <section className="settings-page-main">
-          <h1 className="settings-accessible-title">Settings</h1>
-          <section className="settings-account-health" aria-label="Workspace health">
-            <div className="settings-account-health-head">
-              <div>
-                <span className="settings-overview-kicker">Workspace health</span>
-                <h2>Account next steps</h2>
+          <header className="account-landscape">
+            <div>
+              <span className="eyebrow">Your workspace</span>
+              <h1>Settings</h1>
+              <div className="account-links">
+                <a href="#billing">{planLabel} plan {premiumEnding ? "· Ending" : ""} →</a>
+                <a href="#usage">{usageUsedLabel} →</a>
               </div>
-              <p>Profile, projects, exports, billing, and support are checked from your current account state.</p>
             </div>
-            <div className="settings-account-health-grid">
-              {accountHealthItems.map((item) => (
-                <a className={`settings-account-health-card ${item.tone}`} href={item.href} key={item.label}>
-                  <span className="settings-account-health-icon" aria-hidden="true">
-                    <RoleForgeIcon name={item.icon} size={16} />
-                  </span>
-                  <span className="settings-account-health-copy">
-                    <span>{item.label}</span>
-                    <strong>{item.value}</strong>
-                    <small>{item.detail}</small>
-                    <span className="settings-account-health-action">{item.action}</span>
-                  </span>
-                </a>
-              ))}
-            </div>
+            <StudioSky />
+          </header>
+          <section className="settings-account-health" aria-label="Workspace health">
+            <details>
+              <summary className="settings-account-health-head">
+                <h2>Account next steps</h2>
+              </summary>
+              <p>These recommendations are checked from your current account state.</p>
+              <div className="settings-account-health-grid">
+                {accountHealthItems.map((item) => (
+                  <a className={`settings-account-health-card ${item.tone}`} href={item.href} key={item.label}>
+                    <span className="settings-account-health-icon" aria-hidden="true">
+                      <RoleForgeIcon name={item.icon} size={16} />
+                    </span>
+                    <span className="settings-account-health-copy">
+                      <span>{item.label}</span>
+                      <strong>{item.value}</strong>
+                      <small>{item.detail}</small>
+                      <span className="settings-account-health-action">{item.action}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </details>
           </section>
 
           <section className="settings-section" id="account">
@@ -884,49 +894,36 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
           <section className="settings-section" id="security">
             <div className="settings-section-copy">
               <h2>Security</h2>
-              <p>Review how this account signs in and when it was last used.</p>
+              <p>Manage sign-in and review account activity.</p>
             </div>
             <div className="settings-section-panel">
-              <div className="settings-metric-row">
-                <div className="settings-metric">
-                  <strong>{signInMethodLabel}</strong>
-                  <span>Sign-in method</span>
-                </div>
-                <div className="settings-metric">
-                  <strong>{emailVerificationLabel}</strong>
-                  <span>Email status</span>
-                </div>
-                <div className="settings-metric">
-                  <strong>{lastSignInLabel}</strong>
-                  <span>Last sign-in</span>
-                </div>
-                <div className="settings-metric">
-                  <strong>{accountCreatedLabel}</strong>
-                  <span>Account created</span>
-                </div>
-              </div>
-              <p className="settings-billing-note">
-                RoleForge uses Supabase Auth for secure email and provider sign-in. Password, passkey, or 2FA controls appear here only after those account methods are enabled.
-              </p>
               <div className="settings-security-review" aria-label="Security review checklist">
                 {securityReviewItems.map((item) => (
-                  <a className={`settings-security-item ${item.tone}`} href={item.href} key={item.label}>
+                  <div className={`settings-security-item ${item.tone}`} key={item.label}>
                     <span className="settings-security-icon" aria-hidden="true">
-                      <RoleForgeIcon name={item.icon} size={15} />
+                      <RoleForgeIcon name={item.icon} size={18} />
                     </span>
-                    <span className="settings-security-copy">
-                      <span>{item.label}</span>
-                      <strong>{item.value}</strong>
-                      <small>{item.detail}</small>
-                    </span>
-                    <span className="settings-security-action">{item.action}</span>
-                  </a>
+                    <div className="settings-security-copy">
+                      <strong>{item.label}</strong>
+                      <span>{item.value}</span>
+                      {item.tone === "warn" && <small>{item.detail}</small>}
+                    </div>
+                    {item.href === "#security" ? (
+                      <details className="access-help">
+                        <summary>{item.action}</summary>
+                        <p>{item.detail} Password, passkey, or 2FA controls appear here only after those account methods are enabled.</p>
+                      </details>
+                    ) : (
+                      <a className="settings-security-action" href={item.href} title={item.detail}>{item.action} →</a>
+                    )}
+                  </div>
                 ))}
               </div>
               <div className="settings-profile-actions">
-                <a className="ghost-button" href="#account-email">
-                  <RoleForgeIcon name="settings" size={14} /> Update email
-                </a>
+                <div className="access-dates">
+                  <span>Last sign-in <strong>{lastSignInLabel}</strong></span>
+                  <span>Account created <strong>{accountCreatedLabel}</strong></span>
+                </div>
                 <form action="/auth/signout" method="post">
                   <input type="hidden" name="next" value="/login?account=signed-out" />
                   <button className="ghost-button" type="submit">Sign out</button>
@@ -1026,24 +1023,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                   <span>{profileNotice.text}</span>
                 </div>
               ) : null}
-              <div className="settings-metric-row">
-                <div className="settings-metric">
-                  <strong>{projectCount}</strong>
-                  <span>{projectCountLabel}</span>
-                </div>
-                <div className="settings-metric">
-                  <strong>{runCount}</strong>
-                  <span>{runCountLabel}</span>
-                </div>
-              </div>
+              <p className="project-totals">{projectCount} {projectCountLabel.toLowerCase()} · {runCount} {runCountLabel.toLowerCase()}</p>
               {recentProjectSummaries.length ? (
                 <>
                   <div className="settings-project-pipeline" aria-label="Saved project pipeline">
                     {projectStageSummaries.map((stage) => (
-                      <div className={`settings-project-pipeline-item ${stage.tone}`} key={stage.status}>
+                      <div className={`settings-project-pipeline-item ${stage.tone}`} key={stage.status} title={stage.detail}>
                         <span>{stage.label}</span>
                         <strong>{stage.count}</strong>
-                        <small>{stage.detail}</small>
                       </div>
                     ))}
                   </div>
@@ -1057,9 +1044,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                             </Link>
                             <span>{project.detail}</span>
                           </div>
-                          <small title={`${project.stageDetail} ${project.actionDetail}`}>
-                            {settingsStageLabel(project.stageStatus, project.stageLabel)} · {project.actionLabel}
-                          </small>
                           <div className="settings-project-operations" aria-label={`Project summary for ${project.title}`}>
                             <Link href={project.href}>
                               <RoleForgeIcon name={project.actionLabel === "Restore" ? "download" : "file"} size={13} />
@@ -1079,60 +1063,63 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                             </span>
                           </div>
                         </div>
-                        <div className="settings-project-controls">
-                          {project.projectId ? <>
-                            <SettingsDraftField fieldKey={`project:${project.projectId}:status`} label={`Stage for ${project.title}`} kind="status" saveLabel="Save stage" />
-                            <SettingsDraftField fieldKey={`project:${project.projectId}:title`} label="Project name" saveLabel="Save name" maxLength={120} />
-                          </> : null}
-                          {project.downloads.length ? (
-                            <div className="settings-project-downloads" aria-label={`Downloads for ${project.title}`}>
-                              {project.downloads.map((download) => (
-                                <a
-                                  className="btn btn-soft btn-sm"
-                                  href={download.url}
-                                  key={`${project.key}-${download.format}`}
-                                >
-                                  <RoleForgeIcon name="download" size={12} />
-                                  {download.label}
-                                </a>
-                              ))}
-                            </div>
-                          ) : null}
-                          <div className="settings-project-kit" aria-label={`Application kit for ${project.title}`}>
-                            <div className="settings-project-kit-head">
-                              <span>Application kit</span>
-                              <small>{project.kitSummary}</small>
-                            </div>
-                            <div className="settings-project-kit-grid">
-                              {project.kitItems.map((item) => (
-                                <span className={`settings-project-kit-item ${item.status}`} key={`${project.key}-${item.label}`} title={item.detail}>
-                                  <RoleForgeIcon name={item.status === "ready" ? "check" : item.status === "locked" ? "lock" : "settings"} size={12} />
-                                  {item.label}
-                                </span>
-                              ))}
-                            </div>
+                        {project.downloads.length ? (
+                          <div className="settings-project-downloads" aria-label={`Downloads for ${project.title}`}>
+                            {project.downloads.map((download) => (
+                              <a
+                                className="btn btn-soft btn-sm"
+                                href={download.url}
+                                key={`${project.key}-${download.format}`}
+                              >
+                                <RoleForgeIcon name="download" size={12} />
+                                {download.label}
+                              </a>
+                            ))}
                           </div>
-                          {project.projectId ? (
-                            <details className="settings-project-delete">
-                              <summary>Remove</summary>
-                              <form action={deleteSettingsProjectAction}>
-                                <input type="hidden" name="projectId" value={project.projectId} />
-                                <label>
-                                  <span>Type DELETE to remove this saved project and its runs.</span>
-                                  <div className="settings-project-delete-row">
-                                    <input
-                                      name="confirmDelete"
-                                      aria-label={`Type DELETE to remove ${project.title}`}
-                                      autoComplete="off"
-                                      placeholder="DELETE"
-                                    />
-                                    <ActionSubmitButton label="Remove" pendingLabel="Removing…" />
-                                  </div>
-                                </label>
-                              </form>
-                            </details>
-                          ) : null}
-                        </div>
+                        ) : null}
+                        <details className="project-editor">
+                          <summary>Manage project</summary>
+                          <div className="settings-project-controls">
+                            {project.projectId ? <>
+                              <SettingsDraftField fieldKey={`project:${project.projectId}:status`} label="Application stage" kind="status" saveLabel="Save stage" />
+                              <SettingsDraftField fieldKey={`project:${project.projectId}:title`} label="Project name" saveLabel="Save name" maxLength={120} />
+                            </> : null}
+                            <div className="settings-project-kit" aria-label={`Application kit for ${project.title}`}>
+                              <div className="settings-project-kit-head">
+                                <span>Application kit</span>
+                                <small>{project.kitSummary}</small>
+                              </div>
+                              <div className="settings-project-kit-grid">
+                                {project.kitItems.map((item) => (
+                                  <span className={`settings-project-kit-item ${item.status}`} key={`${project.key}-${item.label}`} title={item.detail}>
+                                    <RoleForgeIcon name={item.status === "ready" ? "check" : item.status === "locked" ? "lock" : "settings"} size={12} />
+                                    {item.label}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            {project.projectId ? (
+                              <details className="settings-project-delete">
+                                <summary>Remove</summary>
+                                <form action={deleteSettingsProjectAction}>
+                                  <input type="hidden" name="projectId" value={project.projectId} />
+                                  <label>
+                                    <span>Type DELETE to remove this saved project and its runs.</span>
+                                    <div className="settings-project-delete-row">
+                                      <input
+                                        name="confirmDelete"
+                                        aria-label={`Type DELETE to remove ${project.title}`}
+                                        autoComplete="off"
+                                        placeholder="DELETE"
+                                      />
+                                      <ActionSubmitButton label="Remove" pendingLabel="Removing…" />
+                                    </div>
+                                  </label>
+                                </form>
+                              </details>
+                            ) : null}
+                          </div>
+                        </details>
                       </SettingsDraftProject>
                     ))}
                   </div>
@@ -1305,7 +1292,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
           <section className="settings-section" id="billing">
             <div className="settings-section-copy">
               <h2>Billing</h2>
-              <p>Premium is priced for early users at ${PREMIUM_PRICE.monthly / 100}/month or ${PREMIUM_PRICE.yearly / 100}/year.</p>
+              <p>Premium includes unlimited runs and PDF, DOCX, and TXT exports for ${PREMIUM_PRICE.monthly / 100}/month or ${PREMIUM_PRICE.yearly / 100}/year.</p>
             </div>
             <div className="settings-section-panel settings-billing-panel">
               {notice ? (
@@ -1381,6 +1368,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                       <span className="settings-price-kicker">Yearly</span>
                       <strong>${PREMIUM_PRICE.yearly / 100}</strong>
                       <small>per year</small>
+                      {PREMIUM_PRICE.yearly < PREMIUM_PRICE.monthly * 12 && (
+                        <span className="annual-saving">Save ${(PREMIUM_PRICE.monthly * 12 - PREMIUM_PRICE.yearly) / 100} a year</span>
+                      )}
                     </div>
                     <NativeActionForm action="/api/billing/checkout">
                       <input type="hidden" name="interval" value="year" />

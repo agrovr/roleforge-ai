@@ -15,9 +15,9 @@ test("help center has client-side search over topics and actions", () => {
   assert.match(helpSearch, /"use client"/);
   assert.match(helpSearch, /type="search"/);
   assert.match(helpSearch, /className="help-search-intro"/);
-  assert.match(helpSearch, /Find the right route/);
-  assert.match(helpSearch, /Search topics, pages, and support paths/);
-  assert.match(helpSearch, /Search billing, exports, saved projects, account/);
+  assert.match(helpSearch, /What do you/);
+  assert.match(helpSearch, /Search topics and actions/);
+  assert.match(helpSearch, /aria-describedby="help-search-results"/);
   assert.match(helpSearch, /normalizedQuery/);
   assert.match(helpSearch, /matchingLinks/);
   assert.match(helpSearch, /matchingSections/);

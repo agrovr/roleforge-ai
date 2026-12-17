@@ -1,5 +1,7 @@
 "use client";
 
+import { StudioSky } from "../components/StudioSky";
+import { RoleForgeIcon } from "../components/RoleForgeIcons";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { SiteHeader } from "../components/SiteHeader";
@@ -17,6 +19,8 @@ function ResumeExcerpt({ run }: { run: SavedHistoryItem }) {
 }
 
 export function ProjectHome({ name, initialPage, usage }: { name: string; initialPage: SavedRunsPage | null; usage: AccountUsage | null }) {
+  const [query, setQuery] = useState("");
+  const [layout, setLayout] = useState<"gallery" | "list">("gallery");
   const [runs, setRuns] = useState(initialPage?.runs ?? []);
   const [nextOffset, setNextOffset] = useState(initialPage?.nextOffset ?? (initialPage ? null : 0));
   const [filter, setFilter] = useState<ProjectFilter>("All");
@@ -27,7 +31,9 @@ export function ProjectHome({ name, initialPage, usage }: { name: string; initia
   const busy = useRef(false);
   const filters = useRef<HTMLDivElement>(null);
   const projects = latestProjects(runs);
-  const visible = projects.filter((run) => matchesProjectFilter(run, filter));
+  const search = query.trim().toLowerCase();
+  const visible = projects.filter((run) => matchesProjectFilter(run, filter) &&
+    [run.projectTitle, run.filename].some(value => value?.toLowerCase().includes(search)));
   const latest = projects.find((run) => run.applicationStatus !== "archived");
 
   async function loadMore() {
@@ -62,30 +68,60 @@ export function ProjectHome({ name, initialPage, usage }: { name: string; initia
     <div className="home-content">
       <SiteHeader active="projects" signedIn studioHref="/app"><Link className="home-account" href="/settings" prefetch={false}>My account</Link></SiteHeader>
       <section className="home-greeting" id="workspace" tabIndex={-1}>
-        <div><span className="home-eyebrow">Your workspace</span><h1>{name ? `Welcome back, ${name.split(" ")[0]}.` : "Welcome to your workspace."}</h1><p>Pick up a saved project, or shape your resume for the next opportunity.</p></div>
+        <div className="home-intro">
+          <span className="home-eyebrow">Your workspace</span>
+          <h1>{name ? <>Welcome back, <em>{name.split(" ")[0]}.</em></> : <>Your <em>projects.</em></>}</h1>
+          <div className="home-actions">
+            <Link className="home-button home-primary" href="/app" prefetch={false}><RoleForgeIcon name="plus" size={16}/>New resume</Link>
+            <Link className="home-button" href="/app#target" prefetch={false}><RoleForgeIcon name="target" size={16}/>Start from a job</Link>
+          </div>
+        </div>
+        <StudioSky />
+      </section>
+      <div className="project-overview">
+        {latest ? <section className="home-continue" aria-labelledby="continue-title">
+          <div className="home-continue-details">
+            <span className="home-eyebrow">Continue editing</span>
+            <h2 id="continue-title" data-long={(latest.projectTitle || latest.filename).length > 42 || undefined}>{latest.projectTitle || latest.filename}</h2>
+            <p>{projectDate(latest.createdAt)} &middot; {typeof latest.snapshot?.templateName === "string" ? latest.snapshot.templateName : latest.filename}</p>
+            <Link className="home-button home-primary" href={savedRunHistoryHref(latest, { restore: Boolean(projectResumeText(latest)) })} prefetch={false}>Continue in Studio <RoleForgeIcon name="arrow" size={15}/></Link>
+          </div>
+          <ResumeExcerpt run={latest} />
+        </section> : <section className="home-continue">
+          <div className="home-continue-details">
+            <span className="home-eyebrow">Templates</span>
+            <h2>Choose a layout</h2>
+            <p>Preview formats before you start a new draft.</p>
+            <Link className="home-button" href="/templates">Browse templates <RoleForgeIcon name="arrow" size={15}/></Link>
+          </div>
+          <div className="home-swatch" aria-hidden="true">Aa</div>
+        </section>}
         <aside className="home-usage" aria-label="Monthly run usage"><span className="home-eyebrow">This month</span>
           {usage ? <><p><strong>{usage.monthlyRuns}</strong> {usage.monthlyRunLimit === null ? `${usage.monthlyRuns === 1 ? "run" : "runs"} · unlimited` : `of ${usage.monthlyRunLimit} runs used`}</p>
             {usage.monthlyRunLimit !== null && <progress aria-label="Monthly runs used" max={100} value={usageProgressPercent(usage)} />}
             <small>{usage.runLimited ? "Monthly limit reached. Your saved projects are still available." : "Completed tailoring runs this calendar month."}</small></> : <p>Usage is temporarily unavailable.</p>}
           <Link href="/settings#billing" prefetch={false}>View plan and usage →</Link>
         </aside>
-      </section>
-      {latest && <section className="home-continue" aria-labelledby="continue-title">
-        <div className="home-section-heading"><div><span className="home-eyebrow">Pick up where you left off</span><h2 id="continue-title">{latest.projectTitle || latest.filename}</h2></div><span className="home-status">{applicationStatusCopy(latest.applicationStatus).label}</span></div>
-        <div className="home-continue-body"><ResumeExcerpt run={latest} /><div className="home-continue-details"><p>Your latest saved version is ready to open in Studio.</p><dl><div><dt>Source resume</dt><dd>{latest.filename}</dd></div><div><dt>Saved</dt><dd>{projectDate(latest.createdAt)}</dd></div><div><dt>Template</dt><dd>{typeof latest.snapshot?.templateName === "string" ? latest.snapshot.templateName : "Saved template"}</dd></div></dl>
-          <ol><li>Open your saved resume and target.</li><li>Review the wording for accuracy.</li><li>Choose your format and verify the export in Studio.</li></ol>
-          <div className="home-actions"><Link className="home-button home-primary" href={savedRunHistoryHref(latest, { restore: Boolean(projectResumeText(latest)) })} prefetch={false}>Continue in Studio →</Link><Link className="home-button" href="/settings#projects" prefetch={false}>Manage projects</Link></div>
-        </div></div>
-      </section>}
-      <section aria-labelledby="start-title"><div className="home-section-heading"><h2 id="start-title">Start something new</h2><span>One opportunity at a time.</span></div>
-        <div className="home-start-grid"><Link href="/app" prefetch={false}><span className="home-eyebrow">01 · Upload</span><h3>Start with your resume</h3><p>Bring your PDF, DOCX, or text into Studio.</p><span>Open Studio →</span></Link><Link href={latest ? savedRunHistoryHref(latest, { restore: Boolean(projectResumeText(latest)) }) : "/app"} prefetch={false}><span className="home-eyebrow">02 · Reuse</span><h3>{latest ? "Build on saved work" : "Create your first project"}</h3><p>{latest ? "Open your latest version and choose a new target." : "Complete a tailoring run to save your work here."}</p><span>{latest ? "Open saved version" : "Create a project"} →</span></Link><Link href="/app#target" prefetch={false}><span className="home-eyebrow">03 · Target</span><h3>Start from a posting</h3><p>Add a role description or job URL, then bring your resume.</p><span>Add a job target →</span></Link></div>
-      </section>
-      <section aria-labelledby="projects-title" aria-busy={loading}>
-        <div className="home-section-heading"><h2 id="projects-title">Your projects</h2><span>{projects.length} {nextOffset !== null ? "loaded" : "saved"} · latest version per project</span></div>
+      </div>
+      <section aria-labelledby="projects-title" aria-busy={loading} data-layout={layout}>
+        <div className="home-section-heading">
+          <h2 id="projects-title">Your projects</h2>
+          <div className="project-tools">
+            <label className="project-search"><RoleForgeIcon name="search" size={16} /><input type="search" placeholder="Search projects" aria-label="Search loaded projects by title or file" value={query} onChange={event => setQuery(event.target.value)} /></label>
+            <div role="group" aria-label="Project layout">
+              {(["gallery","list"] as const).map(mode => <button key={mode} type="button" aria-label={mode==="gallery" ? "Gallery view" : "List view"} aria-pressed={layout===mode} onClick={()=>setLayout(mode)}>
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
+                  {mode==="gallery" ? <path d="M1 1h7v7H1zm9 0h7v7h-7zM1 10h7v7H1zm9 0h7v7h-7z"/> : <path d="M1 2h16v2H1zm0 6h16v2H1zm0 6h16v2H1z"/>}
+                </svg>
+              </button>)}
+            </div>
+            <Link href="/settings#projects" prefetch={false}>Manage projects</Link>
+          </div>
+        </div>
         <div className="home-filters" ref={filters} role="group" aria-label="Filter projects">{PROJECT_FILTERS.map((value) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} <span>{projects.filter((run) => matchesProjectFilter(run, value)).length}</span></button>)}</div>
-        <p className="home-filter-help">Active includes all projects that are not archived.{nextOffset !== null ? " Counts reflect loaded projects; load older runs to see more." : ""}</p>
+        <p className="home-filter-help">{visible.length} of {projects.length} projects {nextOffset === null ? "saved" : "loaded"}. Active excludes archived projects.{nextOffset !== null ? " Load older runs to see more." : ""}</p>
         {error && <p className="home-error" role="alert">{error}</p>}<p className="home-notice" role="status">{notice}</p>
-        {visible.length ? <div className="home-project-grid">{visible.map((run) => <article className="home-project" key={run.projectId || run.accountRunId || run.id}><ResumeExcerpt run={run} /><div className="home-project-info"><span className="home-status">{applicationStatusCopy(run.applicationStatus).label}</span><h3>{run.projectTitle || run.filename}</h3><p>{run.filename}</p><small>{projectDate(run.createdAt)}</small><div className="home-actions"><Link className="home-button" href={savedRunHistoryHref(run, { restore: Boolean(projectResumeText(run)) })} prefetch={false}>Open project →</Link>{run.projectId && <button className="home-text-button" disabled={pendingProject !== null || loading} onClick={() => archive(run)}>{pendingProject === run.projectId ? "Saving…" : run.applicationStatus === "archived" ? "Move to Tailored" : "Archive"}</button>}</div></div></article>)}</div> : !error && <div className="home-empty"><h3>{projects.length ? `No ${filter.toLowerCase()} projects loaded` : "Your next opportunity starts here"}</h3><p>{projects.length ? "Try another filter or load older runs." : "Complete a tailoring run in Studio and your saved project will appear here."}</p><Link className="home-button home-primary" href="/app" prefetch={false}>Open Studio →</Link></div>}
+        {visible.length ? <div className="home-project-grid">{visible.map((run) => <article className="home-project" data-status={run.applicationStatus} key={run.projectId || run.accountRunId || run.id}><ResumeExcerpt run={run} /><div className="home-project-info"><span className="home-status">{applicationStatusCopy(run.applicationStatus).label}</span><h3>{run.projectTitle || run.filename}</h3><p>{run.filename}</p><small>{projectDate(run.createdAt)}</small><div className="home-actions"><Link className="home-button" href={savedRunHistoryHref(run, { restore: Boolean(projectResumeText(run)) })} prefetch={false}>Open project →</Link>{run.projectId && <button className="home-text-button" disabled={pendingProject !== null || loading} onClick={() => archive(run)}>{pendingProject === run.projectId ? "Saving…" : run.applicationStatus === "archived" ? "Move to Tailored" : "Archive"}</button>}</div></div></article>)}</div> : !error && <div className="home-empty"><h3>{search ? "No matching projects" : projects.length ? `No ${filter.toLowerCase()} projects loaded` : "Your next opportunity starts here"}</h3><p>{search ? "Try another title or filename, or clear your search." : projects.length ? "Try another filter or load older runs." : "Complete a tailoring run in Studio and your saved project will appear here."}</p><Link className="home-button home-primary" href="/app" prefetch={false}>Open Studio →</Link></div>}
         {nextOffset !== null && <button className="home-button home-load" disabled={loading || pendingProject !== null} onClick={loadMore}>{loading ? "Loading projects…" : initialPage === null && !runs.length ? "Try again" : "Load older runs"}</button>}
       </section>
     </div><SiteFooter variant="compact" />

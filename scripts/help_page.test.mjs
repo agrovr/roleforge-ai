@@ -14,7 +14,7 @@ const stylesheet = stylesFor("public-pages.css", "help/help.css");
 test("help page covers account, exports, billing, and saved project guidance", () => {
   assert.match(helpPage, /title: "Help Center"/);
   assert.match(helpPage, /canonical: "\/help"/);
-  assert.match(helpPage, /Use RoleForge with fewer surprises/);
+  assert.match(readFileSync("app/help/HelpSearch.tsx", "utf8"), /id="help-title"/);
   assert.match(helpPage, /Start a resume run/);
   assert.match(helpPage, /Account and profile/);
   assert.match(helpPage, /manage optional product update email/);
@@ -49,7 +49,7 @@ test("help page routes common issues to self-service and prefilled support", () 
   assert.match(helpPage, /type HelpActionRoute/);
   assert.match(helpPage, /const helpActionRoutes/);
   assert.match(helpPage, /id="try-first"/);
-  assert.match(helpPage, /Route the issue to the right place/);
+  assert.match(helpPage, /Troubleshoot an issue/);
   assert.match(helpPage, /Workflow is stuck/);
   assert.match(helpPage, /href: "\/status"/);
   assert.match(helpPage, /category:\s*"workflow"/);

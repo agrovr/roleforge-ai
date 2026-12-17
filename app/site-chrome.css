@@ -1,4 +1,4 @@
-/* Shared chrome from the final Claude reference. Authentication stays in callers. */
+/* Shared navigation and identity. Authentication stays in callers. */
 .brand .brand-fit-mark, html[data-theme="dark"] .brand .brand-fit-mark {
   display: block; position: relative; flex: 0 0 44px; width: 44px; height: 44px;
   border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible;

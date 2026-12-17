@@ -579,10 +579,14 @@ try {
     try {
       $cleanupEvidence = Invoke-NodeJson @("scripts\live_checkout_entitlement_test.mjs", "cleanup", "--user-id", $proofUserId)
       $cleanupEvidence | ConvertTo-Json -Depth 4 | Out-Host
-      if ($proofEvidence -and $cleanupEvidence.userDeleted) {
+      if (-not $cleanupEvidence.userDeleted -or ($proofEvidence -and -not $cleanupEvidence.subscriptionCanceled)) {
+        throw "Proof cleanup did not confirm account deletion and subscription cancellation."
+      }
+      if ($proofEvidence) {
         Write-LiveBillingProofEvidence -Proof $proofEvidence -Cleanup $cleanupEvidence -Interval $Interval
       }
     } catch {
+      $exitCode = 1
       Write-Warning "Proof cleanup failed: $($_.Exception.Message)"
     }
   }

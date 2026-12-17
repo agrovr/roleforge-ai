@@ -49,7 +49,10 @@ export function SitePolish() {
     const candidates = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTORS))
       .filter((element) => !element.closest("[aria-hidden='true']"));
 
-    candidates.forEach((element, index) => {
+    // Streamed sections may still be hydrating. Animate them without changing React's markup.
+    const animations = new Set<Animation>();
+    const landing = candidates.filter((element) => element.closest(".landing-page"));
+    landing.forEach((element, index) => {
       element.dataset.polishReveal = "true";
       element.style.setProperty("--rf-reveal-index", String(index % 6));
     });
@@ -59,7 +62,16 @@ export function SitePolish() {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const element = entry.target as HTMLElement;
-          element.dataset.polishVisible = "true";
+          if (element.dataset.polishReveal) {
+            element.dataset.polishVisible = "true";
+          } else if (!reducedMotion.matches && element.animate) {
+            const animation = element.animate(
+              [{ opacity: 0.84, translate: "0 7px" }, { opacity: 1, translate: "0 0" }],
+              { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" },
+            );
+            animations.add(animation);
+            animation.onfinish = () => animations.delete(animation);
+          }
           observer.unobserve(element);
         }
       },
@@ -70,7 +82,8 @@ export function SitePolish() {
 
     return () => {
       observer.disconnect();
-      candidates.forEach((element) => {
+      animations.forEach((animation) => animation.cancel());
+      landing.forEach((element) => {
         delete element.dataset.polishReveal;
         delete element.dataset.polishVisible;
         element.style.removeProperty("--rf-reveal-index");

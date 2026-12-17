@@ -44,3 +44,8 @@ supabase/.temp/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local verification output and legacy CLI scratch files
+/.playwright-cli/
+/output/playwright/
+/.codex-vercel-production.env

@@ -7,13 +7,10 @@ const globals = [
   readFileSync("app/landing.css", "utf8"),
 ].join("\n");
 
-test("shared brand mark has a crafted hover and glint treatment", () => {
-  assert.match(globals, /\.brand::after\s*\{/);
-  assert.match(globals, /\.brand:hover \.brand-mark,\s*\.brand:focus-visible \.brand-mark\s*\{/);
-  assert.match(globals, /\.brand-mark-sheet::after\s*\{/);
-  assert.match(globals, /@keyframes\s+rf-brand-glint/);
-  assert.match(globals, /\.brand:hover \.brand-mark-sheet::after/);
-  assert.doesNotMatch(globals, /\.brand-mark-sheet::after\s*\{[^}]*animation:[^}]*infinite/s);
+test("wordmark stays plain on hover and retains keyboard focus", () => {
+  assert.doesNotMatch(globals, /\.brand(?::hover|:focus-visible)?::after\s*\{/);
+  assert.doesNotMatch(globals, /rf-brand-glint/);
+  assert.match(globals, /\.brand:focus-visible\s*\{[^}]*outline: 2px solid/);
 });
 
 test("resume preview artwork has paper texture and controlled motion", () => {

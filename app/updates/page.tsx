@@ -1,3 +1,4 @@
+import { PaperScene } from "../components/PaperScene";
 import { PublicInfoHeader } from "../components/PublicInfoHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import "../public-info.css";
@@ -129,35 +130,7 @@ export default function UpdatesPage() {
             Short release notes for shipped account, workflow, export, billing, and support improvements.
           </p>
         </div>
-        <div className="legal-hero-card updates-hero-card" aria-label="Updates summary">
-          <RoleForgeIcon name="sparkle" size={18} />
-          {updatePrinciples.map((principle) => (
-            <span key={principle}>{principle}</span>
-          ))}
-        </div>
-      </section>
-
-      <section className="updates-overview" aria-label="Updates publishing standard">
-        <div>
-          <span className="eyebrow">Release notes</span>
-          <strong>Useful signal, not a patch-by-patch feed.</strong>
-        </div>
-        <p>
-          Updates stay grouped around product behavior. Operational availability belongs on Status, and account-specific state belongs in Settings.
-        </p>
-      </section>
-
-      <section className="updates-signal-grid" aria-label="Updates reading guide">
-        {updateSignals.map((signal) => (
-          <article className="updates-signal-card" key={signal.label}>
-            <span aria-hidden="true"><RoleForgeIcon name={signal.icon} size={16} /></span>
-            <div>
-              <small>{signal.label}</small>
-              <strong>{signal.value}</strong>
-              <p>{signal.detail}</p>
-            </div>
-          </article>
-        ))}
+        <PaperScene scene="updates" />
       </section>
 
       <section className="updates-ledger" aria-label="June 2026 release ledger">
@@ -207,6 +180,38 @@ export default function UpdatesPage() {
         ))}
       </section>
 
+      <details className="publishing-notes">
+        <summary>About these notes</summary>
+      <section className="updates-overview" aria-label="Updates publishing standard">
+        <div>
+          <span className="eyebrow">Release notes</span>
+          <strong>Useful signal, not a patch-by-patch feed.</strong>
+        </div>
+        <p>
+          Updates stay grouped around product behavior. Operational availability belongs on Status, and account-specific state belongs in Settings.
+        </p>
+      </section>
+
+      <section className="updates-signal-grid" aria-label="Updates reading guide">
+        {updateSignals.map((signal) => (
+          <article className="updates-signal-card" key={signal.label}>
+            <span aria-hidden="true"><RoleForgeIcon name={signal.icon} size={16} /></span>
+            <div>
+              <small>{signal.label}</small>
+              <strong>{signal.value}</strong>
+              <p>{signal.detail}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+        <div className="legal-hero-card updates-hero-card" aria-label="Updates summary">
+          <RoleForgeIcon name="sparkle" size={18} />
+          {updatePrinciples.map((principle) => (
+            <span key={principle}>{principle}</span>
+          ))}
+        </div>
+      </details>
       <section className="legal-footer-card" aria-label="Updates footer">
         <div>
           <span className="eyebrow">Current state</span>

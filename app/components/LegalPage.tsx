@@ -2,9 +2,11 @@ import Link from "next/link";
 
 import { PublicInfoHeader } from "./PublicInfoHeader";
 import { SiteFooter } from "./SiteFooter";
-import { RoleForgeIcon } from "./RoleForgeIcons";
+import { PaperScene } from "./PaperScene";
+import { ReadingPosition } from "./ReadingPosition";
 import "../public-info.css";
 import "../public-pages.css";
+import "../reading.css";
 
 type LegalSection = {
   title: string;
@@ -47,35 +49,18 @@ export function LegalPage({
           <div className="eyebrow">{eyebrow}</div>
           <h1 id="legal-title" className="display">{title}</h1>
           <p>{intro}</p>
-          <div className="legal-hero-meta" aria-label="Policy page notes">
-            <span>Plain language</span>
-            <span>Current product behavior</span>
-            <span>Account controls in Settings</span>
-          </div>
+          <Link className="policy-account" href="/settings#data-privacy">Manage account data →</Link>
         </div>
-        <div className="legal-hero-card" aria-label="Policy summary">
-          <RoleForgeIcon name="lock" size={18} />
-          <span>Account required for the studio</span>
-          <span>Resume files are handled for the workflow you request</span>
-          <span>Billing is managed through Stripe when Premium is open</span>
-        </div>
+        <PaperScene scene={title === "Terms of Use" ? "terms" : "privacy"} />
       </section>
 
-      <section className="legal-summary-strip" aria-label="Policy reading guide">
-        <div>
-          <span className="eyebrow">Plain-language summary</span>
-          <strong>Designed to be readable before you use the app.</strong>
-        </div>
-        <p>
-          These pages summarize current product behavior. Settings contains the live account controls for exports, billing, privacy, and account deletion.
-        </p>
-      </section>
-
+      <div className="policy-reader">
+      <ReadingPosition />
       <nav className="legal-index" aria-label={`${title} contents`}>
         <div className="legal-index-head">
           <span className="eyebrow">Document map</span>
           <strong>{sectionLinks.length} sections</strong>
-          <small>Jump to the part you want to review.</small>
+
         </div>
         <ol>
           {sectionLinks.map((section) => (
@@ -91,7 +76,7 @@ export function LegalPage({
 
       <section className="legal-grid" aria-label={`${title} sections`}>
         {sections.map((section) => (
-          <article className="legal-card" id={sectionId(section.title)} key={section.title}>
+          <article className="legal-card" id={sectionId(section.title)} key={section.title} tabIndex={-1}>
             <h2>{section.title}</h2>
             {section.body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -100,6 +85,7 @@ export function LegalPage({
         ))}
       </section>
 
+      </div>
       <section className="legal-footer-card" aria-label="Policy footer">
         <div>
           <span className="eyebrow">Policy center</span>

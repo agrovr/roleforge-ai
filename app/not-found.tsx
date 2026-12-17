@@ -1,3 +1,4 @@
+import { PaperSwift } from "./components/PaperSwift";
 import { PublicInfoHeader } from "./components/PublicInfoHeader";
 import { SiteFooter } from "./components/SiteFooter";
 import "./public-info.css";
@@ -10,27 +11,27 @@ const recoveryLinks = [
     href: "/templates",
     icon: "layers" as const,
     title: "Browse templates",
-    detail: "Choose a resume direction before opening the studio.",
+    detail: "Find a layout for your resume.",
   },
   {
     href: "/status",
     icon: "chart" as const,
     title: "Check status",
-    detail: "See the current account, workflow, export, and billing readiness view.",
+    detail: "Check sign-in, exports, and billing.",
   },
   {
     href: "/support",
     icon: "mail" as const,
     title: "Contact support",
-    detail: "Send a signed-in request with a RoleForge reference.",
+    detail: "Get help with your account.",
   },
 ];
 
 export default function NotFound() {
   return (
     <div className="public-info-page">
-<PublicInfoHeader active="not-found" />
-<main className="not-found-shell" id="public-info-main">
+      <PublicInfoHeader active="not-found" />
+      <main className="not-found-shell" id="public-info-main">
 
 
       <section className="not-found-hero" aria-labelledby="not-found-title">
@@ -38,7 +39,7 @@ export default function NotFound() {
           <span className="eyebrow">Route not found</span>
           <h1 id="not-found-title" className="display">This page slipped out of the stack.</h1>
           <p>
-            The link may have moved, expired, or been typed differently. You can return to the product, open the studio, or use the recovery links below.
+            The link may have changed or expired. Head home or pick up your resume in the studio.
           </p>
           <div className="not-found-actions">
             <Link className="btn primary-button" href="/">
@@ -50,19 +51,10 @@ export default function NotFound() {
           </div>
         </div>
 
-        <aside className="not-found-docket" aria-label="404 recovery packet">
-          <div className="not-found-code">404</div>
-          <div className="not-found-docket-grid" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-          <div className="not-found-docket-footer">
-            <span><RoleForgeIcon name="search" size={14} /> Route lookup</span>
-            <strong>No matching page</strong>
-          </div>
-        </aside>
+        <div className="not-found-docket" aria-hidden="true">
+          <span className="not-found-code">404</span>
+          <PaperSwift />
+        </div>
       </section>
 
       <section className="not-found-recovery" aria-label="Recovery links">
@@ -80,7 +72,7 @@ export default function NotFound() {
         ))}
       </section>
     </main>
-<SiteFooter active="/not-found" />
-</div>
+      <SiteFooter active="/not-found" />
+    </div>
   );
 }

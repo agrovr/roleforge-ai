@@ -199,3 +199,13 @@ test("support notification readiness warns for partial Resend email configuratio
   assert.equal(result.supportNotificationsReady, false);
   assert.match(result.findings.map((finding) => finding.message).join("\n"), /need RESEND_API_KEY, ROLEFORGE_SUPPORT_EMAIL_TO, and ROLEFORGE_SUPPORT_EMAIL_FROM/);
 });
+
+test("masked production keys require a matching Vercel secret listing", () => {
+  const pulled = { STRIPE_SECRET_KEY: "[SENSITIVE]" };
+  const listed = parseVercelEnvList(" STRIPE_SECRET_KEY   Hidden                  Secret    Production   1d ago ");
+  const mode = (values) => safeValueKind("STRIPE_SECRET_KEY", values.STRIPE_SECRET_KEY);
+  assert.equal(mode(mergePulledAndListedVercelEnv(pulled, listed)), "encrypted");
+  assert.equal(mode(mergePulledAndListedVercelEnv(pulled, {})), "unknown");
+  assert.equal(mode(mergePulledAndListedVercelEnv({ STRIPE_SECRET_KEY: "sk_test_example" }, listed)), "test");
+  assert.equal(mode(mergePulledAndListedVercelEnv({ STRIPE_SECRET_KEY: "bad" }, listed)), "unknown");
+});

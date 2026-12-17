@@ -5569,7 +5569,7 @@ html[data-theme="dark"] .copy-state {
     0 28px 56px -46px rgba(14, 20, 48, 0.42),
     0 1px 3px rgba(14, 20, 48, 0.08),
     inset 0 0 0 1px rgba(14, 20, 48, 0.025);
-  scrollbar-color: #d7c8b5 transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
 
 .rf-resume-paper::before {

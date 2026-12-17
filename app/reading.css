@@ -1,0 +1,247 @@
+/* Public reading surfaces */
+/* Help, service status and policy reading share the same paper and ink. */
+html[data-theme] body :is(.help-hub-page,.public-info-page) {
+  & :is(.public-info-tabs,.help-hub-tabs) {
+    display:flex;flex-wrap:wrap;gap:6px;width:min(1200px,94%);margin:16px auto 0;padding:0;border:0;background:none;
+  }
+  & :is(.public-info-tabs,.help-hub-tabs) a {
+    display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;
+    font:550 15px/1.4 var(--font-inter),sans-serif;color:var(--ink-2);
+    border:none;box-shadow:none;border-radius:10px;background:none;
+  }
+  & :is(.public-info-tabs,.help-hub-tabs) a:is(:hover,[aria-current=page]) {background:var(--board);color:var(--action)}
+}
+html[data-theme] body :is(.help-shell,.status-shell,.public-info-page .legal-shell) {
+  --display:var(--font-fraunces),Georgia,serif;
+  --wash:#dce7ff;
+  --mint:#def1eb;
+  --sand:#f8e7d9;
+  --halo:#fff1cf;
+  width:min(1200px,94%);max-width:none;margin:22px auto 72px;padding:0;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(36px,5vw,72px);background:none;
+  & :is(section,article,nav,aside,[class^="legal-"],[class^="status-"],[class^="help-"],[class^="updates-"],.btn) {
+    min-width:0;min-height:0;max-width:none;box-shadow:none;text-shadow:none;border:0;background:none;border-radius:0;
+  }
+  & :is(section,article,nav,[class^="legal-"],[class^="status-"],[class^="help-"],[class^="updates-"],.btn)::before,
+  & :is(section,article,nav,[class^="legal-"],[class^="status-"],[class^="help-"],[class^="updates-"],.btn)::after {content:none}
+  & :is(section,article,nav) {margin:0;padding:0;width:100%;overflow:visible}
+  & :is(h1,h2,h3,p) {margin:0;max-width:none;color:var(--ink-0)}
+  & h2 {font:500 clamp(30px,3vw,42px)/1.14 var(--display);letter-spacing:-.045em}
+  & p {font:400 16px/1.65 var(--font-inter),sans-serif;color:var(--ink-2)}
+  & .legal-hero {
+    display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;gap:8px;
+    background:var(--wash);border-radius:26px;overflow:hidden;padding:0;isolation:isolate;
+  }
+  & .legal-hero>div:first-child {display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(28px,4vw,60px);gap:18px}
+  & .legal-hero h1 {
+    color:var(--ink-0);font:500 clamp(44px,5.2vw,78px)/1.03 var(--display);
+    letter-spacing:-.06em;text-wrap:balance;
+  }
+  & .legal-hero em {font-weight:400;color:var(--action)}
+  & .legal-hero p {font-size:17px;max-width:52ch;color:var(--ink-1)}
+  & .paper-scene {position:relative;width:96%;max-width:480px;justify-self:center}
+  & .paper-scene>svg:first-child {width:100%;display:block}
+  & .paper-scene .paper-swift {position:absolute;width:59%;height:auto;left:27%;top:1%;color:var(--brand-dark)}
+  & .status-hero,& .legal-hero:has(.scene-privacy) {background:var(--mint)}
+  & .legal-hero:has(.scene-terms) {background:var(--sand);--halo:#fff9ee}
+  & .legal-footer-card {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding:28px;background:var(--bg-alt);border-radius:18px}
+  & .legal-footer-card>div:first-child {display:grid;gap:8px}
+  & .legal-footer-card strong {font:500 24px/1.2 var(--display);letter-spacing:-.03em}
+  & .legal-footer-actions,& .help-action-buttons {display:flex;flex-wrap:wrap;gap:8px}
+  & :is(.btn,button) {
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--surface);color:var(--ink-1);border:1px solid var(--line);border-radius:10px;
+    min-height:42px;min-width:0;box-shadow:none;text-shadow:none;cursor:pointer;
+    padding:9px 15px;font:600 14px/1.4 var(--font-inter),sans-serif;white-space:normal;
+  }
+  & :is(.btn,button):hover {background:var(--board);color:var(--action)}
+  & :focus-visible {outline:2px solid var(--action);outline-offset:3px}
+  & .eyebrow {color:var(--brand-dark)}
+}
+html[data-theme="dark"] body :is(.help-shell,.status-shell,.public-info-page .legal-shell) {
+  --wash:#202e55;--mint:#173739;--sand:#3c2c30;--halo:#304878;
+  & .legal-hero:has(.scene-terms) {--halo:#514047}
+}
+
+/* Search and troubleshooting */
+html[data-theme] body .help-hub-page .help-shell {
+  & .help-action-card strong::before {content:none}
+  & .help-search-shell {display:grid;gap:clamp(34px,4vw,60px)}
+  & .help-search-intro {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  & .help-search-field {
+    display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:0 18px;min-height:58px;color:var(--ink-2);margin-top:8px;
+  }
+  & .help-search-field:focus-within {box-shadow:0 0 0 2px var(--action)}
+  & .help-search-field input {
+    width:100%;min-width:0;padding:0;border:0;outline:none;box-shadow:none;background:none;
+    color:var(--ink-0);font:400 16px/1.5 var(--font-inter),sans-serif;
+  }
+  & .help-search-field input::placeholder {color:var(--ink-3);opacity:1}
+  & .help-search-meta {display:block;margin:0;padding:0;color:var(--ink-2);font:500 14px var(--font-inter),sans-serif;text-transform:none;letter-spacing:0}
+  & .help-matches {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(32px,6vw,90px);align-items:start}
+  & .help-matches>:only-child {grid-column:1/-1}
+  & :is(.help-quick-grid,.legal-grid) {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  & .help-matches h2 {margin-bottom:18px;font-size:34px}
+  & .help-quick-link {
+    display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:2px 12px;
+    padding:12px 0;transform:none;color:var(--ink-0);
+  }
+  & .help-quick-link>span {grid-area:1/1/3;display:grid;place-items:center;background:var(--board);height:36px;width:36px;border:0;border-radius:50%;color:var(--action)}
+  & .help-quick-link strong {font:600 16px/1.4 var(--font-inter),sans-serif}
+  & .help-quick-link small {grid-column:2;color:var(--ink-2);font:400 14px/1.5 var(--font-inter),sans-serif}
+  & .help-quick-link:hover strong {color:var(--action)}
+  & .legal-card {display:block;border-top:1px solid var(--line);transform:none}
+  & .legal-card summary {display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;color:var(--ink-0);font:550 clamp(18px,1.5vw,22px)/1.4 var(--font-inter),sans-serif;padding:24px 0;letter-spacing:-.025em}
+  & summary::-webkit-details-marker {display:none}
+  & .legal-card summary::after {content:"+";color:var(--action);font:400 26px/1 sans-serif}
+  & .legal-card details[open] summary {color:var(--action)}
+  & .legal-card details[open] summary::after {content:"−"}
+  & .legal-card p {margin:0 0 16px;max-width:68ch}
+  & .legal-card p:last-child {margin-bottom:28px}
+  & .help-search-empty {display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:24px;background:var(--bg-alt);border-radius:16px}
+  & .help-action-routes {display:grid;gap:22px}
+  & .help-action-head {display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:end}
+  & .help-action-head h2 {margin-top:8px}
+  & .help-action-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  & .help-action-card {display:grid;align-items:center;grid-template-columns:42px 1fr auto;gap:18px;padding:24px 0;border-top:1px solid var(--line);transform:none}
+  & .help-action-card>span {display:grid;place-items:center;border:none;width:42px;height:42px;background:var(--mint);color:var(--accent);border-radius:50%}
+  & .help-action-card strong {font:600 18px/1.4 var(--font-inter),sans-serif}
+  & .help-action-card :is(p,small) {display:block;color:var(--ink-2);font:400 15px/1.55 var(--font-inter),sans-serif}
+  & .help-action-buttons {grid-column:auto}
+  & .help-action-buttons .btn-soft {background:var(--action);color:var(--action-text);border-color:transparent}
+  & .help-signal-strip {display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:26px;background:var(--bg-alt);border-radius:18px}
+  & .help-signal-card {display:grid;grid-template-columns:24px 1fr;gap:10px}
+  & .help-signal-card>span {width:auto;height:auto;color:var(--action);background:none;box-shadow:none;border:none}
+  & .help-signal-card p {font-size:14px;margin-top:6px}
+}
+
+
+/* Current results stay separate from deployment details. */
+html[data-theme] body .help-hub-page .status-shell {
+  & .status-incident-card {display:grid;grid-template-columns:30px 1fr;align-items:start;gap:12px}
+  & .status-incident-card>span {display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;color:var(--accent);background:var(--surface)}
+  & .status-incident-card.warn>span {color:var(--brand-dark);background:var(--brand-soft)}
+  & .status-incident-card strong {font:600 20px/1.4 var(--font-inter),sans-serif;letter-spacing:-.025em}
+  & .status-incident-card p {margin-top:5px;font-size:16px}
+  & .check-again {display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px;color:var(--ink-1)}
+  & .check-again button {background:var(--action);color:var(--action-text);border:0}
+  & .check-again button:hover {background:var(--action-hover)}
+  & .status-grid {display:grid;grid-template-columns:1fr;gap:0}
+  & .status-card {
+    display:grid;grid-template-columns:46px minmax(0,1fr);gap:18px;align-items:center;
+    border-bottom:1px solid var(--line);padding:22px 0;transform:none;
+  }
+  & .status-card-icon {display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--board);color:var(--action)}
+  & .status-card>div:last-child {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;align-items:center}
+  & .status-card span {font:600 19px/1.4 var(--font-inter),sans-serif;text-transform:none;color:var(--ink-0);letter-spacing:-.02em}
+  & .status-card p {font-size:15px;grid-column:1}
+  & .status-card strong {display:flex;align-items:center;gap:8px;grid-area:1/2/3;justify-self:end;color:var(--accent);font:600 15px/1.4 var(--font-inter),sans-serif;letter-spacing:0}
+  & .status-card.warn strong {color:var(--brand-dark)}
+  & .status-card.ready strong {color:var(--action)}
+  & .status-card strong::before {content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+  & .status-diagnostics {display:grid;gap:14px;grid-template-columns:1fr;background:var(--bg-alt);border-radius:20px;padding:clamp(20px,3vw,40px)}
+  & .status-diagnostic-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:22px;padding-top:14px}
+  & .status-diagnostic-card {display:grid;align-content:start;gap:7px;transform:none}
+  & .status-diagnostic-card span {color:var(--ink-2);font:500 14px/1.35 var(--font-inter),sans-serif;text-transform:none;letter-spacing:0}
+  & .status-diagnostic-card strong {font:600 17px/1.4 var(--font-inter),sans-serif;overflow-wrap:anywhere;letter-spacing:-.02em}
+  & :is(.status-diagnostic-card,.status-action-card) small {font:400 14px/1.5 var(--font-inter),sans-serif;color:var(--ink-2)}
+  & .status-action-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}
+  & .status-action-card {display:grid;grid-template-columns:38px 1fr;align-content:start;gap:6px 14px;padding:16px 0;transform:none}
+  & .status-action-card>span {grid-area:1/1/3;display:grid;place-items:center;background:var(--board);color:var(--action);width:38px;height:38px;border:0;border-radius:50%}
+  & .status-action-card strong {font:600 17px/1.4 var(--font-inter),sans-serif;color:var(--ink-0)}
+  & .status-action-card:hover strong {color:var(--action)}
+  & .status-action-card small {grid-column:2}
+}
+
+/* Policy originals stay intact and linkable. */
+html[data-theme] body .public-info-page .legal-shell {
+  & .policy-account {font-size:15px;color:var(--action);font-weight:600;justify-self:start}
+  & .policy-account:hover {text-decoration:underline}
+  & .policy-reader {display:grid;grid-template-columns:minmax(205px,280px) minmax(0,740px);gap:clamp(32px,6vw,90px);align-items:start}
+  & .legal-card h2::before {content:none}
+  & .legal-card h2 {padding:0}
+  & .legal-index {display:block;position:sticky;top:32px;align-self:start}
+  & .legal-index-head {display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  & .legal-index-head strong {font:500 14px var(--font-inter),sans-serif;color:var(--ink-2);letter-spacing:0}
+  & .legal-index ol {display:grid;grid-template-columns:minmax(0,1fr);gap:4px;list-style:none;padding:0;margin:0}
+  & .legal-index a {display:flex;align-items:baseline;gap:12px;min-height:42px;padding:12px;background:none;box-shadow:none;border:0;border-radius:10px;color:var(--ink-2);transform:none}
+  & .legal-index a:is([aria-current],:hover) {background:var(--board);color:var(--action)}
+  & .legal-index a :is(span,strong) {font:550 15px/1.4 var(--font-inter),sans-serif;letter-spacing:0;color:inherit;box-shadow:none;background:none;border:0;width:auto;height:auto}
+  & .legal-index a span {font-size:13px;font-variant-numeric:tabular-nums}
+  & .legal-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+  & .legal-card {display:grid;gap:16px;transform:none;scroll-margin-top:42px}
+  & .legal-card+.legal-card {border-top:1px solid var(--line);padding-top:34px}
+  & .legal-card h2 {font-size:clamp(28px,2.6vw,38px)}
+  & .legal-card p {font:400 clamp(16px,1.23vw,18px)/1.8 var(--font-inter),sans-serif;color:var(--ink-1)}
+  & .legal-card:target h2 {color:var(--action)}
+  & .publishing-notes {padding:20px;border-radius:16px;background:var(--bg-alt)}
+  & .publishing-notes summary {cursor:pointer;font-weight:600}
+  & .publishing-notes section {margin-top:24px}
+  & .updates-ledger {display:grid;gap:22px;grid-template-columns:1fr}
+  & .updates-ledger ol {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));list-style:none;padding:0}
+  & .updates-ledger a {background:var(--bg-alt);border:none;box-shadow:none;border-radius:14px;padding:20px}
+  & .updates-ledger ol li a {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  & .updates-ledger ol li a :is(span,strong,small) {grid-column:1;width:auto;max-width:none;white-space:normal;overflow:visible}
+  & .updates-ledger a:hover {background:var(--board)}
+  & .updates-ledger a span,& .updates-ledger-head span {background:none;border:none;color:var(--action)}
+  & :is(.updates-card-icon,.updates-signal-card>span) {color:var(--action);background:var(--board);box-shadow:none;border:0;border-radius:50%}
+  & .updates-hero-card {padding:30px;display:grid;gap:12px}
+  & .updates-hero-card span {color:var(--ink-1);font-size:16px}
+  & .updates-card {border-top:1px solid var(--line);padding-block:26px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .paper-scene {animation:paper-arrival .6s cubic-bezier(.2,.7,.25,1)}
+  .paper-scene :is(.paper-swift,.book-fold,.signal-dish) {transition:transform .65s cubic-bezier(.2,.7,.25,1);transform-origin:50% 60%}
+  .help-hero:is(:focus-within,:hover) .paper-swift {transform:translate(10%,-4%) rotate(-4deg)}
+  .help-hero:is(:focus-within,:hover) .book-fold {transform:translateY(5px)}
+  .status-hero:is(:focus-within,:hover) .signal-dish {transform:rotate(6deg)}
+  .paper-scene .broadcast {animation:signal-out 1.35s ease-out 3}
+  .help-matches details[open] p {animation:paper-arrival .3s ease-out}
+  @keyframes paper-arrival {from {opacity:0;translate:0 10px}}
+  @keyframes signal-out {0%,100% {opacity:.35} 55% {opacity:1}}
+}
+@media(max-width:940px) {
+  html[data-theme] body .public-info-page .legal-shell {
+    & .policy-reader {grid-template-columns:minmax(0,1fr)}
+    & .legal-index {position:static}
+    & .legal-index ol {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  html[data-theme] body .help-hub-page .help-shell {
+    & .help-action-card {grid-template-columns:38px minmax(0,1fr)}
+    & .help-action-buttons {grid-column:2}
+    & .help-signal-strip {grid-template-columns:1fr}
+  }
+}
+@media(max-width:740px) {
+  html[data-theme] body :is(.help-hub-page,.public-info-page) {
+    & :is(.public-info-tabs,.help-hub-tabs) {gap:2px}
+    & :is(.public-info-tabs,.help-hub-tabs) a {padding:8px;font-size:13px;flex:1 1 auto}
+    & .legal-shell:is(.help-shell,.status-shell,:has(.policy-reader),.updates-shell) {margin-top:12px;width:93%}
+    & .legal-hero:has(.paper-scene) {position:relative;display:block}
+    & .legal-hero:has(.paper-scene)>div:first-child {padding:24px 18px;gap:16px}
+    & .legal-hero:has(.paper-scene) h1 {font-size:clamp(32px,7.6vw,47px);max-width:62%;text-wrap:balance}
+    & .legal-hero:has(.paper-scene) p {font-size:15px}
+    & .legal-shell .legal-hero .paper-scene {position:absolute;top:24px;right:1%;width:37%;max-width:180px;pointer-events:none}
+    & .legal-shell .legal-hero:has(.paper-scene) h1 {max-width:61%;min-height:2.08em;display:block}
+    & .legal-shell .legal-hero:has(.paper-scene)>div:first-child {padding:24px 18px;gap:16px}
+    & .legal-shell .legal-hero:has(.paper-scene) p {font-size:15px}
+    & .legal-shell .updates-hero:has(.paper-scene) h1 {font-size:clamp(29px,7vw,46px)}
+    & .legal-hero .help-search-field {padding:0 12px;gap:8px;min-height:52px}
+    & .help-shell :is(.help-matches,.help-action-head),& .status-shell .status-action-grid {grid-template-columns:minmax(0,1fr)}
+    & .help-matches .legal-grid {grid-row:1}
+    & .help-shell .help-action-card {grid-template-columns:minmax(0,1fr);gap:12px}
+    & .help-shell .help-action-card>span {display:none}
+    & .help-shell .help-action-buttons {grid-column:1}
+    & .status-shell .status-card {grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+    & .status-shell .status-card-icon {width:36px;height:36px}
+    & .status-shell .status-card>div:last-child {grid-template-columns:1fr;gap:8px}
+    & .status-shell .status-card strong {grid-area:2/1;justify-self:start}
+    & .status-shell .status-diagnostic-grid {grid-template-columns:1fr}
+    & .legal-shell .legal-index ol {grid-template-columns:1fr}
+    & .legal-footer-card .legal-footer-actions {display:flex;flex-wrap:wrap}
+  }
+}
+@media(max-height:580px) {
+  html[data-theme] body .public-info-page .legal-shell .legal-index {position:static}
+}

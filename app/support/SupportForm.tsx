@@ -47,10 +47,10 @@ export function SupportForm({ prefill }: { prefill: SupportRequestPrefill }) {
     <small id="support-topic-hint">{topicGuidance[values.category]}</small>
     {errors.category && <p className="support-field-error" id="support-category-error" role="alert">{errors.category}</p>}
     <label htmlFor="support-subject">Subject</label>
-    <input id="support-subject" name="subject" minLength={4} maxLength={120} required value={values.subject} onChange={(event) => update("subject", event.target.value)} placeholder="Export download is not updating" aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "support-subject-error" : undefined} />
+    <input id="support-subject" name="subject" minLength={4} maxLength={120} required value={values.subject} onChange={(event) => update("subject", event.target.value)} placeholder="PDF won’t download" aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "support-subject-error" : undefined} />
     {errors.subject && <p className="support-field-error" id="support-subject-error" role="alert">{errors.subject}</p>}
     <label htmlFor="support-context">Related page or request id</label>
-    <input id="support-context" name="contextUrl" maxLength={300} value={values.contextUrl} onChange={(event) => update("contextUrl", event.target.value)} placeholder="/settings#billing or req_..." aria-describedby="support-context-hint" />
+    <input id="support-context" name="contextUrl" maxLength={300} value={values.contextUrl} onChange={(event) => update("contextUrl", event.target.value)} placeholder="/settings#billing" aria-describedby="support-context-hint" />
     <small id="support-context-hint">Optional. Use a page path, web address, or request id.</small>
     <label htmlFor="support-message">Message</label>
     <textarea id="support-message" name="message" minLength={20} maxLength={2000} required rows={7} value={values.message} onChange={(event) => update("message", event.target.value)} placeholder="What happened, what you expected, and the last step you tried." aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "support-message-hint support-message-error" : "support-message-hint"} />

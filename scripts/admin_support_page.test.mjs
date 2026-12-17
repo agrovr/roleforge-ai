@@ -94,9 +94,9 @@ test("admin support exposes honest loading and database failure states", () => {
   assert.match(page, /catch \(error\) \{[\s\S]*?loadError = true;[\s\S]*?Admin support inbox load failed/s);
   assert.match(page, /Could not load this queue/);
   assert.match(page, /Existing requests remain unchanged/);
-  assert.match(loadingPage, /aria-busy="true"/);
+  assert.match(loadingPage, /RouteLoading/);
   assert.match(loadingPage, /Loading operator inbox…/);
-  assert.match(loadingPage, /admin-support-loading-columns/);
+  assert.match(readFileSync("app/components/RouteLoading.tsx", "utf8"), /role="status"/);
   assert.match(stylesheet, /@keyframes\s+admin-support-loading-pulse/);
 });
 

@@ -1,3 +1,4 @@
+import { PaperSwift } from "../components/PaperSwift";
 import { SupportForm } from "./SupportForm";
 import { HelpHubHeader } from "../components/HelpHubHeader";
 import { SiteFooter } from "../components/SiteFooter";
@@ -107,7 +108,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Supp
     },
     {
       label: "Private data",
-      value: "Keep out",
+      value: "Leave these out",
       detail: "Do not paste card numbers, passwords, or secret keys.",
       tone: "warn",
       icon: "lock",
@@ -122,16 +123,22 @@ export default async function SupportPage({ searchParams }: { searchParams: Supp
       <section className="legal-hero support-hero" aria-labelledby="support-title">
         <div>
           <div className="eyebrow">Support</div>
-          <h1 id="support-title" className="display">Send a request with real context.</h1>
+          <h1 id="support-title" className="display">How can we help?</h1>
           <p>
             Each request gets an RF reference. You can find it again in Support or Settings.
           </p>
         </div>
-        <div className="legal-hero-card support-hero-card" aria-label="Support summary">
-          <RoleForgeIcon name="mail" size={18} />
-          <span>Signed-in requests are saved to your account</span>
-          <span>Include the page or request ID when reporting an issue</span>
-          <span>Never paste full payment card details or private credentials</span>
+        <div className="support-post" aria-hidden="true">
+          <svg viewBox="0 0 360 210" fill="none">
+            <g transform="rotate(-9 148 119)">
+              <path fill="#3449a3" d="M53 87 146 20l93 67v107H53z"/>
+              <rect x="71" y="46" width="150" height="130" rx="4" fill="#fffaf1"/>
+              <path stroke="#9aa9d6" strokeWidth="4" d="M92 70h58M92 85h101M92 100h76"/>
+              <path fill="#8299ed" d="m53 87 93 57 93-57v107H53z"/>
+              <path fill="#4a62cf" d="m53 194 93-67 93 67z"/>
+            </g>
+          </svg>
+          <PaperSwift />
         </div>
       </section>
 
@@ -154,7 +161,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Supp
             <p>
               {signedIn
                 ? `Replies use ${accountEmail || "your account email"}. Keep the message focused on the current issue.`
-                : "Sign in first so the request can be tied to your account, plan state, and saved project history."}
+                : "We’ll link your request to your account so you can track replies here."}
             </p>
           </div>
 
@@ -181,8 +188,6 @@ export default async function SupportPage({ searchParams }: { searchParams: Supp
             <SupportForm prefill={prefill} />
           ) : (
             <div className="support-signin-card">
-              <strong>Use your account session</strong>
-              <p>Support requests are saved with the signed-in account so billing, export access, and saved project context can be checked safely.</p>
               <Link className="primary-button support-submit" href={`/login?next=${signInNext}&account=signin-required`}>
                 Sign in for support <RoleForgeIcon name="arrow" size={14} />
               </Link>
@@ -191,11 +196,19 @@ export default async function SupportPage({ searchParams }: { searchParams: Supp
 
         </section>
         <aside className="support-context" aria-label="Request details">
+          <details className="support-tips">
+            <summary>Before you send</summary>
+            <ul>
+              <li>Signed-in requests are saved to your account</li>
+              <li>Include the page or request ID when reporting an issue</li>
+              <li>Never paste full payment card details or private credentials</li>
+            </ul>
+          </details>
           <section className="support-packet-card" aria-label="Support request packet">
             <div className="support-packet-head">
-              <span className="eyebrow">Request packet</span>
+              <span className="eyebrow">Request details</span>
               <strong>What gets attached</strong>
-              <p>RoleForge saves only account-safe context with your request.</p>
+              <p>Your message stays linked to your account.</p>
             </div>
             <div className="support-packet-list">
               {supportRequestPacket.map((item) => (

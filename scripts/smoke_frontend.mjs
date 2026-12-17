@@ -389,7 +389,8 @@ async function checkPublicShell(baseUrl, signedInCookie = "") {
   });
   requireCondition(templates.response.ok, `templates returned ${templates.response.status}`);
   requireCondition(
-    /Selected now[\s\S]*?<strong>Technical<\/strong>/.test(templates.text),
+    templates.text.includes('class="templates-hero-preview" aria-label="Technical template preview"') ||
+      /Selected now[\s\S]*?<strong>Technical<\/strong>/.test(templates.text),
     "templates page did not render the cookie-selected resume direction",
   );
   pass("templates page respects the saved template direction");

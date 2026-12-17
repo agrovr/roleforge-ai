@@ -1,0 +1,22 @@
+.route-wait {
+  min-height:100svh;
+  background:#fbfcfe;
+  color:#17243a;
+  display:grid;
+  grid-template-rows:auto 1fr;
+}
+.wait-brand {
+  display:flex;align-items:center;min-height:72px;width:min(1200px,94%);margin:auto;
+}
+.wait-copy {
+  align-self:center;
+  display:grid;justify-items:center;gap:20px;padding:24px 18px 15vh;
+  font:500 clamp(26px,3vw,38px)/1.15 var(--font-fraunces),serif;letter-spacing:-.04em;text-align:center;
+}
+.wait-copy .paper-swift {width:min(220px,50vw);height:auto;display:block;color:#ad461c;translate:-18% 0}
+html[data-theme="dark"] .route-wait {background:#101822;color:#faf8ef}
+html[data-theme="dark"] .wait-copy .paper-swift {color:#ffac86}
+@media(prefers-reduced-motion:no-preference) {
+  .wait-copy .paper-swift {animation:wait-flight 1.8s ease-in-out infinite alternate}
+  @keyframes wait-flight {to {translate:-14% -8%;rotate:-3deg}}
+}

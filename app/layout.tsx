@@ -6,6 +6,7 @@ import { SitePolish } from "./components/SitePolish";
 import "./globals.css";
 import "./design-tokens.css";
 import "./site-chrome.css";
+import "./editorial.css";
 
 const deploymentCommit = process.env.VERCEL_GIT_COMMIT_SHA?.trim();
 

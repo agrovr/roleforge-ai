@@ -42,7 +42,8 @@ export function SettingsSectionNav() {
   const normalizedQuery = query.trim().toLowerCase();
   const visibleSections = normalizedQuery
     ? settingsSections.filter((section) =>
-        `${section.id} ${section.label} ${section.keywords}`.toLowerCase().includes(normalizedQuery),
+        `${section.id} ${section.label} ${section.keywords}`.toLowerCase().includes(normalizedQuery) ||
+        settingsTaskShortcuts.some(task => task.sectionId === section.id && task.query.includes(normalizedQuery)),
       )
     : settingsSections;
   const resultLabel = normalizedQuery
@@ -50,12 +51,14 @@ export function SettingsSectionNav() {
     : "All settings sections shown";
 
   const scrollToSection = useCallback((sectionId: SettingsSectionId, behavior: ScrollBehavior = "smooth") => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) behavior = "instant";
     document.getElementById(sectionId)?.scrollIntoView({ behavior, block: "start" });
   }, []);
   const navigateToSection = useCallback((sectionId: SettingsSectionId, behavior: ScrollBehavior = "smooth", targetId: string = sectionId) => {
     window.history.pushState(null, "", `#${targetId}`);
     scrollSpyLockUntilRef.current = Date.now() + 1200;
     setActiveSection(sectionId);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) behavior = "instant";
     document.getElementById(targetId)?.scrollIntoView({ behavior, block: "start" });
   }, []);
 
@@ -215,13 +218,13 @@ export function SettingsSectionNav() {
     if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
 
     const targetLeft = Math.max(0, link.offsetLeft - 8);
-    nav.scrollTo({ left: targetLeft, behavior: "smooth" });
+    nav.scrollTo({ left: targetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [activeSection]);
 
   return (
     <aside className="settings-page-nav" aria-label="Settings sections">
       <label className="settings-section-search">
-        <span>Find settings</span>
+        <span className="sr-only">Find settings</span>
         <div>
           <RoleForgeIcon name="search" size={14} />
           <input
@@ -230,7 +233,7 @@ export function SettingsSectionNav() {
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
             onKeyDown={onSearchKeyDown}
-            placeholder="Billing, exports, saved projects..."
+            placeholder="Search settings"
             autoComplete="off"
           />
           {query ? (
@@ -239,23 +242,8 @@ export function SettingsSectionNav() {
             </button>
           ) : null}
         </div>
-        <small className="settings-section-result" role="status">{resultLabel}</small>
+        <small className="settings-section-result" hidden={!normalizedQuery} role="status">{resultLabel}</small>
       </label>
-      <div className="settings-task-shortcuts" aria-label="Common account tasks">
-        {settingsTaskShortcuts.map((task) => (
-          <a
-            href={`#${task.targetId ?? task.sectionId}`}
-            key={task.label}
-            onClick={(event) => {
-              event.preventDefault();
-              setQuery(task.query);
-              navigateToSection(task.sectionId, "smooth", task.targetId);
-            }}
-          >
-            <RoleForgeIcon name={task.icon} size={14} /> {task.label}
-          </a>
-        ))}
-      </div>
       <div className="settings-section-list" aria-label="Matching settings sections" ref={navRef}>
         {visibleSections.map((section) => (
           <a
@@ -281,6 +269,24 @@ export function SettingsSectionNav() {
           No settings match.
         </div>
       )}
+      <details className="settings-quick">
+        <summary>Quick links</summary>
+        <div className="settings-task-shortcuts" aria-label="Common account tasks">
+          {settingsTaskShortcuts.map((task) => (
+            <a
+              href={`#${task.targetId ?? task.sectionId}`}
+              key={task.label}
+              onClick={(event) => {
+                event.preventDefault();
+                setQuery(task.query);
+                navigateToSection(task.sectionId, "smooth", task.targetId);
+              }}
+            >
+              <RoleForgeIcon name={task.icon} size={14} /> {task.label}
+            </a>
+          ))}
+        </div>
+      </details>
     </aside>
   );
 }

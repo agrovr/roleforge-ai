@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const LIVE_SITE_HOST = "roleforgeai.vercel.app";
 const DEFAULT_VERCEL_TEAM_ID = "team_kEe4HW272D5nYJDD92amj55H";
-const TEMP_VERCEL_ENV_FILE = ".codex-vercel-production.env";
 const VERCEL_ENCRYPTED_VALUE = "__VERCEL_ENCRYPTED__";
 const VERCEL_PRODUCTION_NAMES = [
   "NEXT_PUBLIC_SITE_URL",
@@ -296,7 +296,7 @@ export function parseVercelEnvList(output = "") {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("name ") || trimmed.startsWith("> ") || trimmed.startsWith("Vercel CLI")) continue;
     const name = trimmed.split(/\s+/)[0];
-    if (VERCEL_PRODUCTION_NAMES.includes(name) && /\bEncrypted\b/.test(trimmed)) {
+    if (VERCEL_PRODUCTION_NAMES.includes(name) && /\b(?:Encrypted|Hidden\s+Secret)\b/i.test(trimmed)) {
       env[name] = VERCEL_ENCRYPTED_VALUE;
     }
   }
@@ -306,7 +306,7 @@ export function parseVercelEnvList(output = "") {
 export function mergePulledAndListedVercelEnv(pulledEnv = {}, listedEnv = {}) {
   const merged = { ...pulledEnv };
   for (const [name, value] of Object.entries(listedEnv)) {
-    if (!merged[name]?.trim()) {
+    if (!merged[name]?.trim() || merged[name].trim() === "[SENSITIVE]") {
       merged[name] = value;
     }
   }
@@ -317,9 +317,10 @@ function listVercelProductionEnv({ teamId = DEFAULT_VERCEL_TEAM_ID, cwd = proces
   return parseVercelEnvList(invokeVercel(["env", "ls", "production", "--scope", teamId], { cwd }));
 }
 
-function pullVercelProductionEnv({ teamId = DEFAULT_VERCEL_TEAM_ID, cwd = process.cwd(), tempFile = TEMP_VERCEL_ENV_FILE } = {}) {
+function pullVercelProductionEnv({ teamId = DEFAULT_VERCEL_TEAM_ID, cwd = process.cwd() } = {}) {
+  mkdirSync(join(cwd, ".codex-qa"), { recursive: true });
+  const tempFile = `.codex-qa/billing-${randomUUID()}.env`;
   const tempPath = join(cwd, tempFile);
-  if (existsSync(tempPath)) rmSync(tempPath, { force: true });
 
   try {
     invokeVercel(["env", "pull", tempFile, "--environment=production", "--scope", teamId], { cwd });
@@ -327,7 +328,7 @@ function pullVercelProductionEnv({ teamId = DEFAULT_VERCEL_TEAM_ID, cwd = proces
     const listedEnv = listVercelProductionEnv({ teamId, cwd });
     return mergePulledAndListedVercelEnv(pulledEnv, listedEnv);
   } finally {
-    if (existsSync(tempPath)) rmSync(tempPath, { force: true });
+    rmSync(tempPath, { force: true });
   }
 }
 
