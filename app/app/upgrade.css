@@ -264,7 +264,14 @@ html[data-theme] body .rf-studio-page :is(.rf-preflight-panel,.rf-studio-hero,.r
 html[data-theme] body .rf-studio-page .rf-preflight-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 html[data-theme] body .rf-studio-page .export-readiness-panel {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:none;padding:0}
 html[data-theme] body .rf-studio-page .rf-studio-hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:start;gap:18px}
-html[data-theme] body .rf-studio-page .rf-studio-hero h1 {font:500 clamp(32px,3vw,50px)/1.08 var(--font-fraunces),serif;letter-spacing:-.045em;overflow-wrap:anywhere}
+html[data-theme] body .rf-studio-page .rf-studio-hero h1 {
+  display:block;
+  overflow:visible;
+  -webkit-line-clamp:unset;
+  font:500 clamp(32px,3vw,50px)/1.26 var(--font-fraunces),serif;
+  letter-spacing:-.045em;
+  overflow-wrap:anywhere;
+}
 html[data-theme] body .rf-studio-page .studio-hero-actions {width:100%;justify-content:flex-start}
 html[data-theme] body .rf-studio-page .studio-hero-actions .primary-button:disabled {background:var(--surface-2);color:var(--ink-3);opacity:1}
 html[data-theme] body .rf-studio-page .rf-preview-wrap {background:var(--board);box-shadow:none;border:0;padding:clamp(10px,1.6vw,22px)}

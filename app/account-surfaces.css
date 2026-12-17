@@ -74,6 +74,7 @@ html[data-theme] body .rf-settings-page {
   & .settings-section-list a:focus-visible {outline-color:var(--action);outline-offset:0}
   & .settings-section-list:empty {display:none}
   & .settings-quick {padding:10px 14px 0;border-top:1px solid var(--line)}
+  & .settings-quick:not([open]) > .settings-task-shortcuts {display:none}
   & .settings-task-shortcuts {display:grid;grid-template-columns:1fr}
   & .settings-task-shortcuts a {background:transparent;border:0;box-shadow:none;justify-content:start;color:var(--action);font-weight:500}
   & .account-landscape {
@@ -209,7 +210,7 @@ html[data-theme] body .help-hub-page:has(.support-shell) {
     & .settings-section-list a {width:auto;flex:none;white-space:nowrap}
     & .settings-quick {grid-area:1/2;padding:0}
     & .settings-quick[open] {grid-area:auto / 1 / auto / -1}
-    & .settings-task-shortcuts {grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+    & .settings-task-shortcuts {grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
     & .settings-section-search {grid-column:1}
     & .settings-section-result {font-size:12px}
     & .settings-direction-list {grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
