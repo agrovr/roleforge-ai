@@ -40,9 +40,9 @@ export async function POST(request: Request) {
   }
 
   const stripe = getStripeClient();
-  const { webhookSecret } = getStripeBillingConfig();
+  const { webhookSecret, keyMode, liveModeReady } = getStripeBillingConfig();
 
-  if (!stripe || !webhookSecret) {
+  if (!stripe || !webhookSecret || !liveModeReady || keyMode === "unknown") {
     return NextResponse.json({ error: "Webhook is not configured." }, { status: 503 });
   }
 
@@ -54,6 +54,10 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid Stripe webhook signature.";
     return NextResponse.json({ error: message }, { status: 400 });
+  }
+
+  if (event.livemode !== (keyMode === "live")) {
+    return NextResponse.json({ error: "Stripe environment mismatch." }, { status: 400 });
   }
 
   if (event.type === "checkout.session.completed") {
@@ -70,7 +74,11 @@ export async function POST(request: Request) {
     event.type === "customer.subscription.updated" ||
     event.type === "customer.subscription.deleted"
   ) {
-    await syncWebhookSubscriptionEntitlement(event.data.object as Stripe.Subscription);
+    // A delayed creation or update event may arrive after cancellation.
+    const subscription = event.data.object as Stripe.Subscription;
+    await syncWebhookSubscriptionEntitlement(
+      event.type === "customer.subscription.deleted" ? subscription : await retrieveSubscription(subscription.id),
+    );
   }
 
   if (event.type === "customer.deleted") {

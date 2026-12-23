@@ -21,7 +21,8 @@ export function stripeKeyMode(secretKey: string): StripeKeyMode {
 export function productionRequiresLiveStripeKey() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().toLowerCase() ?? "";
   const productionUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim().toLowerCase() ?? "";
-  return process.env.VERCEL_ENV === "production" || siteUrl.includes("roleforgeai.vercel.app") || productionUrl.includes("roleforgeai.vercel.app");
+  return process.env.ROLEFORGE_STAGE === "production" || process.env.VERCEL_ENV === "production" ||
+    siteUrl.includes("roleforgeai.vercel.app") || productionUrl.includes("roleforgeai.vercel.app");
 }
 
 export function getStripeBillingConfig() {
@@ -31,7 +32,9 @@ export function getStripeBillingConfig() {
   const yearlyPriceId = process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID?.trim() ?? "";
   const keyMode = stripeKeyMode(secretKey);
   const liveKeyRequired = productionRequiresLiveStripeKey();
-  const liveModeReady = !liveKeyRequired || keyMode === "live";
+  const liveModeReady = process.env.ROLEFORGE_STAGE === "candidate"
+    ? !liveKeyRequired && keyMode === "test"
+    : !liveKeyRequired || keyMode === "live";
 
   return {
     secretKey,

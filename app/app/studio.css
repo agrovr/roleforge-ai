@@ -511,6 +511,7 @@ html[data-theme="dark"] .rail-item.disabled:hover {
 }
 
 .history-content-grid.has-detail .history-detail-panel,
+.history-content-grid.has-detail .history-application-kit,
 .history-content-grid.has-detail .history-export-panel,
 .history-content-grid.has-detail .history-download-panel {
   grid-template-columns: 1fr;
@@ -975,7 +976,9 @@ html[data-theme="dark"] .history-actions .ghost-button.danger {
 }
 
 .history-application-kit .btn {
-  min-width: 150px;
+  flex: 1 1 150px;
+  min-width: 0;
+  white-space: normal;
   justify-content: center;
 }
 

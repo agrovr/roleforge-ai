@@ -2,7 +2,7 @@ import { PaperScene } from "../components/PaperScene";
 import { RefreshStatus } from "./RefreshStatus";
 import { HelpHubHeader } from "../components/HelpHubHeader";
 import { SiteFooter } from "../components/SiteFooter";
-import type { Metadata } from "next";
+import { publicMetadata } from "../lib/publicMetadata";
 import Link from "next/link";
 
 import { RoleForgeIcon, type RoleForgeIconName } from "../components/RoleForgeIcons";
@@ -15,13 +15,13 @@ import { normalizeWorkflowReadiness } from "../lib/workflowReadiness";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "System Status",
   description: "Live RoleForge AI status for account access, resume workflow, exports, and Premium billing readiness.",
   alternates: {
     canonical: "/status",
   },
-};
+});
 
 type StatusTone = "good" | "ready" | "warn";
 

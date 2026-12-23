@@ -1,3 +1,4 @@
+import { getRequestOrigin } from "@/app/lib/siteUrl";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { accountDeletionBlockReason, validateAccountDeletionConfirmation } from "@/app/lib/accountDeletion";
@@ -7,7 +8,7 @@ import { createRoleForgeRouteClient, withSupabaseCookies } from "@/app/lib/supab
 export const dynamic = "force-dynamic";
 
 function redirectWithAccountStatus(request: NextRequest, status: string) {
-  return NextResponse.redirect(new URL(`/settings?account=${status}#account-danger`, request.url), 303);
+  return NextResponse.redirect(new URL(`/settings?account=${status}#account-danger`, getRequestOrigin(request.url)), 303);
 }
 
 export async function POST(request: NextRequest) {
@@ -17,8 +18,8 @@ export async function POST(request: NextRequest) {
     return redirectWithAccountStatus(request, "delete-unavailable");
   }
 
-  const form = await request.formData();
-  if (!validateAccountDeletionConfirmation(form.get("confirmation"))) {
+  const form = await request.formData().catch(() => null);
+  if (!validateAccountDeletionConfirmation(form?.get("confirmation") ?? null)) {
     return withSupabaseCookies(
       redirectWithAccountStatus(request, "delete-invalid"),
       routeClient.cookiesToSet,
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
   if (error || !user) {
     return withSupabaseCookies(
-      NextResponse.redirect(new URL("/login?next=/settings&account=signin-required", request.url), 303),
+      NextResponse.redirect(new URL("/login?next=/settings&account=signin-required", getRequestOrigin(request.url)), 303),
       routeClient.cookiesToSet,
     );
   }
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
   }
 
   return withSupabaseCookies(
-    NextResponse.redirect(new URL("/login?account=account-deleted", request.url), 303),
+    NextResponse.redirect(new URL("/login?account=account-deleted", getRequestOrigin(request.url)), 303),
     routeClient.cookiesToSet,
   );
 }

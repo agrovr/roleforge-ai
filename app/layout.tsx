@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getConfiguredSiteOrigin } from "./lib/siteUrl";
 import { Fraunces, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AccountMenuBehavior } from "./components/AccountMenuBehavior";
@@ -11,7 +12,7 @@ import "./editorial.css";
 const deploymentCommit = process.env.VERCEL_GIT_COMMIT_SHA?.trim() || process.env.RAILWAY_GIT_COMMIT_SHA?.trim();
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://roleforgeai.vercel.app"),
+  metadataBase: new URL(getConfiguredSiteOrigin()),
   applicationName: "RoleForge AI",
   title: {
     default: "RoleForge AI",
@@ -86,7 +87,7 @@ export default function RootLayout({
         <SitePolish />
         {children}
         <AccountMenuBehavior />
-        <Analytics />
+        {!process.env.ROLEFORGE_STAGE && <Analytics />}
       </body>
     </html>
   );

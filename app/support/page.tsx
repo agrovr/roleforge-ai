@@ -2,7 +2,7 @@ import { PaperSwift } from "../components/PaperSwift";
 import { SupportForm } from "./SupportForm";
 import { HelpHubHeader } from "../components/HelpHubHeader";
 import { SiteFooter } from "../components/SiteFooter";
-import type { Metadata } from "next";
+import { publicMetadata } from "../lib/publicMetadata";
 import Link from "next/link";
 
 import { RoleForgeIcon } from "../components/RoleForgeIcons";
@@ -16,13 +16,13 @@ import {
 } from "../lib/supportRequests";
 import { createRoleForgeServerClient } from "../lib/supabase/server";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "Support",
   description: "Contact RoleForge AI support for account, billing, privacy, export, saved project, and resume workflow help.",
   alternates: {
     canonical: "/support",
   },
-};
+});
 
 type SupportSearchParams = Promise<Record<string, string | string[] | undefined>>;
 

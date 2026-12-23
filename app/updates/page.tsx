@@ -2,18 +2,18 @@ import { PaperScene } from "../components/PaperScene";
 import { PublicInfoHeader } from "../components/PublicInfoHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import "../public-info.css";
-import type { Metadata } from "next";
+import { publicMetadata } from "../lib/publicMetadata";
 import Link from "next/link";
 
 import { RoleForgeIcon, type RoleForgeIconName } from "../components/RoleForgeIcons";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "Product Updates",
   description: "Material RoleForge AI product updates for account controls, saved projects, exports, billing, support, and public guidance.",
   alternates: {
     canonical: "/updates",
   },
-};
+});
 
 type UpdateItem = {
   slug: string;

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicMetadata } from "../lib/publicMetadata";
 import Link from "next/link";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
@@ -10,12 +10,11 @@ import { createRoleForgeServerClient } from "../lib/supabase/server";
 import { PricingPlans } from "./PricingPlans";
 import "./pricing.css";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "Pricing",
   description: "Compare RoleForge's free PDF workflow with Premium runs and export formats.",
   alternates: { canonical: "/pricing" },
-  openGraph: { title: "RoleForge AI Pricing", url: "/pricing" },
-};
+});
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ interval?: string }> }) {
   const params = await searchParams;

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const securityHeaders = [
+  ...(process.env.ROLEFORGE_STAGE === "candidate"
+    ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+    : []),
   {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",

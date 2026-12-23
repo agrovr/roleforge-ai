@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { publicMetadata } from "../lib/publicMetadata";
 
 import { LegalPage } from "../components/LegalPage";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "Privacy Policy",
   description: "How RoleForge AI handles account, resume, job target, saved project, and billing data.",
   alternates: {
     canonical: "/privacy",
   },
-};
+});
 
 const sections = [
   {

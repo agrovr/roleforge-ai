@@ -26,7 +26,9 @@ export function getRequestOrigin(requestUrl: string) {
   const requestOrigin = new URL(requestUrl).origin;
   const configuredOrigin = getConfiguredSiteOrigin("");
 
-  if (configuredOrigin && !localhostPattern.test(requestOrigin)) {
+  // Railway forwards requests to a loopback listener inside the container.
+  const hosted = process.env.ROLEFORGE_STAGE === "candidate" || process.env.ROLEFORGE_STAGE === "production";
+  if (configuredOrigin && (hosted || !localhostPattern.test(requestOrigin))) {
     return configuredOrigin;
   }
 

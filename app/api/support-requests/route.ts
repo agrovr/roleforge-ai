@@ -1,3 +1,4 @@
+import { getRequestOrigin } from "@/app/lib/siteUrl";
 import { NextResponse } from "next/server";
 
 import { notifySupportRequestCreated } from "@/app/lib/supportNotifications";
@@ -6,7 +7,7 @@ import { createRoleForgeRouteClient, withSupabaseCookies } from "@/app/lib/supab
 import { parseSupportRequestInput, saveSupportRequest, supportRequestReference } from "@/app/lib/supportRequests";
 
 function supportRedirect(request: Request, status: string, reference?: string) {
-  const url = new URL("/support", request.url);
+  const url = new URL("/support", getRequestOrigin(request.url));
   url.searchParams.set("support", status);
   if (reference) url.searchParams.set("ref", supportRequestReference(reference));
   url.hash = "request";
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
 
   if (error || !user) {
     return withSupabaseCookies(
-      NextResponse.redirect(new URL("/login?next=/support&account=signin-required", request.url), 303),
+      NextResponse.redirect(new URL("/login?next=/support&account=signin-required", getRequestOrigin(request.url)), 303),
       routeClient.cookiesToSet,
     );
   }

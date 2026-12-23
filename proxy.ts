@@ -1,3 +1,4 @@
+import { getRequestOrigin } from "@/app/lib/siteUrl";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
@@ -32,7 +33,7 @@ export async function proxy(request: NextRequest) {
   const { data: claimsData } = await supabase.auth.getClaims();
 
   if (!claimsData?.claims?.sub && request.nextUrl.pathname.startsWith("/app")) {
-    const signInUrl = new URL("/login", request.url);
+    const signInUrl = new URL("/login", getRequestOrigin(request.url));
     signInUrl.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
     signInUrl.searchParams.set("account", "signin-required");
     return NextResponse.redirect(signInUrl);

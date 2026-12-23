@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { getConfiguredSiteOrigin, getRequestOrigin } from "./siteUrl";
 
-const envKeys = ["NEXT_PUBLIC_SITE_URL", "ROLEFORGE_SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL"] as const;
+const envKeys = ["ROLEFORGE_STAGE", "NEXT_PUBLIC_SITE_URL", "ROLEFORGE_SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL"] as const;
 
 function withSiteEnv(values: Partial<Record<(typeof envKeys)[number], string>>, run: () => void) {
   const previous = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
@@ -50,4 +50,14 @@ test("keeps localhost request origins for local route redirects", () => {
   withSiteEnv({ NEXT_PUBLIC_SITE_URL: "https://roleforgeai.vercel.app" }, () => {
     assert.equal(getRequestOrigin("http://127.0.0.1:3047/settings"), "http://127.0.0.1:3047");
   });
+});
+
+test("hosted redirects use the configured origin behind a reverse proxy", () => {
+  for (const stage of ["candidate", "production"]) {
+    const site = "https://roleforge-web.up.railway.app";
+    withSiteEnv({ ROLEFORGE_STAGE: stage, NEXT_PUBLIC_SITE_URL: site }, () => {
+      assert.equal(getRequestOrigin("https://localhost:3000/auth/callback"), site);
+      assert.equal(getRequestOrigin("http://127.0.0.1:3000/settings"), site);
+    });
+  }
 });

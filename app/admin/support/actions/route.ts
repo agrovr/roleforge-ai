@@ -1,3 +1,4 @@
+import { getRequestOrigin } from "@/app/lib/siteUrl";
 import { NextResponse } from "next/server";
 
 import { isSupportAdminUser, parseAdminSupportStatus, updateAdminSupportRequestStatus } from "@/app/lib/supportAdmin";
@@ -7,7 +8,7 @@ import { createRoleForgeServiceClient } from "@/app/lib/supabase/service";
 const SUPPORT_REQUEST_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function redirectToInbox(request: Request, result: string, returnStatus?: string) {
-  const url = new URL("/admin/support", request.url);
+  const url = new URL("/admin/support", getRequestOrigin(request.url));
   url.searchParams.set("support", result);
   const normalizedReturnStatus = returnStatus === "all" ? "all" : parseAdminSupportStatus(returnStatus);
   if (normalizedReturnStatus) url.searchParams.set("status", normalizedReturnStatus);
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
 
   if (error || !user) {
     return withSupabaseCookies(
-      NextResponse.redirect(new URL("/login?next=/admin/support&account=signin-required", request.url), 303),
+      NextResponse.redirect(new URL("/login?next=/admin/support&account=signin-required", getRequestOrigin(request.url)), 303),
       routeClient.cookiesToSet,
     );
   }

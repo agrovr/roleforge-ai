@@ -13,18 +13,18 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const provider = url.searchParams.get("provider") as Provider | null;
+  const origin = getRequestOrigin(request.url);
   const next = safeRedirectPath(url.searchParams.get("next"));
 
   if (!provider || !supportedOAuthProviders.has(provider)) {
-    return NextResponse.redirect(new URL(loginStatusRedirectPath(next, "signin-error"), url.origin));
+    return NextResponse.redirect(new URL(loginStatusRedirectPath(next, "signin-error"), origin));
   }
 
   const routeClient = await createRoleForgeRouteClient();
   if (!routeClient) {
-    return NextResponse.redirect(new URL(loginStatusRedirectPath(next, "account-not-configured"), url.origin));
+    return NextResponse.redirect(new URL(loginStatusRedirectPath(next, "account-not-configured"), origin));
   }
 
-  const origin = getRequestOrigin(request.url);
   const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(next)}`;
   const { data, error } = await routeClient.supabase.auth.signInWithOAuth({
     provider,
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   if (error || !data.url) {
     return NextResponse.redirect(
-      new URL(loginStatusRedirectPath(next, "signin-error", error?.message), url.origin),
+      new URL(loginStatusRedirectPath(next, "signin-error", error?.message), origin),
     );
   }
 

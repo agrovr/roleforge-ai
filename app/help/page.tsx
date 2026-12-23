@@ -1,19 +1,19 @@
 import { HelpHubHeader } from "../components/HelpHubHeader";
 import { SiteFooter } from "../components/SiteFooter";
-import type { Metadata } from "next";
+import { publicMetadata } from "../lib/publicMetadata";
 import Link from "next/link";
 
 import { RoleForgeIcon } from "../components/RoleForgeIcons";
 import { supportRequestHref } from "../lib/supportRequests";
 import { HelpSearch } from "./HelpSearch";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "Help Center",
   description: "RoleForge AI help for account access, saved projects, exports, billing, and resume tailoring workflows.",
   alternates: {
     canonical: "/help",
   },
-};
+});
 
 export type HelpSection = {
   title: string;
