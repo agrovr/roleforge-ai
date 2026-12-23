@@ -12,7 +12,8 @@ test("frontend CI cancels superseded runs for the same ref", () => {
 });
 
 test("frontend CI keeps deployment and production verification blocking", () => {
-  assert.match(workflow, /- name:\s*Wait for Vercel deployment/);
+  assert.match(workflow, /- name:\s*Wait for Railway deployment/);
+  assert.doesNotMatch(workflow, /roleforgeai\.vercel\.app|\.run\.app/);
   assert.match(workflow, /- name:\s*Smoke production shell/);
   assert.match(workflow, /- name:\s*Smoke rendered production layout/);
   assert.doesNotMatch(workflow, /continue-on-error:\s*true/);

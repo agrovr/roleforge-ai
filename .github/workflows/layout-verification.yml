@@ -30,7 +30,7 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: http://localhost:3100
-          NEXT_PUBLIC_BACKEND_URL: https://roleforge-api-224015900616.us-central1.run.app
+          NEXT_PUBLIC_BACKEND_URL: https://roleforge-api-production.up.railway.app
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.ROLEFORGE_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.ROLEFORGE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Start the candidate on the runner
@@ -40,13 +40,13 @@ jobs:
           curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://localhost:3100/help -o /dev/null
         env:
           NEXT_PUBLIC_SITE_URL: http://localhost:3100
-          NEXT_PUBLIC_BACKEND_URL: https://roleforge-api-224015900616.us-central1.run.app
+          NEXT_PUBLIC_BACKEND_URL: https://roleforge-api-production.up.railway.app
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.ROLEFORGE_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.ROLEFORGE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Verify layouts against the candidate or deployed site
         run: npm run smoke:layout -- --require-chrome --require-signed-in-layout
         env:
-          ROLEFORGE_SITE_URL: ${{ github.event_name == 'pull_request' && 'http://localhost:3100' || 'https://roleforgeai.vercel.app' }}
+          ROLEFORGE_SITE_URL: ${{ github.event_name == 'pull_request' && 'http://localhost:3100' || 'https://roleforge.fyi' }}
           ROLEFORGE_SMOKE_COOKIE: ${{ secrets.ROLEFORGE_SMOKE_COOKIE }}
           ROLEFORGE_SUPABASE_URL: ${{ vars.ROLEFORGE_SUPABASE_URL }}
           ROLEFORGE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.ROLEFORGE_SUPABASE_PUBLISHABLE_KEY }}

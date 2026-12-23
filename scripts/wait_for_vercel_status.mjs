@@ -89,6 +89,7 @@ async function waitForVercelDeployment({
   now = Date.now,
   logger = console,
 }) {
+  const railway = new URL(siteUrl).origin === "https://roleforge.fyi";
   const startedAt = now();
   let lastStatusError = "";
 
@@ -96,8 +97,10 @@ async function waitForVercelDeployment({
     let status = null;
 
     try {
-      const payload = await fetchCommitStatus(repository, sha, token, fetchImpl);
-      status = vercelStatus(payload);
+      if (!railway) {
+        const payload = await fetchCommitStatus(repository, sha, token, fetchImpl);
+        status = vercelStatus(payload);
+      }
       lastStatusError = "";
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -126,7 +129,7 @@ async function waitForVercelDeployment({
       if (productionCommit) {
         logger.log(`Production is still serving ${productionCommit.slice(0, 7)}; waiting for ${sha.slice(0, 7)}.`);
       } else if (!status) {
-        logger.log(`Vercel status and production marker are not available yet for ${sha.slice(0, 7)}.`);
+        logger.log(`Production marker is not available yet for ${sha.slice(0, 7)}.`);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -140,6 +143,7 @@ async function waitForVercelDeployment({
     await sleepImpl(intervalMs);
   }
 
+  if (railway) throw new Error(`Timed out waiting for Railway production marker for ${sha.slice(0, 7)}`);
   throw new Error(`Timed out waiting for Vercel deployment status or production marker for ${sha.slice(0, 7)}`);
 }
 

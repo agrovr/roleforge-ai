@@ -31,10 +31,24 @@ function htmlResponse(html, status = 200) {
   };
 }
 
-test("production publishes the Vercel commit marker used by the CI fallback", () => {
+test("production publishes the Railway commit marker used by CI", () => {
+  assert.match(layout, /process\.env\.RAILWAY_GIT_COMMIT_SHA/);
   assert.match(layout, /process\.env\.VERCEL_GIT_COMMIT_SHA/);
   assert.match(layout, /"roleforge-deployment-commit":\s*deploymentCommit/);
-  assert.match(workflow, /ROLEFORGE_SITE_URL:\s*https:\/\/roleforgeai\.vercel\.app/);
+  assert.match(workflow, /ROLEFORGE_SITE_URL:\s*https:\/\/roleforge\.fyi/);
+});
+
+test("a successful Vercel deployment cannot satisfy Railway CI", async () => {
+  const urls = [];
+  const result = await waitForVercelDeployment({
+    sha: SHA, siteUrl: "https://roleforge.fyi", timeoutMs: 5000, intervalMs: 1,
+    fetchImpl: async url => {
+      urls.push(String(url));
+      return htmlResponse('<meta name="roleforge-deployment-commit" content="' + SHA + '">');
+    },
+  });
+  assert.equal(result, "production-marker");
+  assert.deepEqual(urls.map(url => new URL(url).origin), ["https://roleforge.fyi"]);
 });
 
 test("reads the exact Vercel commit marker regardless of meta attribute order", () => {

@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const DEFAULT_BASE_URL = "https://roleforgeai.vercel.app";
-const DEFAULT_BACKEND_URL = "https://roleforge-api-224015900616.us-central1.run.app";
+const DEFAULT_BASE_URL = "https://roleforge.fyi";
+const DEFAULT_BACKEND_URL = "https://roleforge-api-production.up.railway.app";
 const SUPABASE_COOKIE_CHUNK_SIZE = 3180;
 const SMOKE_RESUME_TEXT = [
   "Avery Stone",

@@ -8,7 +8,7 @@ import { createServer } from "node:net";
 import { cookieHeaderFromSession } from "./smoke_frontend.mjs";
 import { installBrowserSession } from "./smoke_browser_session.mjs";
 
-const DEFAULT_BASE_URL = "https://roleforgeai.vercel.app";
+const DEFAULT_BASE_URL = "https://roleforge.fyi";
 const VIEWPORTS = [390, 640, 768, 900, 1024, 1180, 1366, 1440, 1500, 1712];
 const NARROW_DESKTOP_VIEWPORTS = [390, 430];
 const PUBLIC_THEMES = ["light", "dark"];

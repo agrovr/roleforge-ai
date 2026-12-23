@@ -18,6 +18,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+        with:
+          fetch-depth: 0
+
+      - name: Detect application changes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Workflow and build marker updates still smoke-test production without expecting a new build.
+          if git diff --quiet -I '^const deploymentCommit = process\.env\.VERCEL_GIT_COMMIT_SHA.*;$' "$BEFORE" "$GITHUB_SHA" -- . ':(exclude).github/workflows/**' ':(exclude)scripts/**' ':(exclude)vercel.json'; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -39,24 +55,24 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          NEXT_PUBLIC_BACKEND_URL: https://roleforge-api-224015900616.us-central1.run.app
-          NEXT_PUBLIC_SITE_URL: https://roleforgeai.vercel.app
+          NEXT_PUBLIC_BACKEND_URL: https://roleforge-api-production.up.railway.app
+          NEXT_PUBLIC_SITE_URL: https://roleforge.fyi
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
           NEXT_TELEMETRY_DISABLED: "1"
 
-      - name: Wait for Vercel deployment
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: npm run wait:vercel
+      - name: Wait for Railway deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.changes.outputs.deploy == 'true'
+        run: node scripts/wait_for_vercel_status.mjs
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          ROLEFORGE_SITE_URL: https://roleforgeai.vercel.app
+          ROLEFORGE_SITE_URL: https://roleforge.fyi
 
       - name: Smoke production shell
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npm run smoke:frontend -- --require-signed-in-smoke --require-backend-workflow-smoke
         env:
-          ROLEFORGE_BACKEND_URL: https://roleforge-api-224015900616.us-central1.run.app
+          ROLEFORGE_BACKEND_URL: https://roleforge-api-production.up.railway.app
+          ROLEFORGE_SITE_URL: https://roleforge.fyi
           ROLEFORGE_SMOKE_COOKIE: ${{ secrets.ROLEFORGE_SMOKE_COOKIE }}
           ROLEFORGE_SUPABASE_URL: ${{ vars.ROLEFORGE_SUPABASE_URL }}
           ROLEFORGE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.ROLEFORGE_SUPABASE_PUBLISHABLE_KEY }}
@@ -69,7 +85,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npm run smoke:layout -- --require-chrome --require-signed-in-layout
         env:
-          ROLEFORGE_SITE_URL: https://roleforgeai.vercel.app
+          ROLEFORGE_SITE_URL: https://roleforge.fyi
           ROLEFORGE_SMOKE_COOKIE: ${{ secrets.ROLEFORGE_SMOKE_COOKIE }}
           ROLEFORGE_SUPABASE_URL: ${{ vars.ROLEFORGE_SUPABASE_URL }}
           ROLEFORGE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.ROLEFORGE_SUPABASE_PUBLISHABLE_KEY }}
