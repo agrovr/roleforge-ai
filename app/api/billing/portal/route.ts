@@ -1,3 +1,4 @@
+import { getRequestOrigin } from "@/app/lib/siteUrl";
 import { NextResponse } from "next/server";
 
 import { loadBillingPortalCustomer } from "@/app/lib/billing/customer";
@@ -25,6 +26,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (request.headers.get("origin") !== getRequestOrigin(request.url)) {
+    return Response.json({ error: "Invalid request origin." }, { status: 403 });
+  }
   const supabase = await createRoleForgeServerClient();
 
   if (!supabase) {

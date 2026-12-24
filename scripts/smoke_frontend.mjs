@@ -951,7 +951,13 @@ async function checkAnonymousBillingGate(baseUrl) {
     const result = await request(baseUrl, `/api/billing/${path}`, {
       method: "POST",
       ...options,
+      headers: { ...options.headers, Origin: new URL(baseUrl).origin },
     });
+    const foreign = await request(baseUrl, `/api/billing/${path}`, {
+      method: "POST",
+      headers: { Origin: "https://example.org" },
+    });
+    requireCondition(foreign.response.status === 403, `cross-origin billing ${path} must be rejected`);
     requireCondition([301, 302, 303, 307, 308].includes(result.response.status), `anonymous billing ${path} returned ${result.response.status}`);
     const location = result.response.headers.get("location") || "";
     requireCondition(

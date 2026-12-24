@@ -106,6 +106,7 @@ async function startCheckout({
       method: "POST",
       redirect: "manual",
       headers: {
+        Origin: new URL(normalizedBaseUrl).origin,
         Cookie: cookieFromSession(supabaseUrl, session),
         "Content-Type": "application/x-www-form-urlencoded",
       },
