@@ -1968,6 +1968,28 @@ async function evaluateHistoryRestore(send, baseUrl) {
       }
     }
 
+    if (${JSON.stringify(process.env.ROLEFORGE_TEST_EXPIRED_DOWNLOAD === "true")}) {
+      const button = Array.from(document.querySelectorAll(".history-action-download"))
+        .find((item) => item.getAttribute("aria-label")?.includes(smokeFilename));
+      let downloaded = false;
+      const checkFile = (event) => {
+        const link = event.target;
+        if (link instanceof HTMLAnchorElement && link.href.startsWith("blob:") && link.download.endsWith(".pdf")) {
+          event.preventDefault();
+          downloaded = true;
+        }
+      };
+      document.addEventListener("click", checkFile, true);
+      try {
+        button?.click();
+        for (let i = 0; i < 100 && !downloaded; i++) await wait(150);
+        if (!downloaded) failures.push({ selector: ".history-action-download", reason: "expired-link-not-rebuilt" });
+        else console.info("Expired PDF was recreated from saved history");
+      } finally {
+        document.removeEventListener("click", checkFile, true);
+      }
+    }
+
     const restoreButton = Array.from(document.querySelectorAll(".history-action-restore"))
       .find((button) => button.getAttribute("aria-label")?.includes(smokeFilename));
     if (!restoreButton) {

@@ -23,7 +23,7 @@ const sections = [
     body: [
       "Your resume and job target are used to run the tailoring workflow, show previews, create exports, save completed projects, and help you restore prior runs.",
       "Communication preferences are used to remember whether optional product update email is enabled. Account, billing, security, and support messages may still be sent when needed to provide the service.",
-      "Generated content can be processed by the backend and AI service providers that power the workflow. You should review all output before using it in an application.",
+      "When you request AI tailoring, the backend sends resume text, including any contact details you provide, and target information to Cloudflare or Groq. If a provider fails, another may process the same request. You should review all output before using it in an application.",
     ],
   },
   {
@@ -45,6 +45,8 @@ const sections = [
     body: [
       "RoleForge does not sell personal resume data. Data is shared with service providers only as needed to provide auth, storage, AI processing, exports, billing, security, and hosting.",
       "You can download an account summary from Settings, including profile and communication preference records. You can delete a signed-in account from Settings after canceling any active Premium subscription.",
+      "Railway hosts the current app and temporary files. Uploads and generated downloads expire after seven days. Cleanup runs during file activity, so physical removal may happen later. A saved project keeps a separate copy of the draft in Supabase. You can recreate an expired file from that draft if your plan allows the format. The new file may look different.",
+      "Account deletion also requests removal of your temporary files on the current server. Copies retained by previous hosting providers during migration, backups and records required for billing or security may remain separately. Contact support@roleforge.fyi about removal. Clear browser history in the studio on each device and delete any downloaded files yourself.",
       "Account and saved project data may remain while your account is active or as needed for security, billing, operations, and legal obligations.",
     ],
   },

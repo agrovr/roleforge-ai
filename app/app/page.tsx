@@ -14,6 +14,7 @@ import { loadAccountStatus } from "../lib/accountStatusClient";
 import { writeClipboardText } from "../lib/clipboard";
 import { APPLICATION_STATUS_OPTIONS, applicationStatusCopy, type ApplicationStatus } from "../lib/applicationStatus";
 import { downloadStatusFromHead, readyDownloadStatus } from "../lib/downloadStatus";
+import { readSavedDownload } from "../lib/recoverDownload";
 import { normalizeWorkflowDownloadUrl, workflowDownloadUrl } from "../lib/downloadUrls";
 import { FREE_ENTITLEMENT, type AccountEntitlement } from "../lib/entitlements";
 import {
@@ -2082,13 +2083,39 @@ export default function Page() {
     return updatedItem;
   }
 
+  const [fetchingHistoryFile, setFetchingHistoryFile] = useState(false);
+
+  async function downloadHistoryFile(entry: HistoryItem, download: { url: string; format: ExportFormat }) {
+    if (fetchingHistoryFile || historyExportRequest) return;
+    setFetchingHistoryFile(true);
+    try {
+      const file = await readSavedDownload(download.url, download.format, async () => {
+        setHistorySyncMessage("This link expired. Rebuilding the file from your saved draft…");
+        return exportHistoryItem(entry, download.format);
+      });
+      if (!file) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file.blob);
+      link.download = file.filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    } catch {
+      setHistorySyncState("error");
+      setHistorySyncMessage("Download unavailable. Check your sign-in or restore the saved draft and export again.");
+    } finally {
+      setFetchingHistoryFile(false);
+    }
+  }
+
   async function exportHistoryItem(entry: HistoryItem, format: ExportFormat) {
     const tailoredText = entry.snapshot?.result?.tailored_text?.trim();
     const label = format.toUpperCase();
 
     if (!tailoredText) {
       setHistorySyncState("error");
-      setHistorySyncMessage("This saved run can be downloaded, but it cannot be reopened in the studio.");
+      setHistorySyncMessage("This file expired and has no saved draft. Check your local downloads for a copy.");
       return;
     }
 
@@ -2125,6 +2152,7 @@ export default function Page() {
       if (updatedItem && entry.snapshot?.result) {
         void syncCompletedRun(updatedItem, entry.snapshot.result, url, { countUsage: false, preserveSuccessOnFailure: true });
       }
+      return url;
     } catch (caught) {
       const nextError = workflowErrorFromCaught(caught, "The export could not be created. Try again in a moment.");
       if (nextError.code === "premium_required") {
@@ -4724,9 +4752,9 @@ export default function Page() {
                               Restore <RoleForgeIcon name="edit" size={14} />
                             </button>
                             {primaryDownload ? (
-                              <a className="ghost-button history-action-download" href={primaryDownload.url} download aria-label={`Download ${latestDownloadLabel} for ${entry.filename}`}>
+                              <button type="button" className="ghost-button history-action-download" onClick={() => void downloadHistoryFile(entry, primaryDownload)} disabled={fetchingHistoryFile || Boolean(historyExportRequest)} aria-label={`Download ${latestDownloadLabel} for ${entry.filename}`}>
                                 <span className="history-download-prefix">Download </span>{latestDownloadLabel}{availableDownloadCount > 1 ? ` +${availableDownloadCount - 1}` : ""} <RoleForgeIcon name="download" size={14} />
-                              </a>
+                              </button>
                             ) : (
                               <button className="ghost-button history-action-download" type="button" disabled aria-label={`${latestDownloadLabel} download is not ready for ${entry.filename}`}><span className="history-download-prefix">Download </span>{latestDownloadLabel} <RoleForgeIcon name="download" size={14} /></button>
                             )}
@@ -4819,9 +4847,9 @@ export default function Page() {
                         Restore in studio <RoleForgeIcon name="edit" size={12} />
                       </button>
                       {selectedHistoryPrimaryDownload ? (
-                        <a className="btn btn-soft btn-sm" href={selectedHistoryPrimaryDownload.url} download>
+                        <button type="button" className="btn btn-soft btn-sm" onClick={() => void downloadHistoryFile(visibleSelectedHistoryItem, selectedHistoryPrimaryDownload)} disabled={fetchingHistoryFile || Boolean(historyExportRequest)}>
                           Download {selectedHistoryPrimaryDownloadLabel} <RoleForgeIcon name="download" size={12} />
-                        </a>
+                        </button>
                       ) : (
                         <button className="btn btn-soft btn-sm" type="button" disabled title={selectedHistoryActionCopy?.downloadFallbackTitle}>
                           {selectedHistoryActionCopy?.downloadFallbackLabel ?? `Download ${selectedHistoryPrimaryDownloadLabel}`} <RoleForgeIcon name="download" size={12} />
@@ -4902,9 +4930,9 @@ export default function Page() {
                         <span className="eyebrow">Ready downloads</span>
                         <div>
                           {visibleSelectedHistoryDownloads.map((download) => (
-                            <a className="btn btn-soft btn-sm" href={download.url} download key={`selected-download-${download.format}`}>
+                            <button type="button" className="btn btn-soft btn-sm" onClick={() => void downloadHistoryFile(visibleSelectedHistoryItem, download)} disabled={fetchingHistoryFile || Boolean(historyExportRequest)} key={`selected-download-${download.format}`}>
                               Download {download.format.toUpperCase()} <RoleForgeIcon name="download" size={12} />
-                            </a>
+                            </button>
                           ))}
                         </div>
                       </div>

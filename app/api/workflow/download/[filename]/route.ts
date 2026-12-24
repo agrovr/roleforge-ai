@@ -16,11 +16,11 @@ function passthroughHeaders(upstream: Response) {
   const headers = new Headers();
   const contentType = upstream.headers.get("content-type");
   const contentDisposition = upstream.headers.get("content-disposition");
-  const cacheControl = upstream.headers.get("cache-control");
+
 
   if (contentType) headers.set("Content-Type", contentType);
   if (contentDisposition) headers.set("Content-Disposition", contentDisposition);
-  headers.set("Cache-Control", cacheControl || "private, max-age=3600");
+  headers.set("Cache-Control", "private, no-store");
 
   return headers;
 }

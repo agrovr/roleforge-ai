@@ -97,7 +97,13 @@ export function parseWorkflowDownloadUrl(value: unknown): ParsedWorkflowDownload
     return { ok: false, error: "Saved project download link is invalid." };
   }
 
-  const parsedFilename = parseWorkflowDownloadFilename(decodeURIComponent(match[1]));
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(match[1]);
+  } catch {
+    return { ok: false, error: "Saved project download link is invalid." };
+  }
+  const parsedFilename = parseWorkflowDownloadFilename(decoded);
   if (!parsedFilename.ok) {
     return { ok: false, error: "Saved project download link is invalid." };
   }

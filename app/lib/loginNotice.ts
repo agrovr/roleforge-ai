@@ -4,6 +4,7 @@ const TRANSIENT_LOGIN_NOTICES = new Set([
   "check-email",
   "signed-out",
   "account-deleted",
+  "account-deleted-pending-cleanup",
   "account-not-configured",
   "signin-error",
 ]);
@@ -16,6 +17,8 @@ export function loginNoticeCopy(account: string | undefined) {
       return "Check your email for the secure sign-in link.";
     case "signed-out":
       return "You are signed out.";
+    case "account-deleted-pending-cleanup":
+      return "Account deleted. Temporary file removal could not be confirmed. Contact support@roleforge.fyi for help.";
     case "account-deleted":
       return "Your RoleForge account has been deleted.";
     case "account-not-configured":

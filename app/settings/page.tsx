@@ -962,7 +962,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 <div>
                   <strong>Delete account</strong>
                   <span>
-                    Permanently removes your RoleForge account and saved projects. Download your summary first. Premium accounts must cancel billing before deletion.
+                    Permanently removes your RoleForge account and saved projects. Download your summary first. Temporary documents on the current server will also be removed. Clear local history on each device separately. Premium accounts must cancel billing before deletion.
                   </span>
                 </div>
                 <NativeActionForm action="/api/account/delete">
