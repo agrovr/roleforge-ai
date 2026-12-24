@@ -7471,3 +7471,62 @@ html[data-theme="dark"] :where(
   background: linear-gradient(180deg, rgba(255, 247, 233, 0.22), transparent);
   opacity: 0.5;
 }
+
+/* Size controls to the card even with the details pane open. */
+.history-content-grid .history-item {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.history-content-grid .history-item .history-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  width: 100%;
+  max-width: none;
+  gap: 8px;
+}
+.history-item .history-actions .history-stage-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-self: stretch;
+  gap: 3px;
+}
+.history-actions .history-stage-controls button {
+  padding-inline: 3px;
+  min-height: 36px;
+}
+.history-item .history-actions > :is(button, a) {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 8px;
+  justify-content: center;
+}
+.history-item .history-confirm-actions {
+  grid-column: 1 / -1;
+}
+.history-detail-heading > div, .history-application-kit > div {
+  min-width: 0;
+}
+.history-detail-heading h3 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.history-content-grid .history-detail-panel .history-application-kit {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.history-application-kit > div:last-child {
+  justify-content: flex-start;
+}
+.history-project-meta, .ats-explanation {
+  color: var(--ink-2);
+  line-height: 1.5;
+  font-size: .875rem;
+}
+@container (max-width: 350px) {
+  .history-item .history-actions .history-stage-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -324,7 +324,8 @@ export async function saveCompletedRun(
   // fail if an older Supabase project has not created the optional table yet.
   void profileError;
 
-  const projectTitle = titleFromTarget(input.jobTarget || input.roleHint || input.filename);
+  const hasJobTitle = /^https?:\/\//i.test(input.jobTarget ?? "") && input.roleHint && !/^https?:\/\//i.test(input.roleHint);
+  const projectTitle = titleFromTarget(hasJobTitle ? input.roleHint : input.jobTarget || input.roleHint || input.filename);
   const runPayload = {
     source_resume_name: input.sourceResumeName || input.filename,
     job_target: input.jobTarget || input.roleHint,

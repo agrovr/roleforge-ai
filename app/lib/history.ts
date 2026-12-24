@@ -1,3 +1,4 @@
+import { parseTargetUrl } from "./targetLabel";
 import { exportFormatAllowed, type ExportEntitlement, type ExportFormat } from "./exportFormats";
 import type { ApplicationStatus } from "./applicationStatus";
 
@@ -155,6 +156,17 @@ export function isAccountHistoryItem(item: HistoryItem, syncedIds: string[] = []
 
 export function historyStatusLabel(item: HistoryItem, syncedIds: string[] = []) {
   return isAccountHistoryItem(item, syncedIds) ? "Saved to account" : "This browser";
+}
+
+export function historyDisplayTitle(title: string) {
+  if (!/^https?:\/\//i.test(title)) return title;
+  const target = parseTargetUrl(title);
+  if (!target) return "Saved job posting";
+  if (target.host.endsWith(".oraclecloud.com")) {
+    const id = title.match(/\/job\/(\d+)(?=[/?#]|$)/i)?.[1];
+    return id ? "Oracle Careers · Job " + id : "Oracle Careers posting";
+  }
+  return target.label;
 }
 
 export function historyProjectTitle(item: HistoryItem, syncedIds: string[] = []) {
@@ -391,8 +403,8 @@ export function groupHistoryItems<TSnapshot extends HistorySnapshot>(
 
       return {
         key,
-        title: historyProjectTitle(titleSource, syncedIds),
-        target: historyProjectDetail(targetSource, syncedIds),
+        title: historyDisplayTitle(historyProjectTitle(titleSource, syncedIds)),
+        target: historyDisplayTitle(historyProjectDetail(targetSource, syncedIds)),
         latest,
         accountItem,
         items: sorted,

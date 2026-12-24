@@ -446,3 +446,11 @@ test("keeps an explicitly opened older run within the bounded Studio history", (
   assert.equal(opened.at(-1)?.id, "older");
   assert.equal(opened[0].id, "recent-0");
 });
+
+test("URL titles stay readable without modifying the original target or a custom title", () => {
+  const url = "https://example.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/7681/?source=ref";
+  const run = historyItem({ projectId: "p1", source: "account", roleHint: url, projectTitle: url });
+  assert.equal(groupHistoryItems([run])[0].title, "Oracle Careers · Job 7681");
+  assert.equal(groupHistoryItems([run])[0].latest.roleHint, url);
+  assert.equal(groupHistoryItems([{ ...run, projectTitle: "Sales associate" }])[0].title, "Sales associate");
+});

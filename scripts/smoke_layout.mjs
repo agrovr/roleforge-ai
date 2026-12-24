@@ -1958,6 +1958,10 @@ async function evaluateHistoryRestore(send, baseUrl) {
       detailsButton.click();
       await wait(450);
       const detailPanel = document.querySelector(".history-detail-panel");
+      const summary = detailPanel?.querySelector(".history-application-kit strong");
+      if (!summary || summary.clientWidth < 140 || summary.scrollWidth > summary.clientWidth + 1) {
+        failures.push({ selector: ".history-application-kit strong", reason: "unreadable-saved-kit", width: summary?.clientWidth });
+      }
       if (!detailPanel) failures.push({ selector: ".history-detail-panel", reason: "missing-after-details-click" });
       else if (!detailPanel.textContent.includes(smokeTarget)) {
         failures.push({ selector: ".history-detail-panel", reason: "wrong-detail-content", text: detailPanel.textContent.slice(0, 180) });

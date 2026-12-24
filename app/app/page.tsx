@@ -148,6 +148,7 @@ type ScoreSummary = {
   remaining_missing_keywords: string[];
 };
 type TailorResult = {
+  job_title?: string | null;
   run_id?: string;
   generated_at?: string;
   tailoring_mode?: TailoringMode;
@@ -2267,7 +2268,7 @@ export default function Page() {
       downloadUrl,
       downloadFormat,
       downloads: copiedDownloads,
-      roleHint: (activeTargetValue || normalizedCompanyUrl || "Role target").slice(0, 90),
+      roleHint: (result.job_title || activeTargetValue || normalizedCompanyUrl || "Role target").slice(0, 90),
       saved: false,
       source: "local",
       snapshot,
@@ -2453,7 +2454,7 @@ export default function Page() {
         downloadUrl: url,
         downloadFormat: "pdf",
         downloads: { pdf: url },
-        roleHint: (activeTargetValue || "Role target").slice(0, 90),
+        roleHint: (output.job_title || activeTargetValue || "Role target").slice(0, 90),
         saved: false,
         source: "local",
         snapshot,
@@ -2663,7 +2664,7 @@ export default function Page() {
   const heroTitle = activeResumeName;
   const heroLabel = compactLabel(heroTitle, 44);
   const targetLabel = compactLabel(activeRole, 62);
-  const atsScore = result?.score_summary?.ats_after ?? result?.fit_score_after?.score ?? score;
+  const atsScore = result?.score_summary?.ats_after;
   const keywordTotal = presentKeywords.length + missingKeywords.length;
   const readSeconds = result?.tailored_text ? Math.max(20, Math.round((result.tailored_text.split(/\s+/).length / 220) * 60)) : 0;
   const scoreDetail = result?.score_summary?.fit_delta ? `${formatDelta(result.score_summary.fit_delta)} from baseline` : result ? "Run complete" : "Run needed";
@@ -4186,7 +4187,7 @@ export default function Page() {
 
             <div className="rf-studio-stats">
               <StudioMetric label="Fit score" value={score ? `${score}` : "Run"} unit={score ? "/100" : "needed"} detail={scoreDetail} progress={score || readiness} tone="brand" />
-              <StudioMetric label="ATS readability" value={atsScore ? `${atsScore}` : "Review"} unit={atsScore ? "/100" : "notes"} detail={atsDetail} progress={atsScore || readiness} tone="good" />
+              <StudioMetric label="ATS readability" value={atsScore != null ? `${atsScore}` : "Review"} unit={atsScore != null ? "/100" : "notes"} detail={atsDetail} progress={atsScore ?? readiness} tone="good" />
               <StudioMetric label="Keyword match" value={keywordTotal ? `${presentKeywords.length}` : "Terms"} unit={keywordTotal ? `/${keywordTotal} matched` : "needed"} detail={keywordDetail} progress={keywordTotal ? (presentKeywords.length / keywordTotal) * 100 : readiness} tone="accent" />
               <StudioMetric label="Read time" value={readSeconds ? `${readSeconds}` : "Draft"} unit={readSeconds ? "seconds" : "waiting"} detail={result ? "Review before export" : "Generated after run"} progress={readSeconds ? 72 : readiness} tone="sky" />
             </div>
@@ -4387,8 +4388,9 @@ export default function Page() {
                     <div className="eyebrow">ATS check</div>
                     <h2 className="panel-title">Recruiter parser preview</h2>
                   </div>
-                  <span className="ats-score">{atsScore ? `${atsScore}/100` : "Waiting"}</span>
+                  <span className="ats-score">{atsScore != null ? `${atsScore}/100` : "Waiting"}</span>
                 </div>
+                <p className="ats-explanation">Readability checks section headings, contact details and text formatting. Job fit measures keyword overlap. Neither predicts a hiring decision.</p>
                 <div className="ats-list">
                   {atsIssues.length ? atsIssues.slice(0, 6).map((issue, index) => (
                     <article className={`ats-item ${issue.severity?.toLowerCase().includes("high") ? "warn" : "good"}`} key={`${issue.issue}-${index}`}>
@@ -4588,7 +4590,6 @@ export default function Page() {
                       const primaryDownload = primaryHistoryDownloadFor(entry);
                       const availableDownloadCount = historyDownloadEntriesFor(entry).length;
                       const groupStatus = historyGroupStatus(group, accountStatus?.entitlement);
-                      const entryStatus = historyRunStatus(entry, accountStatus?.entitlement);
                       const canManageProject = Boolean(group.accountItem?.projectId && signedIn);
                       const isEditingProject = Boolean(canManageProject && editingProjectId === group.accountItem?.projectId);
                       const actionBusy = group.items.some((item) => projectActionId === item.id);
@@ -4647,9 +4648,7 @@ export default function Page() {
                                 <small>Latest run</small>
                               </span>
                             </div>
-                            <div className="history-project-meta" aria-label="Project run summary">
-                              <span>{historyGroupSummary(group, accountStatus?.entitlement)}</span>
-                              <span>{entryStatus.detail}</span>
+                            <div className="history-project-meta" aria-label="Project run summary" title={historyGroupSummary(group, accountStatus?.entitlement)}>
                               {entryAssetSummary ? <span>Application kit: {entryAssetSummary}</span> : null}
                               <span>{entry.mode} mode</span>
                               {entryTemplateName ? <span>{entryTemplateName} direction</span> : null}
