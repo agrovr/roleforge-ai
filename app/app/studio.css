@@ -7530,3 +7530,24 @@ html[data-theme="dark"] :where(
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.studio-connection-note:empty { display: none; }
+.studio-connection-note {
+  padding: .75rem 1rem;
+  font-size: .9375rem;
+  line-height: 1.5;
+  border-inline-start: 3px solid currentColor;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  overflow-wrap: anywhere;
+}
+.rf-studio-page :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
+@media (max-width: 640px) {
+  .rf-studio-page :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+  .rf-studio-page :is(.history-actions button, .history-detail-actions button, .studio-top-button, .studio-account-popover-head button) {
+    min-height: 44px;
+  }
+}

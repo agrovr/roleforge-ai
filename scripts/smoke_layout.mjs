@@ -1400,6 +1400,37 @@ async function evaluateLayout(send, baseUrl, page, width, options = {}) {
   return reports;
 }
 
+async function verifyStudioKeyboard(send) {
+  const read = async (expression) => {
+    const response = await send("Runtime.evaluate", { expression, returnByValue: true });
+    return response.result?.result?.value;
+  };
+  const keyPress = async (key, windowsVirtualKeyCode) => {
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", {
+        type, key, code: key, windowsVirtualKeyCode,
+        text: type === "keyDown" && key === "Enter" ? "\r" : "",
+      });
+    }
+  };
+  const trigger = '.rf-studio-top-actions .studio-account-button';
+  if (!await read("document.querySelector('" + trigger + "')?.offsetWidth > 0")) {
+    throw new Error("Studio account control is not visible");
+  }
+  await read("document.querySelector('" + trigger + "').focus()");
+  await keyPress("Enter", 13);
+  await delay(350);
+  if (!await read("document.activeElement.matches('#studio-account-popover button')")) {
+    throw new Error("Account dialog did not receive keyboard focus");
+  }
+  await keyPress("Escape", 27);
+  await delay(250);
+  if (!await read("document.activeElement.matches('" + trigger + "') && !document.querySelector('#studio-account-popover')")) {
+    throw new Error("Escape did not close the dialog and return focus");
+  }
+  pass("Studio keyboard opens and dismisses the account dialog with focus restored");
+}
+
 async function evaluatePreviewTabs(send, baseUrl, { preserveDocument = false } = {}) {
   await send("Emulation.setDeviceMetricsOverride", {
     width: 1366,
@@ -2189,6 +2220,7 @@ async function main(argv = process.argv.slice(2)) {
             ...(await evaluateLayout(page.send, baseUrl, initialPageCheck, width)),
           );
         }
+        if (pageCheck.name === "signed-in studio") await verifyStudioKeyboard(page.send);
         if (!pageCheck.requiresAuth) {
           for (const width of narrowDesktopWidths) {
             console.log(`CHECK ${pageCheck.name} narrow-desktop width=${width}`);

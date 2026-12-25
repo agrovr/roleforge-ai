@@ -10,7 +10,7 @@ test("studio gates tailoring on live backend readiness instead of URL presence",
   assert.match(studioPage, /useState<WorkflowAvailability>/);
   assert.match(studioPage, /fetch\(`\$\{baseUrl\}\/ready`/);
   assert.match(studioPage, /cache:\s*"no-store"/);
-  assert.match(studioPage, /window\.setTimeout\(\(\) => controller\.abort\(\), 6000\)/);
+  assert.match(studioPage, /await checkWithWakeRetry/);
   assert.match(studioPage, /normalizeWorkflowReadiness/);
   assert.match(studioPage, /const checkWorkflowReadiness = useCallback/);
   assert.match(studioPage, /workflowReadinessGenerationRef\.current === generation/);

@@ -34,6 +34,10 @@ function customerWorkflowMessage(code: string | undefined, apiMessage: string | 
       return "We could not verify your session. Refresh the page or sign in again, then retry.";
     case "ai_not_configured":
       return "Resume tailoring is temporarily unavailable. You can still review saved work and existing exports.";
+    case "ai_capacity":
+      return "AI is busy. Try again later. This attempt didn’t use a run.";
+    case "ai_unverified":
+      return "We couldn’t verify the draft against your resume. This attempt didn’t use a run.";
     case "ai_generation_failed":
       return "Resume tailoring could not finish. Try again shortly.";
     case "export_forbidden":

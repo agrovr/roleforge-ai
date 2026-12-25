@@ -61,7 +61,7 @@ async function loadBackendCapabilities(): Promise<{ ok: boolean; capabilities: W
   try {
     const response = await fetch(`${baseUrl}/capabilities`, {
       cache: "no-store",
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(15000),
     });
     const latencyMs = Date.now() - startedAt;
     if (!response.ok) {
@@ -83,7 +83,7 @@ async function loadBackendReadiness(): Promise<{ ok: boolean; error: string; lat
   try {
     const response = await fetch(`${baseUrl}/ready`, {
       cache: "no-store",
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(15000),
     });
     const latencyMs = Date.now() - startedAt;
     const availability = normalizeWorkflowReadiness(await response.json());

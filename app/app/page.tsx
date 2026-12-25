@@ -1,5 +1,6 @@
 "use client";
 
+import { checkWithWakeRetry } from "../lib/wakeRetry";
 import { StudioSky } from "../components/StudioSky";
 import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1127,12 +1128,17 @@ export default function Page() {
   useEffect(() => {
     if (!accountPanelOpen) return;
 
+    const menu = accountMenuRef.current;
+    menu?.querySelector<HTMLButtonElement>("#studio-account-popover button")?.focus({ preventScroll: true });
     const closeFromOutside = (event: PointerEvent) => {
       if (accountMenuRef.current?.contains(event.target as Node)) return;
       setAccountPanelOpen(false);
     };
     const closeFromKeyboard = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setAccountPanelOpen(false);
+      if (event.key === "Escape") {
+        setAccountPanelOpen(false);
+        if (menu?.contains(document.activeElement)) menu.querySelector<HTMLButtonElement>(".studio-account-button")?.focus();
+      }
     };
 
     document.addEventListener("pointerdown", closeFromOutside);
@@ -1563,6 +1569,7 @@ export default function Page() {
     return () => controller.abort();
   }, [baseUrl]);
 
+  const [startupNote, setStartupNote] = useState("");
   const checkWorkflowReadiness = useCallback(async () => {
     workflowReadinessControllerRef.current?.abort();
     const generation = workflowReadinessGenerationRef.current + 1;
@@ -1575,28 +1582,30 @@ export default function Page() {
 
     const controller = new AbortController();
     workflowReadinessControllerRef.current = controller;
-    const timeout = window.setTimeout(() => controller.abort(), 6000);
     setWorkflowAvailability("checking");
-
+    setStartupNote("");
+    const waiting = window.setTimeout(() => {
+      if (!controller.signal.aborted) setStartupNote("Starting the resume service. You can keep editing your job target.");
+    }, 2500);
     try {
-      const response = await fetch(`${baseUrl}/ready`, {
-        signal: controller.signal,
-        cache: "no-store",
+      const ready = await checkWithWakeRetry(async (signal) => {
+        const response = await fetch(`${baseUrl}/ready`, {
+          signal,
+          cache: "no-store",
+        });
+        if (!response.ok) return response.status >= 500 ? "retry" : "unavailable";
+        return normalizeWorkflowReadiness(await response.json()) === "ready" ? "ready" : "unavailable";
+      }, controller.signal, () => {
+        window.clearTimeout(waiting);
+        setStartupNote("Still connecting. Retrying once without submitting your resume.");
       });
-      const availability = response.ok
-        ? normalizeWorkflowReadiness(await response.json())
-        : "unavailable";
       if (workflowReadinessGenerationRef.current === generation) {
-        setWorkflowAvailability(availability);
+        setWorkflowAvailability(ready);
+        setStartupNote("");
       }
-      return availability;
-    } catch {
-      if (workflowReadinessGenerationRef.current === generation) {
-        setWorkflowAvailability("unavailable");
-      }
-      return "unavailable" as const;
+      return ready;
     } finally {
-      window.clearTimeout(timeout);
+      window.clearTimeout(waiting);
       if (workflowReadinessControllerRef.current === controller) {
         workflowReadinessControllerRef.current = null;
       }
@@ -2454,11 +2463,6 @@ export default function Page() {
     setError("");
     setWorkflowError(null);
     setExportNotice(null);
-    setResult(null);
-    setDownloadUrl(null);
-    setDownloadFormat("pdf");
-    setSelectedExportFormat("pdf");
-    setDownloadVerification("verify");
     setCopyState("");
 
     let tailoredOutput: TailorResult | null = null;
@@ -2470,6 +2474,10 @@ export default function Page() {
       setStage("tailoring");
       const output = await tailor(id);
       tailoredOutput = output;
+      setDownloadUrl(null);
+      setDownloadFormat("pdf");
+      setSelectedExportFormat("pdf");
+      setDownloadVerification("verify");
       setStage("exporting");
       const url = await exportResume(output.tailored_text, "pdf");
       const snapshot = buildRunSnapshot(output, uploadData, url);
@@ -2741,7 +2749,9 @@ export default function Page() {
     contextUrl: workflowError?.requestId ?? "/app",
   });
   const workflowRecoveryTitle =
-    workflowError?.code === "premium_required"
+    workflowError?.code === "ai_capacity" ? "AI is at capacity"
+    : workflowError?.code === "ai_unverified" ? "We couldn’t verify this draft"
+    : workflowError?.code === "premium_required"
       ? `${premiumExportFormat} export needs Premium access`
       : workflowError?.code === "entitlement_verification_failed"
         ? "Premium access could not be verified"
@@ -2753,7 +2763,9 @@ export default function Page() {
           ? "Workflow stopped with a traceable request"
           : "Workflow stopped before finishing";
   const workflowRecoveryDetail =
-    workflowError?.code === "premium_required"
+    workflowError?.code === "ai_capacity" ? "Try again later. You can still open saved projects and download existing drafts."
+    : workflowError?.code === "ai_unverified" ? "Check the dates, job titles and skills in your source. Only include experience you can confirm."
+    : workflowError?.code === "premium_required"
       ? "Switch to PDF, refresh Billing, or contact support if Premium access should already be active."
       : workflowError?.code === "entitlement_verification_failed"
         ? "Your plan and tailored draft are unchanged. Wait a moment, then retry this export."
@@ -3853,7 +3865,10 @@ export default function Page() {
                 <div className="studio-account-popover" id="studio-account-popover" role="dialog" aria-label="Account options">
                   <div className="studio-account-popover-head">
                     <span>Account</span>
-                    <button type="button" aria-label="Close account options" onClick={() => setAccountPanelOpen(false)}>
+                    <button type="button" aria-label="Close account options" onClick={() => {
+                      setAccountPanelOpen(false);
+                      accountMenuRef.current?.querySelector<HTMLButtonElement>(".studio-account-button")?.focus();
+                    }}>
                       <RoleForgeIcon name="x" size={14} />
                     </button>
                   </div>
@@ -4074,6 +4089,10 @@ export default function Page() {
             </div>
           </div>
         </SiteHeader>
+        <div role="status" aria-live="polite" aria-atomic="true" className="studio-connection-note">
+          {stage === "tailoring" ? "Tailoring your resume and checking it against your original. Keep this tab open."
+            : stage === "exporting" ? "Preparing your download…" : startupNote}
+        </div>
         {!hasTailoredDraft && <ol className="studio-run-progress" aria-label="Resume workflow progress">{[
           { label: "Upload", done: previewUploadState === "ready" && Boolean(uploadMeta), href: hasTailoredDraft ? "#preview" : "#input", available: true },
           { label: "Target", done: hasTarget && !targetInvalid, href: "#target", available: true },
