@@ -269,7 +269,7 @@ function Hero({ studioHref }: Pick<LandingLinks, "studioHref">) {
             <Link className="btn btn-brand btn-lg" href={studioHref}>
               Build my resume <RoleForgeIcon name="arrow" size={16} />
             </Link>
-            <a className="btn btn-ghost btn-lg" href="#how">See how it works</a>
+            <a className="btn btn-ghost btn-lg" href="#studio">Try a sample</a>
           </div>
           <p className="hero-free-note">Free to start · No credit card required</p>
         </div>
@@ -321,7 +321,7 @@ function StudioPreview({ studioHref }: Pick<LandingLinks, "studioHref">) {
       <div className="section-inner">
         <div className="story-title">
           <h2>Try the <em>studio.</em></h2>
-          <p>Explore a sample project, check the edits and preview the export. Nothing here changes your files.</p>
+          <p>Review sample edits and preview a PDF before signing up. No upload needed.</p>
         </div>
         <DeferredLandingStudioDemo
           studioHref={studioHref}
@@ -507,7 +507,7 @@ function Pricing({
             <ul className="price-list">
               <li><RoleForgeIcon name="check" size={14} />Everything in Studio</li>
               <li><RoleForgeIcon name="check" size={14} />Unlimited tailoring runs</li>
-              <li><RoleForgeIcon name="check" size={14} />PDF, DOCX, and TXT exports</li>
+              <li><RoleForgeIcon name="check" size={14} />PDF, editable DOCX, and TXT for application forms</li>
             </ul>
             <Link className="btn btn-brand btn-lg" href={premiumHref}>{premiumCta}</Link>
           </article>

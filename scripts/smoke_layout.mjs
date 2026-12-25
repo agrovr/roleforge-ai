@@ -95,6 +95,8 @@ const PAGE_CHECKS = [
       { selector: ".dash-resume-thumb .r-doc", minFill: 0.78, maxFill: 0.98 },
     ],
   },
+  { path: "/guides", name: "resume guides", selectors: [".rf-guides h1", ".guide-grid a"] },
+  { path: "/guides/ats-resume-checklist", name: "ATS guide", selectors: [".rf-guides article", ".guide-example dd"] },
   {
     path: "/templates",
     name: "templates",

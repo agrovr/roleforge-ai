@@ -78,6 +78,7 @@ export function FirstRunWelcome({ selected, viewer, roleFirst }: {
               <li key={step.title}><strong>{step.title}</strong><p>{step.detail}</p></li>
             ))}
           </ol>
+          <p>If a job link fails, paste the responsibilities and requirements. <a href="/guides" target="_blank" rel="noopener noreferrer">See resume examples (new tab)</a></p>
         </details>
       </div>
     </div>

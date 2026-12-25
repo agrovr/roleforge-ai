@@ -1019,6 +1019,7 @@ async function checkCrawlerMetadata(baseUrl, canonicalUrl = baseUrl) {
   requireCondition(sitemap.response.ok, `sitemap.xml returned ${sitemap.response.status}`);
   requireCondition(sitemap.text.includes(`${canonicalUrl}/`) || sitemap.text.includes(`${canonicalUrl}</loc>`), "sitemap.xml did not include the home page");
   requireCondition(sitemap.text.includes(`${canonicalUrl}/pricing`), "sitemap.xml is missing pricing");
+  requireCondition(sitemap.text.includes(`${canonicalUrl}/guides</loc>`) && (sitemap.text.match(/<loc>[^<]+\/guides\//g) || []).length >= 4, "Missing resume guides");
   if (sitemap.text.includes("<lastmod>")) {
     const second = await request(baseUrl, "/sitemap.xml");
     requireCondition(second.text === sitemap.text, "sitemap modification dates vary by request");

@@ -7,8 +7,8 @@ import { supportRequestHref } from "../lib/supportRequests";
 import { SiteHeader } from "./SiteHeader";
 import { PublicAccountMenu } from "./PublicAccountMenu";
 
-export function HelpHubHeader({ active, signedIn: initialSignedIn }: { active: "help" | "support" | "status"; signedIn?: boolean }) {
-  const supportHref = supportRequestHref({ category: "workflow", subject: { help: "Help center question", support: "Support page question", status: "Status page question" }[active], contextUrl: `/${active}` });
+export function HelpHubHeader({ active, signedIn: initialSignedIn }: { active: "guides" | "help" | "support" | "status"; signedIn?: boolean }) {
+  const supportHref = supportRequestHref({ category: "workflow", subject: { guides: "Resume guide question", help: "Help center question", support: "Support page question", status: "Status page question" }[active], contextUrl: `/${active}` });
   const [signedIn, setSignedIn] = useState(initialSignedIn ?? false);
   useEffect(() => {
     if (initialSignedIn !== undefined) return;

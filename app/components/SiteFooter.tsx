@@ -3,7 +3,7 @@ import { Brand } from "./Brand";
 import { RoleForgeIcon } from "./RoleForgeIcons";
 
 const footerColumns = [
-  { title: "Product", links: [["Resume studio", "/app"], ["Templates", "/templates"], ["Features", "/?view=site#features"], ["Pricing", "/pricing"]] },
+  { title: "Product", links: [["Resume studio", "/app"], ["Templates", "/templates"], ["Resume guides", "/guides"], ["Features", "/?view=site#features"], ["Pricing", "/pricing"]] },
   { title: "Account", links: [["Sign in", "/login?next=%2Fapp"], ["Settings", "/settings"], ["Saved projects", "/settings#projects"], ["Billing", "/settings#billing"]] },
   { title: "Support", links: [["Help", "/help"], ["Support", "/support"], ["Status", "/status"], ["Updates", "/updates"]] },
   { title: "Legal", links: [["Privacy", "/privacy"], ["Terms", "/terms"]] },
