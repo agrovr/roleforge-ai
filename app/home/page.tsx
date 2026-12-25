@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import type { User } from "@supabase/supabase-js";
+import { Suspense } from "react";
+import { RouteLoading } from "../components/RouteLoading";
 import { redirect } from "next/navigation";
 import { accountDisplayName } from "../lib/accountUser";
 import { loadAccountProfile } from "../lib/accountProfile";
@@ -17,6 +20,15 @@ export default async function HomePage() {
   if (!client) redirect("/login?next=%2Fhome");
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user) redirect("/login?next=%2Fhome");
+  return <Suspense fallback={<RouteLoading label="Opening your projects…" />}>
+    <AccountProjects client={client} user={user} />
+  </Suspense>;
+}
+
+async function AccountProjects({ client, user }: {
+  client: NonNullable<Awaited<ReturnType<typeof createRoleForgeServerClient>>>;
+  user: User;
+}) {
   const [entitlement, profile] = await Promise.all([loadAccountEntitlement(client, user.id), loadAccountProfile(client, user.id)]);
   const [projects, usage] = await Promise.allSettled([
     withAccountDatabase(client, (db) => loadSavedRunsPage(db, user.id, { offset: 0 }), { label: "Projects home load" }),

@@ -102,6 +102,9 @@ html[data-theme="dark"] .home-page .home-greeting {background:#192448}
   .home-continue :is(.home-swatch,.home-resume) {display:none}
   .home-page .home-filters button {padding:8px 10px;font-size:13px}
   .project-search {flex:1 0 100%}
+  .project-search input {font-size:16px}
+  .home-page .home-filters button,.home-page .home-button {min-height:44px}
+  .project-search:focus-within {outline:2px solid currentColor;outline-offset:2px}
 }
 @media(prefers-reduced-motion:no-preference){
   .home-resume,.home-swatch,.home-page .home-button {transition:rotate .45s,translate .45s,background .25s}

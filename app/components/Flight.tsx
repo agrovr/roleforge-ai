@@ -78,12 +78,14 @@ function Constellation({ stage }: { stage: number }) {
     const ctx = el.getContext("2d");
     if (!ctx) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const target = cloud(stage);
+    let target: Point[] | undefined;
     const from = previous.current;
     let pointerX = 999, pointerY = 999, lastMove = -1000;
     let frame = 0, start = 0, visible = false, dx = 0, dy = 0;
     function draw(now: number) {
-      if (!ctx) return;
+      frame = 0;
+      if (!ctx || !visible || !el.width || !el.height || document.hidden) return;
+      target ??= cloud(stage);
       if (!start) start = now;
       const t = reduced.matches ? 1 : Math.min(1,(now-start)/1050);
       const unit = Math.min(el.width, el.height)/300;
@@ -95,14 +97,14 @@ function Constellation({ stage }: { stage: number }) {
         ctx.fillRect(260*Math.sin(i*34.71),150*Math.cos(i*57.19),.7,.7);
       }
       const ripple = reduced.matches ? 0 : Math.max(0, 1-(now-lastMove)/660);
-      const current: Point[] = [];
+      const current: Point[] = t === 1 ? target : [];
       target.forEach(([x,y,c],i)=>{
         const a=from[i%from.length];
         const f=1-Math.pow(1-Math.max(0,t-(1-t)*(i%9)*.06),3);
         const arc=Math.sin(Math.PI*f);
         const px=x+(1-f)*((a?.[0]??150)-x)+arc*80*Math.sin(i);
         const py=y+(1-f)*((a?.[1]??150)-y)+arc*80*Math.cos(i);
-        current.push([px,py,c]);
+        if (t < 1) current.push([px,py,c]);
         const z=1+(i%13)*.05;
         ctx.globalAlpha=.38+(i%7)*.1;
         ctx.fillStyle=palette[c];
@@ -116,11 +118,13 @@ function Constellation({ stage }: { stage: number }) {
       if((t<1 || ripple>0) && visible) frame=requestAnimationFrame(draw);
     }
     function paint(){
-      cancelAnimationFrame(frame);
-      if(visible) frame=requestAnimationFrame(draw);
+      if (!visible || document.hidden) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (!frame) frame = requestAnimationFrame(draw);
     }
     function move(e: PointerEvent){
-      if(reduced.matches || e.pointerType!=="mouse") return;
+      if(!visible || !el.clientWidth || !el.clientHeight || reduced.matches || e.pointerType!=="mouse") return;
       if(e.type==="pointermove"){
         const scale=300/Math.min(el.clientWidth,el.clientHeight);
         pointerX=150+(e.offsetX-el.clientWidth/2)*scale;
@@ -137,6 +141,7 @@ function Constellation({ stage }: { stage: number }) {
       paint();
     });
     const watch=new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; paint(); });
+    document.addEventListener("visibilitychange",paint);
     watch.observe(el);
     resize.observe(el);
     el.addEventListener("pointermove",move);
@@ -144,6 +149,7 @@ function Constellation({ stage }: { stage: number }) {
     reduced.addEventListener("change",paint);
     return ()=>{
       cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange",paint);
       watch.disconnect(); resize.disconnect();
       el.removeEventListener("pointermove",move);
       el.removeEventListener("pointerleave",move);

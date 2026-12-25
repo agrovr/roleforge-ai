@@ -904,6 +904,13 @@ async function checkAnonymousGate(baseUrl) {
 }
 
 async function checkAnonymousAccountDataGate(baseUrl) {
+  const projects = await request(baseUrl, "/home");
+  const target = new URL(projects.response.headers.get("location") || "/", baseUrl);
+  requireCondition(
+    [301, 302, 303, 307, 308].includes(projects.response.status) &&
+      target.pathname === "/login" && target.searchParams.get("next") === "/home",
+    "anonymous /home must redirect before rendering project content",
+  );
   const settings = await request(baseUrl, "/settings");
   requireCondition([301, 302, 303, 307, 308].includes(settings.response.status), `anonymous /settings returned ${settings.response.status}`);
   const settingsLocation = settings.response.headers.get("location") || "";
@@ -1011,6 +1018,11 @@ async function checkCrawlerMetadata(baseUrl, canonicalUrl = baseUrl) {
   const sitemap = await request(baseUrl, "/sitemap.xml", { redirect: "follow" });
   requireCondition(sitemap.response.ok, `sitemap.xml returned ${sitemap.response.status}`);
   requireCondition(sitemap.text.includes(`${canonicalUrl}/`) || sitemap.text.includes(`${canonicalUrl}</loc>`), "sitemap.xml did not include the home page");
+  requireCondition(sitemap.text.includes(`${canonicalUrl}/pricing`), "sitemap.xml is missing pricing");
+  if (sitemap.text.includes("<lastmod>")) {
+    const second = await request(baseUrl, "/sitemap.xml");
+    requireCondition(second.text === sitemap.text, "sitemap modification dates vary by request");
+  }
   requireCondition(sitemap.text.includes(`${canonicalUrl}/templates`), "sitemap.xml did not include templates");
   requireCondition(sitemap.text.includes(`${canonicalUrl}/help`), "sitemap.xml did not include help");
   requireCondition(sitemap.text.includes(`${canonicalUrl}/support`), "sitemap.xml did not include support");

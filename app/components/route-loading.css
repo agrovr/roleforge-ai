@@ -20,3 +20,9 @@ html[data-theme="dark"] .wait-copy .paper-swift {color:#ffac86}
   .wait-copy .paper-swift {animation:wait-flight 1.8s ease-in-out infinite alternate}
   @keyframes wait-flight {to {translate:-14% -8%;rotate:-3deg}}
 }
+
+.route-retry {text-align:center;max-width:36rem;justify-self:center}
+.route-retry h1 {font:inherit;margin:0}
+.route-retry p,.route-retry button,.route-retry a {font:500 1rem/1.5 var(--font-inter),sans-serif;letter-spacing:normal;margin:0}
+.route-retry button {background:#454ec3;color:white;padding:12px 26px;min-height:48px;border:0;border-radius:12px;cursor:pointer}
+.route-retry a {color:inherit;text-decoration:underline;padding:10px}

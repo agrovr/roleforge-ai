@@ -12,7 +12,7 @@ function normalizeOrigin(value: string | undefined) {
   }
 }
 
-export function getConfiguredSiteOrigin(fallback = "https://roleforgeai.vercel.app") {
+export function getConfiguredSiteOrigin(fallback = "https://roleforge.fyi") {
   return (
     normalizeOrigin(process.env.ROLEFORGE_SITE_URL) ??
     normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??

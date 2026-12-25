@@ -1,3 +1,5 @@
+import { publicMetadata } from "./lib/publicMetadata";
+import { getConfiguredSiteOrigin } from "./lib/siteUrl";
 import { PaperSwift } from "./components/PaperSwift";
 import { ResumeProof } from "./components/ResumeProof";
 import "./landing.css";
@@ -29,6 +31,12 @@ import { createRoleForgeServerClient } from "./lib/supabase/server";
 import { supportRequestHref } from "./lib/supportRequests";
 import { monthlyRunAllowanceLabel } from "./lib/usage";
 
+export const metadata = publicMetadata({
+  title: "AI Resume Tailor and ATS Checker",
+  description: "Tailor your resume to a job description, check ATS readability, and prepare a cover letter and interview notes. Start free and export a PDF.",
+  alternates: { canonical: "/" },
+});
+
 type LandingLinks = {
   signedIn: boolean;
   premiumActive: boolean;
@@ -57,10 +65,11 @@ const FREE_RUN_ALLOWANCE = monthlyRunAllowanceLabel(FREE_ENTITLEMENT.monthlyRunL
 const PREMIUM_MONTHLY_PRICE = PREMIUM_PRICE.monthly / 100;
 const PREMIUM_YEARLY_PRICE = PREMIUM_PRICE.yearly / 100;
 
-async function getLandingLinks(): Promise<LandingLinks> {
+async function getLandingLinks(showSite: boolean): Promise<LandingLinks | null> {
   const supabase = await createRoleForgeServerClient();
   const authResult = supabase ? await supabase.auth.getClaims() : { data: { claims: null } };
   const user = accountIdentityFromClaims(authResult.data?.claims);
+  if (user && !showSite) return null;
   const signedIn = Boolean(user);
   const [entitlement, profile] = user && supabase
     ? await Promise.all([
@@ -583,11 +592,23 @@ function CTABand({ studioHref }: Pick<LandingLinks, "studioHref">) {
 
 export default async function Landing({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
-  const links = await getLandingLinks();
-  if (links.signedIn && params?.view !== "site") return <HomePage />;
+  const links = await getLandingLinks(params?.view === "site");
+  if (!links) return <HomePage />;
+  const origin = getConfiguredSiteOrigin();
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": origin + "/#site", name: "RoleForge AI", url: origin + "/" },
+      { "@type": "WebApplication", name: "RoleForge AI", url: origin + "/",
+        applicationCategory: "BusinessApplication", operatingSystem: "Web browser",
+        description: metadata.description, image: origin + "/opengraph-image.jpg",
+        offers: { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD", url: origin + "/pricing" } },
+    ],
+  };
 
   return (
     <main className="page-shell landing-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
       <a className="site-skip-link" href="#top">Skip to content</a>
       <LandingAnchorSync />
       <Nav
