@@ -518,3 +518,30 @@ html[data-theme] body .rf-studio-page {
 @media(min-width:1181px) {
   html[data-theme] body .rf-studio-page .rf-studio-layout {grid-template-columns:clamp(202px,17vw,240px) minmax(0,1fr);gap:22px}
 }
+
+.rf-review-nav,.rf-review-controls,.rf-proof-controls,.rf-proof-dialog header {display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.rf-review-nav {grid-column:1/-1;font-size:.9rem;font-weight:600}
+.rf-review-nav > :is(button:not(.ghost-button),a),.rf-review-controls label {display:inline-flex;align-items:center;gap:.5rem;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:4px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.rf-review-controls {font-size:.9rem;margin-block:.4rem 1rem}
+.rf-review-controls input {width:18px;height:18px}
+#export-formats {scroll-margin-top:9rem}
+.rf-proof-dialog {margin:auto;width:min(56rem,94vw);max-height:90dvh;padding:clamp(1rem,3vw,2rem);border:1px solid var(--line);border-radius:18px;background:#fff;color:#20242a;overflow:auto;overscroll-behavior:contain;text-align:left;white-space:normal;font-size:1rem;line-height:1.5}
+.rf-proof-dialog::backdrop {background:rgb(11 18 40 / 58%)}
+.rf-proof-dialog header {justify-content:space-between}
+.rf-proof-dialog h2 {font-size:1.35rem;margin:0}
+.rf-proof-dialog p,.rf-proof-dialog details {margin-block:.9rem;overflow-wrap:anywhere}
+.rf-proof-dialog details {max-height:26vh;overflow:auto}
+.rf-proof-dialog summary {cursor:pointer;min-height:44px}
+.rf-proof-dialog ul {padding-left:1.4rem}
+.rf-proof-dialog label {font-weight:600}
+.rf-proof-dialog :is(textarea,select) {background:#f6f7fa;color:#20242a;max-width:100%;font:inherit;font-weight:400;padding:.6rem;border:1px solid var(--ink-2);border-radius:8px;min-height:44px}
+.rf-proof-dialog textarea,.rf-proof-dialog iframe {display:block;width:100%;margin-top:.5rem;height:43dvh;resize:vertical}
+.rf-proof-dialog iframe {height:55dvh;border:0}
+.rf-proof-dialog :focus-visible,.rf-review-nav > :focus-visible {outline:2px solid currentColor;outline-offset:2px}
+
+html[data-theme="dark"] .rf-proof-dialog {background:#191d31;color:#f7f8ff}
+html[data-theme="dark"] .rf-proof-dialog :is(textarea,select) {background:#222940;color:#f7f8ff}
+.rf-proof-dialog .ghost-button {color:inherit}
+.rf-review-nav {padding-inline:.5rem}
+.rf-proof-dialog .primary-button,.rf-proof-dialog .ghost-button {min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:.55rem .95rem;border-radius:10px}
+.rf-proof-dialog .primary-button {background:#454eb8;color:white}

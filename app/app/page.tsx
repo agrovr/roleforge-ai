@@ -1,5 +1,6 @@
 "use client";
 
+import { ProofDialog } from "./ProofDialog";
 import { checkWithWakeRetry } from "../lib/wakeRetry";
 import { StudioSky } from "../components/StudioSky";
 import Link from "next/link";
@@ -966,6 +967,7 @@ export default function Page() {
   const [stage, setStage] = useState<Stage>("idle");
   const [dragActive, setDragActive] = useState(false);
   const [activeTab, setActiveTab] = useState<ReviewTab>("score");
+  const [hideReviewed, setHideReviewed] = useState(false);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("tailored");
   const [accountPanelOpen, setAccountPanelOpen] = useState(false);
   const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null);
@@ -3484,6 +3486,7 @@ export default function Page() {
 
   useEffect(() => {
     setReviewDecisions({});
+    setHideReviewed(false);
   }, [reviewWorkspaceKey]);
 
   const suggestionCards: ReviewSuggestionCard[] = useMemo(
@@ -4179,7 +4182,7 @@ export default function Page() {
                     </span>
                   </Link>
                 ) : null}
-                <div className="export-format-strip" aria-label="Export format availability">
+                <div id="export-formats" className="export-format-strip" aria-label="Export format availability">
                   {exportFormats.map((format) => {
                     const selected = selectedExportFormat === format.format;
                     const planLabel = format.plan === "premium" ? "Premium" : "Free";
@@ -4232,6 +4235,17 @@ export default function Page() {
               </div>
             </div>
 
+            {result?.tailored_text && <nav className="rf-review-nav" aria-label="Resume review">
+                  <button type="button" onClick={() => openPreviewMode("diff")}>Changes</button>
+                  <a href="#suggestions" onClick={() => setActiveTab("changes")}>Suggestions</a>
+                  <a href="#ats" onClick={() => setActiveTab("ats")}>ATS check</a>
+                  <a href="#export-formats">Export</a>
+                  {!busy && selectedTemplateSupported && exportFormats.some(item => item.format === "pdf" && item.enabled) &&
+                    <ProofDialog key={reviewWorkspaceKey} text={result.tailored_text}
+                      original={uploadMeta?.text_preview_truncated ? "" : sourcePreviewText || ""}
+                      selected={selectedTemplateSlug} supported={backendExportTemplates.map(item => item.template)}
+                      create={(copy, templateSlug) => exportResume(copy, "pdf", { templateSlug, updateActiveDownload: false })} />}
+            </nav>}
             <div className="rf-studio-stats">
               <StudioMetric label="Fit score" value={score ? `${score}` : "Run"} unit={score ? "/100" : "needed"} detail={scoreDetail} progress={score || readiness} tone="brand" />
               <StudioMetric label="ATS readability" value={atsScore != null ? `${atsScore}` : "Review"} unit={atsScore != null ? "/100" : "notes"} detail={atsDetail} progress={atsScore ?? readiness} tone="good" />
@@ -4349,9 +4363,15 @@ export default function Page() {
                   </div>
                   <span role="status" className="suggestion-review-status">{suggestionReviewSummary}</span>
                 </div>
+                {suggestionCards.length > 0 && <div className="rf-review-controls">
+                  <label><input type="checkbox" checked={hideReviewed} onChange={event => setHideReviewed(event.target.checked)} /> Hide reviewed</label>
+                  <span>Review marks are for this session. Use Review PDF to edit a copy.</span>
+                </div>}
+                {hideReviewed && suggestionCards.length > 0 && reviewedSuggestionCount === suggestionCards.length && <p role="status">All suggestions reviewed.</p>}
                 <div className="suggestion-list">
                   {suggestionCards.length ? suggestionCards.map((suggestion, index) => {
                     const decision = reviewDecisions[suggestion.id];
+                    if (hideReviewed && decision === "reviewed") return null;
                     return (
                       <article className={`suggestion${decision ? ` ${decision}` : ""}`} key={suggestion.id}>
                         <div className="suggestion-head">

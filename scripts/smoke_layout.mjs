@@ -419,6 +419,12 @@ const PAGE_CHECKS = [
     ],
   },
   {
+    path: "/home",
+    name: "signed-in projects",
+    requiresAuth: true,
+    selectors: [".home-page", ".home-section-heading", ".home-filters", ".project-summary select"],
+  },
+  {
     path: "/app",
     name: "signed-in studio",
     requiresAuth: true,
@@ -2053,6 +2059,15 @@ async function evaluateHistoryRestore(send, baseUrl) {
         failures.push({ selector: "#preview-panel", reason: "restored-tailored-text-missing" });
       }
 
+      const proofButton = document.querySelector("[data-proof-open]");
+      proofButton?.click();
+      await wait(250);
+      const proof = document.querySelector(".rf-proof-dialog[open]");
+      if (!proof || !proof.querySelector("textarea")?.value.includes("RoleForge smoke tailored")) {
+        failures.push({selector: ".rf-proof-dialog", reason: "missing-restored-draft"});
+      }
+      proof?.close();
+      await wait(200);
       const suggestionsPanel = document.querySelector("#suggestions");
       if (!suggestionsPanel) {
         failures.push({ selector: "#suggestions", reason: "missing" });
@@ -2080,6 +2095,12 @@ async function evaluateHistoryRestore(send, baseUrl) {
           }
         }
 
+        const hide = suggestionsPanel.querySelector(".rf-review-controls input");
+        hide?.click();
+        await wait(200);
+        if (!hide?.checked || suggestionsPanel.querySelector(".suggestion.reviewed")) failures.push({selector: "#suggestions", reason: "hide-reviewed"});
+        hide?.click();
+        await wait(200);
         const secondEditButton = suggestionCards[1]?.querySelector(".suggestion-decision-button.edit");
         if (!secondEditButton) {
           failures.push({ selector: ".suggestion-decision-button.edit", reason: "missing" });
@@ -2094,7 +2115,7 @@ async function evaluateHistoryRestore(send, baseUrl) {
           }
         }
 
-        const viewChangesButton = Array.from(suggestionCards[0]?.querySelectorAll("button") || [])
+        const viewChangesButton = Array.from(suggestionsPanel.querySelector(".suggestion")?.querySelectorAll("button") || [])
           .find((button) => button.textContent.includes("View changes"));
         if (!viewChangesButton) {
           failures.push({ selector: "#suggestions button", reason: "view-changes-button-missing" });
