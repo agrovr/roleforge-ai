@@ -9,7 +9,7 @@ const footerColumns = [
   { title: "Legal", links: [["Privacy", "/privacy"], ["Terms", "/terms"]] },
 ] as const;
 
-export function SiteFooter({ active = "", variant = "rich" }: { active?: string; variant?: "rich" | "compact" }) {
+export function SiteFooter({ active = "", variant = "rich", signedIn = false }: { active?: string; variant?: "rich" | "compact"; signedIn?: boolean }) {
   return (
     <footer className={`site-footer${variant === "compact" ? " site-footer-compact" : ""}`}>
       <div className="site-footer-inner">
@@ -26,7 +26,11 @@ export function SiteFooter({ active = "", variant = "rich" }: { active?: string;
           {footerColumns.map(({ title, links }) => (
             <nav key={title} aria-label={`${title} links`}>
               <h3>{title}</h3>
-              {links.map(([label, href]) => <Link key={href} prefetch={false} href={href} aria-current={href === active ? "page" : undefined}>{label}</Link>)}
+              {links.map(([label, href]) => {
+                if (signedIn && label === "Sign in") return null;
+                const destination = signedIn && label === "Saved projects" ? "/home" : href;
+                return <Link key={href} prefetch={false} href={destination} aria-current={destination === active ? "page" : undefined}>{label}</Link>;
+              })}
               {title === "Legal" && <><span>Payments by Stripe</span><span>Google sign-in supported</span></>}
             </nav>
           ))}

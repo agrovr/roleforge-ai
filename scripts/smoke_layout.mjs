@@ -435,7 +435,9 @@ const PAGE_CHECKS = [
       ".rf-studio-page",
       ".rf-studio-topbar",
       ".rf-studio-layout",
-      ".rf-studio-rail",
+      ".review-landscape h1",
+      ".desk-options > summary",
+      ".rf-review-nav",
       ".rf-studio-main",
       ".rf-studio-hero",
       ".studio-hero-actions",
@@ -453,7 +455,10 @@ const PAGE_CHECKS = [
       ".rf-studio-topbar .ghost-button",
       ".rf-studio-rail .rail-item",
       ".rf-rail-upgrade .primary-button",
-      ".rf-studio-hero h1",
+      ".review-landscape h1",
+      ".desk-tabs button",
+      ".desk-actions button",
+      ".rf-studio-hero h2",
       ".studio-hero-actions .primary-button",
       ".studio-hero-actions .ghost-button",
       ".studio-run-next-action strong",
@@ -1497,6 +1502,11 @@ async function evaluatePreviewTabs(send, baseUrl, { preserveDocument = false } =
         failures.push({ selector: "#" + check.id, reason: "tab-not-selected" });
       }
 
+      const info = panel.querySelector(".preview-info");
+      if (!info?.open) info?.querySelector("summary")?.click();
+      if (!panel.querySelector(".rf-preview-status")?.offsetWidth) {
+        failures.push({selector:".preview-info",reason:"hidden-preview-status"});
+      }
       const labels = Array.from(panel.querySelectorAll(".rf-preview-status strong"))
         .map((element) => element.textContent.trim())
         .filter(Boolean);
@@ -1513,6 +1523,8 @@ async function evaluatePreviewTabs(send, baseUrl, { preserveDocument = false } =
       }
     }
 
+    const options = document.querySelector(".desk-options");
+    if (!options?.open) options?.querySelector("summary")?.click();
     return JSON.stringify({
       page: "signed-in studio preview tabs",
       theme: "account",
@@ -1855,8 +1867,11 @@ async function evaluateHistoryRestore(send, baseUrl) {
   await send("Page.navigate", { url: `${baseUrl}/app` });
   await delay(3200);
 
-  const seedExpression = `(() => {
+  const seedExpression = `(async () => {
     try {
+    const status = await (await fetch("/api/auth/status", { cache: "no-store" })).json();
+    const scope = status.configured === false ? "offline" : status.user?.historyScope;
+    if (!scope) throw new Error("Missing test account history scope");
     const run = {
       id: ${JSON.stringify(smokeRunId)},
       createdAt: "2026-05-30T12:00:00.000Z",
@@ -1904,15 +1919,15 @@ async function evaluateHistoryRestore(send, baseUrl) {
         }
       }
     };
-    localStorage.setItem("resume-tailor-history-v1", JSON.stringify([run]));
-    localStorage.setItem("roleforge-synced-history-v1", JSON.stringify([]));
-    return localStorage.getItem("resume-tailor-history-v1");
+    localStorage.setItem("resume-tailor-history-v2:" + scope, JSON.stringify([run]));
+    localStorage.setItem("roleforge-synced-history-v2:" + scope, JSON.stringify([]));
+    return localStorage.getItem("resume-tailor-history-v2:" + scope);
     } catch (error) {
       console.warn("RoleForge layout smoke history seed failed", error);
       return "";
     }
   })()`;
-  const seedResult = await send("Runtime.evaluate", { expression: seedExpression, returnByValue: true });
+  const seedResult = await send("Runtime.evaluate", { expression: seedExpression, awaitPromise: true, returnByValue: true });
   if (seedResult.error) throw new Error(seedResult.error.message);
   if (seedResult.result.exceptionDetails) {
     throw new Error(seedResult.result.exceptionDetails.text || "History seed evaluation failed");
@@ -1977,7 +1992,6 @@ async function evaluateHistoryRestore(send, baseUrl) {
         selector: ".history-project-list",
         reason: "seeded-run-missing",
         href: location.href,
-        storage: localStorage.getItem("resume-tailor-history-v1")?.slice(0, 180) || "",
         text: (document.body.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 220),
       });
     }
@@ -2044,10 +2058,16 @@ async function evaluateHistoryRestore(send, baseUrl) {
     } else {
       restoreButton.click();
       await waitForText("Saved run restored", 6000);
-      const heroTitle = document.querySelector(".rf-studio-hero h1");
+      const heroTitle = document.querySelector(".review-landscape h1");
+      if (!heroTitle?.getAttribute("title")?.includes(smokeTarget) || !heroTitle.offsetWidth) {
+        failures.push({selector: ".review-landscape h1", reason:"restored-target-missing"});
+      }
+      document.querySelector(".desk-options > summary")?.click();
+      await wait(150);
+      const restoredFile = document.querySelector(".rf-studio-hero h2");
       const previewPanel = document.getElementById("preview-panel");
-      if (!heroTitle?.getAttribute("title")?.includes("roleforge-layout-smoke")) {
-        failures.push({ selector: ".rf-studio-hero h1", reason: "restore-did-not-update-title", text: heroTitle?.textContent || "" });
+      if (!restoredFile?.getAttribute("title")?.includes("roleforge-layout-smoke") || !restoredFile.offsetWidth) {
+        failures.push({ selector: ".rf-studio-hero h2", reason: "restore-did-not-update-title", text: restoredFile?.textContent || "" });
       }
       if (!text(".rf-studio-hero").includes("Saved run restored")) {
         failures.push({ selector: ".rf-studio-hero", reason: "restore-detail-missing", text: text(".rf-studio-hero") });
@@ -2059,6 +2079,34 @@ async function evaluateHistoryRestore(send, baseUrl) {
         failures.push({ selector: "#preview-panel", reason: "restored-tailored-text-missing" });
       }
 
+      const press = async (selector) => {
+        const el = document.querySelector(selector);
+        if (!el?.offsetWidth || el.disabled) failures.push({selector, reason: "review-action-unavailable"});
+        else el.click();
+        await wait(160);
+      };
+      const expectPaper = (phrase) => {
+        if (!text(".desk-paper").includes(phrase)) failures.push({selector:".desk-paper",reason:"review-copy-mismatch"});
+      };
+      expectPaper("RoleForge smoke tailored");
+      await press(".desk-actions button:last-child");
+      expectPaper("RoleForge smoke tailored");
+      await press(".desk-undo button");
+      await press(".desk-actions button:first-child");
+      expectPaper("original resume source");
+      await press("[data-proof-open]");
+      if (!document.querySelector(".rf-proof-dialog[open] textarea")?.value.includes("original resume source")) {
+        failures.push({selector:".rf-proof-dialog",reason:"reviewed-version-not-applied"});
+      }
+      document.querySelector(".rf-proof-dialog[open]")?.close();
+      await wait(200);
+      await press(".desk-undo button");
+      expectPaper("RoleForge smoke tailored");
+      for (const [index, target] of [[2,"#ats"],[3,"#cover-letter"],[4,"#interview-prep"],[1,"#suggestions"]]) {
+        await press(".desk-tabs button:nth-child(" + index + ")");
+        if (!document.querySelector(target)?.offsetWidth) failures.push({selector:target, reason:"hidden-review-tool"});
+      }
+      await press(".desk-notes > summary");
       const proofButton = document.querySelector("[data-proof-open]");
       proofButton?.click();
       await wait(250);

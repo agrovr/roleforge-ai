@@ -5,6 +5,7 @@ import "../login/login.css";
 import "./studio.css";
 import "./gateway.css";
 import "./upgrade.css";
+import "./review.css";
 
 export const metadata = privateMetadata;
 

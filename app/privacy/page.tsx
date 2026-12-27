@@ -29,7 +29,7 @@ const sections = [
   {
     title: "Saved projects and local history",
     body: [
-      "Signed-in completed runs can be saved to your account so they can reopen in the studio. Some history can also stay in your browser as local fallback history.",
+      "Signed-in completed runs can be saved to your account so they can reopen in the studio. Some history also stays in this browser for recovery. Signing out hides it but leaves it on the device. On shared devices, use a separate browser profile. Older local drafts require the matching resume, job and account email to recover.",
       "You can clear local history from the studio and manage saved projects from the app surfaces that expose project controls.",
     ],
   },

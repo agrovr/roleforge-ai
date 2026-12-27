@@ -1,3 +1,5 @@
+import { SessionBoundary } from "../components/SessionBoundary";
+import { historyScope } from "../lib/historyScope";
 import { PaperSwift } from "../components/PaperSwift";
 import { SupportForm } from "./SupportForm";
 import { HelpHubHeader } from "../components/HelpHubHeader";
@@ -119,6 +121,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Supp
     <div className="help-hub-page">
       <HelpHubHeader active="support" signedIn={signedIn} />
       <main className="legal-shell support-shell" id="help-hub-main">
+      {user && <SessionBoundary scope={historyScope(user.id)} />}
 
       <section className="legal-hero support-hero" aria-labelledby="support-title">
         <div>

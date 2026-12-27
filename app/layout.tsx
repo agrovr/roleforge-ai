@@ -1,3 +1,4 @@
+import { SessionSignal } from "./components/SessionBoundary";
 import type { Metadata } from "next";
 import { getConfiguredSiteOrigin } from "./lib/siteUrl";
 import { Fraunces, Inter } from "next/font/google";
@@ -84,6 +85,7 @@ export default function RootLayout({
             __html: `(function(){try{var p=new URLSearchParams(location.search).get("theme");var s=localStorage.getItem("roleforge-theme");var t=p==="dark"||p==="light"?p:s;if(t!=="dark"&&t!=="light"){t="light"}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){}})();`,
           }}
         />
+        <SessionSignal />
         <SitePolish />
         {children}
         <AccountMenuBehavior />

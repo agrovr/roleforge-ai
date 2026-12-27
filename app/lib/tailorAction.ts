@@ -95,8 +95,8 @@ export function tailorActionState(input: TailorActionInput): TailorActionState {
   if (input.restoredWithoutFile) {
     return {
       canRun,
-      label: "Upload to re-tailor",
-      disabledReason: canRun ? "" : "Upload the source resume again before re-tailoring this restored run.",
+      label: "Add original resume",
+      disabledReason: canRun ? "" : "Paste the original text or upload the file to tailor again.",
     };
   }
 

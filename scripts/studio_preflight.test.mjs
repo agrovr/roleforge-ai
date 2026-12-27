@@ -19,14 +19,14 @@ test("studio exposes a workflow preflight checklist from real state", () => {
   assert.match(studioPage, /label:\s*"Usage"/);
   assert.match(studioPage, /value:\s*limitReached \? "Limit reached" : usageSummary\.monthlyRunLimit === null \? "Unlimited" : usageLabel/);
   assert.match(studioPage, /label:\s*"Export"/);
-  assert.match(studioPage, /value:\s*selectedExportAllowed \? `\$\{selectedFormatLabel\} ready` : `\$\{selectedFormatLabel\} locked`/);
+  assert.match(studioPage, /value:\s*selectedExportAllowed \? `\$\{selectedFormatLabel\} available` : `\$\{selectedFormatLabel\} locked`/);
   assert.match(studioPage, /preflightReadyCount = preflightItems\.filter/);
-  assert.match(studioPage, /preflightStatusLabel = canRun \? "Ready to tailor" : "Preflight needed"/);
-  assert.match(studioPage, /runNextAction(?::\s*StudioNextAction \| null)? = canRun/);
+  assert.match(studioPage, /preflightStatusLabel = busy \? runLabel : canRun \? "Ready to tailor" : "Preflight needed"/);
+  assert.match(studioPage, /runNextAction(?::\s*StudioNextAction \| null)? = canRun \|\| busy/);
   assert.match(studioPage, /label:\s*"Upload resume"/);
   assert.match(studioPage, /label:\s*"Add target"/);
   assert.match(studioPage, /label:\s*targetInput\.descriptionTooLong \? "Shorten target" : "Fix job URL"/);
-  assert.match(studioPage, /label:\s*"Upload source"/);
+  assert.match(studioPage, /label:\s*"Add original resume"/);
   assert.match(studioPage, /label:\s*"Replace resume"/);
   assert.match(studioPage, /label:\s*"Review usage"/);
   assert.match(studioPage, /label:\s*"Retry workflow check"/);

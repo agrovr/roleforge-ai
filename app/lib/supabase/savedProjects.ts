@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { accountDisplayName } from "../accountUser";
 import { normalizeApplicationStatus, type ApplicationStatus } from "../applicationStatus";
 import { parseWorkflowDownloadUrl } from "../downloadUrls";
+import { postingHeading } from "../history";
 import { getResumeTemplate, isResumeTemplateSlug, type ResumeTemplateSlug } from "../resumeTemplates";
 
 type ExportFormat = "pdf" | "docx" | "txt";
@@ -325,7 +326,8 @@ export async function saveCompletedRun(
   void profileError;
 
   const hasJobTitle = /^https?:\/\//i.test(input.jobTarget ?? "") && input.roleHint && !/^https?:\/\//i.test(input.roleHint);
-  const projectTitle = titleFromTarget(hasJobTitle ? input.roleHint : input.jobTarget || input.roleHint || input.filename);
+  const projectTitle = postingHeading(input.jobTarget ?? "") ||
+    titleFromTarget(hasJobTitle ? input.roleHint : input.jobTarget || input.roleHint || input.filename);
   const runPayload = {
     source_resume_name: input.sourceResumeName || input.filename,
     job_target: input.jobTarget || input.roleHint,

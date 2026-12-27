@@ -15,8 +15,10 @@ async function readSavedProjectError(response: Response, fallback: string) {
   }
 }
 
-export async function loadSavedRuns(requestedRunId?: string): Promise<SavedHistoryItem[]> {
+export async function loadSavedRuns(requestedRunId?: string, scope?: string): Promise<SavedHistoryItem[]> {
+  const headers = scope ? { "X-RoleForge-History": scope } : undefined;
   const response = await fetch("/api/saved-runs", {
+    headers,
     cache: "no-store",
     credentials: "same-origin",
   });
@@ -28,7 +30,7 @@ export async function loadSavedRuns(requestedRunId?: string): Promise<SavedHisto
   const payload = (await response.json()) as { runs?: SavedHistoryItem[] };
   const runs = payload.runs ?? [];
   if (requestedRunId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedRunId) && !runs.some((run) => run.accountRunId === requestedRunId)) {
-    const requested = await fetch(`/api/saved-runs?runId=${encodeURIComponent(requestedRunId)}`, { cache: "no-store", credentials: "same-origin" });
+    const requested = await fetch(`/api/saved-runs?runId=${encodeURIComponent(requestedRunId)}`, { headers, cache: "no-store", credentials: "same-origin" });
     if (!requested.ok) throw new Error(await readSavedProjectError(requested, "This saved project could not be loaded."));
     const page = await requested.json() as { runs?: SavedHistoryItem[] };
     return [...runs, ...(page.runs ?? [])];
@@ -36,10 +38,10 @@ export async function loadSavedRuns(requestedRunId?: string): Promise<SavedHisto
   return runs;
 }
 
-export async function saveCompletedRun(input: CompletedRunSaveInput): Promise<SavedRunResponse> {
+export async function saveCompletedRun(input: CompletedRunSaveInput, scope?: string): Promise<SavedRunResponse> {
   const response = await fetch("/api/saved-runs", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(scope ? { "X-RoleForge-History": scope } : {}) },
     credentials: "same-origin",
     body: JSON.stringify(input),
   });

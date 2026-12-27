@@ -18,7 +18,7 @@ function ResumeExcerpt({ run }: { run: SavedHistoryItem }) {
   return <div className="home-resume" aria-hidden="true">{text ? <pre>{text.slice(0, 1800)}</pre> : <span>Resume preview unavailable<br />Open the saved run to view its files.</span>}</div>;
 }
 
-export function ProjectHome({ name, initialPage, usage }: { name: string; initialPage: SavedRunsPage | null; usage: AccountUsage | null }) {
+export function ProjectHome({ name, initialPage, usage, scope }: { scope: string; name: string; initialPage: SavedRunsPage | null; usage: AccountUsage | null }) {
   const [order, setOrder] = useState<ProjectOrder>("recent");
   const [query, setQuery] = useState("");
   const [layout, setLayout] = useState<"gallery" | "list">("gallery");
@@ -40,7 +40,7 @@ export function ProjectHome({ name, initialPage, usage }: { name: string; initia
     if (busy.current || nextOffset === null) return;
     busy.current = true; setLoading(true); setError("");
     try {
-      const response = await fetch(`/api/saved-runs?offset=${nextOffset}`, { cache: "no-store", credentials: "same-origin" });
+      const response = await fetch(`/api/saved-runs?offset=${nextOffset}`, { cache: "no-store", credentials: "same-origin", headers: { "X-RoleForge-History": scope } });
       if (!response.ok) throw new Error(response.status === 401 ? "Sign in again to load your projects." : "Projects could not be loaded. Try again.");
       const page = await response.json() as SavedRunsPage;
       setRuns((current) => [...new Map([...current, ...page.runs].map((run) => [run.accountRunId || run.id, run])).values()]);
@@ -105,7 +105,7 @@ export function ProjectHome({ name, initialPage, usage }: { name: string; initia
       </div>
       <section aria-labelledby="projects-title" aria-busy={loading} data-layout={layout}>
         <div className="home-section-heading">
-          <h2 id="projects-title">Your projects</h2>
+          <h2 id="projects-title">{projects.length ? "Your projects" : "Project library"}</h2>
           <div className="project-tools">
             <label className="project-search"><RoleForgeIcon name="search" size={16} /><input type="search" placeholder="Search projects" aria-label="Search loaded projects by title, role or file" value={query} onChange={event => setQuery(event.target.value)} /></label>
             <div role="group" aria-label="Project layout">
@@ -132,7 +132,7 @@ export function ProjectHome({ name, initialPage, usage }: { name: string; initia
           {run.projectId && <button className="home-text-button" disabled={pendingProject !== null || loading} onClick={() => archive(run)}>{pendingProject === run.projectId ? "Saving…" : run.applicationStatus === "archived" ? "Move to Tailored" : "Archive"}</button>}</div></div></article>)}</div> : !error && <div className="home-empty"><h3>{search ? "No matching projects" : projects.length ? `No ${filter.toLowerCase()} projects loaded` : "Your next opportunity starts here"}</h3><p>{search ? "Try another role, title or filename, or clear your search." : projects.length ? "Try another filter or load older runs." : "Complete a tailoring run in Studio and your saved project will appear here."}</p><Link className="home-button home-primary" href="/app" prefetch={false}>Open Studio →</Link></div>}
         {nextOffset !== null && <button className="home-button home-load" disabled={loading || pendingProject !== null} onClick={loadMore}>{loading ? "Loading projects…" : initialPage === null && !runs.length ? "Try again" : "Load older runs"}</button>}
       </section>
-    </div><SiteFooter variant="compact" />
+    </div><SiteFooter variant="compact" signedIn active="/home" />
   </main>;
 }
 

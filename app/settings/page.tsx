@@ -1,3 +1,5 @@
+import { SessionBoundary } from "../components/SessionBoundary";
+import { historyScope } from "../lib/historyScope";
 import { StudioSky } from "../components/StudioSky";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -774,6 +776,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
         </div>
     </SiteHeader>
     <main className="settings-page-shell" id="settings-main">
+      {user && <SessionBoundary scope={historyScope(user.id)} />}
       <div className="settings-page-layout">
         <SettingsSectionNav />
 
@@ -814,10 +817,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
           </section>
 
           <section className="settings-section" id="account">
-            <div className="settings-section-copy">
+            <details className="settings-fold" open>
+            <summary className="settings-section-copy">
               <h2>Account</h2>
               <p>Your studio access is tied to this signed-in account.</p>
-            </div>
+            </summary>
             <div className="settings-section-panel">
               {profileNotice && profileNoticeArea === "account" ? (
                 <div className={`settings-billing-alert settings-action-notice ${profileNotice.tone}`} role="status" aria-live="polite">
@@ -889,13 +893,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 </form>
               </div>
             </div>
+            </details>
           </section>
 
           <section className="settings-section" id="security">
-            <div className="settings-section-copy">
+            <details className="settings-fold">
+            <summary className="settings-section-copy">
               <h2>Security</h2>
               <p>Manage sign-in and review account activity.</p>
-            </div>
+            </summary>
             <div className="settings-section-panel">
               <div className="settings-security-review" aria-label="Security review checklist">
                 {securityReviewItems.map((item) => (
@@ -930,13 +936,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 </form>
               </div>
             </div>
+            </details>
           </section>
 
           <section className="settings-section" id="data-privacy">
-            <div className="settings-section-copy">
+            <details className="settings-fold" open={Boolean(profileNotice && profileNoticeArea === "data-privacy")}>
+            <summary className="settings-section-copy">
               <h2>Data & privacy</h2>
               <p>Export your account record, review legal policies, and manage destructive account actions from one place.</p>
-            </div>
+            </summary>
             <div className="settings-section-panel">
               {profileNotice && profileNoticeArea === "data-privacy" ? (
                 <div className={`settings-billing-alert settings-action-notice ${profileNotice.tone}`} role="status" aria-live="polite">
@@ -986,13 +994,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 </NativeActionForm>
               </div>
             </div>
+            </details>
           </section>
 
           <section className="settings-section" id="preferences">
-            <div className="settings-section-copy">
+            <details className="settings-fold" open={Boolean(profileNotice && profileNoticeArea === "preferences")}>
+            <summary className="settings-section-copy">
               <h2>Preferences</h2>
               <p>Set the default resume direction RoleForge sends with new exports.</p>
-            </div>
+            </summary>
             <div className="settings-section-panel">
               {profileNotice && profileNoticeArea === "preferences" ? (
                 <div className={`settings-billing-alert settings-action-notice ${profileNotice.tone}`} role="status" aria-live="polite">
@@ -1009,13 +1019,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 <SettingsDraftField fieldKey="productUpdates" label="Product updates" kind="checkbox" saveLabel="Save communication preferences" hint="Optional release notes and template updates. Account, billing, security, and support notices are unaffected." />
               </div>
             </div>
+            </details>
           </section>
 
           <section className="settings-section" id="projects">
-            <div className="settings-section-copy">
+            <details className="settings-fold" open={Boolean(profileNotice && profileNoticeArea === "projects")}>
+            <summary className="settings-section-copy">
               <h2>Saved projects</h2>
               <p>Completed runs are stored with your account and can be restored from History.</p>
-            </div>
+            </summary>
             <div className="settings-section-panel">
               {profileNotice && profileNoticeArea === "projects" ? (
                 <div className={`settings-billing-alert settings-action-notice ${profileNotice.tone}`} role="status" aria-live="polite">
@@ -1150,13 +1162,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
               )}
               <Link className="btn btn-soft btn-sm settings-inline-link" href="/app#history">Open history</Link>
             </div>
+            </details>
           </section>
 
           <section className="settings-section" id="usage">
-            <div className="settings-section-copy">
+            <details className="settings-fold">
+            <summary className="settings-section-copy">
               <h2>Usage</h2>
               <p>Completed tailoring runs count against the current monthly plan period.</p>
-            </div>
+            </summary>
             <div className="settings-section-panel">
               <div className="settings-usage-card">
                 <div>
@@ -1184,10 +1198,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                   : monthlyRunAllowanceSentence(usage.monthlyRunLimit)}
               </p>
             </div>
+            </details>
           </section>
 
           <section className="settings-section" id="exports">
-            <div className="settings-section-copy">
+            <details className="settings-fold">
+            <summary className="settings-section-copy">
               <h2>Exports</h2>
               <p>
                 {premiumActive
@@ -1196,7 +1212,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                     : "PDF, DOCX, and TXT exports are active for this account."
                   : "PDF export is included on Free. DOCX and TXT unlock with Premium."}
               </p>
-            </div>
+            </summary>
             <div className="settings-section-panel settings-export-list">
               {exportRows.map((row) => (
                 <div className={`settings-export-item ${row.enabled ? "enabled" : "disabled"}`} key={row.label}>
@@ -1244,13 +1260,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 <Link className="btn btn-soft btn-sm settings-inline-link" href="/templates">Browse templates</Link>
               </div>
             </div>
+            </details>
           </section>
 
           <section className="settings-section" id="support">
-            <div className="settings-section-copy">
+            <details className="settings-fold">
+            <summary className="settings-section-copy">
               <h2>Support</h2>
               <p>Track account-linked requests for workflow, export, billing, and saved project issues.</p>
-            </div>
+            </summary>
             <div className="settings-section-panel">
               {recentSupportRequests.length ? (
                 <div className="settings-support-list" aria-label="Recent support requests">
@@ -1287,13 +1305,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 </div>
               </div>
             </div>
+            </details>
           </section>
 
           <section className="settings-section" id="billing">
-            <div className="settings-section-copy">
+            <details className="settings-fold" open={Boolean(notice)}>
+            <summary className="settings-section-copy">
               <h2>Billing</h2>
               <p>Premium includes unlimited runs and PDF, DOCX, and TXT exports for ${PREMIUM_PRICE.monthly / 100}/month or ${PREMIUM_PRICE.yearly / 100}/year.</p>
-            </div>
+            </summary>
             <div className="settings-section-panel settings-billing-panel">
               {notice ? (
                 <div className={`settings-billing-alert settings-action-notice ${notice.tone}`} role="status" aria-live="polite">
@@ -1420,11 +1440,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 <Link className="btn btn-soft btn-sm settings-inline-link" href={billingSupportHref}>Contact support</Link>
               </div>
             </div>
+            </details>
           </section>
         </section>
       </div>
     </main>
-    <SiteFooter active="/settings" variant="compact" />
+    <SiteFooter active="/settings" variant="compact" signedIn />
     </SettingsDraftProvider>
   );
 }

@@ -81,3 +81,25 @@ html[data-theme="dark"] .rf-settings-page .settings-project-item.is-changed { bo
   text-transform: none;
   letter-spacing: normal;
 }
+
+html[data-theme] body .rf-settings-page .settings-page-main {
+  gap:14px;
+  & .settings-section {display:block;padding:0;scroll-margin-top:24px;min-width:0}
+  & .settings-fold {padding:0;min-width:0}
+  & .settings-fold > summary {
+    padding:20px clamp(16px,2vw,28px);display:grid;grid-template-columns:minmax(0,1fr) 18px;
+    align-items:center;gap:6px 12px;cursor:pointer;list-style:none;min-width:0;
+  }
+  & .settings-fold > summary::-webkit-details-marker {display:none}
+  & .settings-fold > summary h2 {font:500 clamp(22px,2.1vw,29px)/1.2 var(--font-fraunces),serif;letter-spacing:-.03em;margin:0;color:var(--ink-0)}
+  & .settings-fold > summary p {grid-column:1;margin:0;font:400 14px/1.5 var(--font-inter),sans-serif;color:var(--ink-2)}
+  & .settings-fold > summary::after {
+    grid-area:1/2/3/3;content:"";width:9px;height:9px;border:solid var(--action);
+    border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center;
+  }
+  & .settings-fold[open] > summary::after {transform:rotate(225deg)}
+  & .settings-fold > summary:hover h2 {color:var(--action)}
+  & .settings-fold > summary:focus-visible {outline:3px solid var(--action);outline-offset:-4px;border-radius:12px}
+  & .settings-fold > .settings-section-panel {padding:0 clamp(16px,2vw,28px) 24px;min-width:0}
+  & .account-landscape {border-radius:18px}
+}

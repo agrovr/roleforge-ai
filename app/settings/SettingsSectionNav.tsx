@@ -32,6 +32,12 @@ const settingsTaskShortcuts: Array<{
   { label: "Restore projects", query: "restore saved projects", sectionId: "projects", icon: "chart" },
 ];
 
+function expandSection(id: string) {
+  const target = document.getElementById(id);
+  const fold = target?.closest(".settings-section")?.querySelector<HTMLDetailsElement>(".settings-fold");
+  if (fold) fold.open = true;
+}
+
 export function SettingsSectionNav() {
   const [activeSection, setActiveSection] = useState<SettingsSectionId>("account");
   const [query, setQuery] = useState("");
@@ -55,6 +61,7 @@ export function SettingsSectionNav() {
     document.getElementById(sectionId)?.scrollIntoView({ behavior, block: "start" });
   }, []);
   const navigateToSection = useCallback((sectionId: SettingsSectionId, behavior: ScrollBehavior = "smooth", targetId: string = sectionId) => {
+    expandSection(sectionId);
     window.history.pushState(null, "", `#${targetId}`);
     scrollSpyLockUntilRef.current = Date.now() + 1200;
     setActiveSection(sectionId);
@@ -177,6 +184,7 @@ export function SettingsSectionNav() {
 
     const updateFromHash = () => {
       const hash = window.location.hash.replace("#", "");
+      expandSection(hash);
       const nextSection = settingsSections.find((section) => section.id === hash)?.id;
       if (nextSection) {
         scrollSpyLockUntilRef.current = Date.now() + 1200;
@@ -199,6 +207,11 @@ export function SettingsSectionNav() {
       }
     };
 
+    function expandLink(event: MouseEvent) {
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href^='#']");
+      if (link) expandSection(link.hash.slice(1));
+    }
+    document.addEventListener("click", expandLink);
     updateFromHash();
     window.addEventListener("hashchange", updateFromHash);
     window.addEventListener("scroll", scheduleViewportUpdate, { passive: true });
@@ -206,6 +219,7 @@ export function SettingsSectionNav() {
 
     return () => {
       window.cancelAnimationFrame(frame);
+      document.removeEventListener("click", expandLink);
       window.removeEventListener("hashchange", updateFromHash);
       window.removeEventListener("scroll", scheduleViewportUpdate);
       window.removeEventListener("resize", scheduleViewportUpdate);

@@ -406,7 +406,10 @@ html[data-theme] body .rf-studio-page {
     border:1px solid var(--line);
     border-radius:16px;
   }
-  & .rf-studio-stats .rf-studio-stat {background:none;border:0;padding:0;box-shadow:none;min-width:0}
+  & .rf-studio-stats .rf-studio-stat {background:none;border:0;border-radius:0;padding:0;box-shadow:none;min-width:0}
+  & #ats .studio-card-head {flex-wrap:wrap;align-items:baseline;gap:8px 16px;padding:0}
+  & #ats .studio-card-head > div {flex:1 1 13rem}
+  & #ats .ats-score {flex:none;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
   & .rf-studio-stat .rf-studio-stat-label {text-transform:none;font:500 13px/1.4 var(--font-inter),sans-serif;letter-spacing:0;color:var(--ink-2)}
   & .rf-studio-stat .rf-studio-stat-row {display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
   & .rf-studio-stat .rf-studio-stat-row span {font-size:26px}
@@ -414,6 +417,112 @@ html[data-theme] body .rf-studio-page {
   & .rf-studio-stat p {color:var(--ink-2);font:400 13px/1.5 var(--font-inter),sans-serif}
   & .rf-studio-stat .rf-studio-stat-track {height:4px;background:var(--line)}
   & .rf-studio-stat .rf-studio-stat-fill {background:var(--action)}
+
+  /* Match the project library. Reserve card boundaries for actual projects. */
+  & #history {
+    & > .studio-card-head {padding-bottom:16px}
+    & .history-panel-actions button {min-height:40px;padding-inline:14px}
+    & .history-stage-controls button.active:disabled {opacity:1;color:var(--action)}
+    & .history-action-download {white-space:nowrap;gap:5px}
+    & .history-download-prefix {display:inline}
+    & .history-item .history-actions {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    & .history-item .history-action-download {grid-column:1/-1}
+    @container (min-width:390px) {
+      & .history-item .history-actions {grid-template-columns:repeat(6,minmax(0,1fr))}
+      & .history-actions > button {grid-column:span 2}
+      & .history-actions > button:is(.history-action-restore,.history-action-download) {grid-column:span 3}
+    }
+    @container (max-width:239px) {
+      & .history-item .history-actions {grid-template-columns:minmax(0,1fr)}
+    }
+    & .history-overview {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px 26px;
+      padding:14px 20px;
+      margin:0;
+      border-block:1px solid var(--line);
+      background:color-mix(in srgb,var(--action) 4%,var(--surface));
+    }
+    & .history-overview > div {
+      display:flex;
+      align-items:baseline;
+      justify-content:flex-start;
+      gap:7px;
+      padding:0;
+      background:none;
+      border:0;
+    }
+    & .history-overview strong {
+      font:650 16px/1.4 var(--font-inter),sans-serif;
+      font-variant-numeric:tabular-nums;
+    }
+    & :is(.history-overview span,.history-detail-panel dt,.history-project-facts small) {
+      margin:0;
+      color:var(--ink-2);
+      text-transform:none;
+      letter-spacing:0;
+      font:500 13px/1.4 var(--font-inter),sans-serif;
+    }
+    & .history-detail-panel {
+      gap:14px;
+      background:var(--surface);
+      border-radius:14px;
+    }
+    & .history-detail-panel dl {
+      display:block;
+      margin:0;
+      border-block:1px solid var(--line);
+      padding-block:6px;
+    }
+    & .history-detail-panel dl > div {
+      display:grid;
+      grid-template-columns:minmax(0,32%) minmax(0,1fr);
+      align-items:baseline;
+      gap:12px;
+      padding:5px 0;
+      border:0;
+      background:none;
+    }
+    & .history-detail-panel dd {
+      margin:0;
+      font:550 13px/1.5 var(--font-inter),sans-serif;
+    }
+    & :is(.history-detail-badges span,.history-stage-controls button.active,.history-selected-run) {
+      background:color-mix(in srgb,var(--action) 8%,var(--surface));
+      color:var(--action);
+      border-color:transparent;
+    }
+    & :is(.history-sync-badge,.history-detail-badges span,.history-stage-controls button) {
+      font:600 12px/1.35 var(--font-inter),sans-serif;
+      text-transform:none;
+      letter-spacing:0;
+    }
+    & .history-sync-badge::after {content:none}
+    & .history-title-row > strong {flex-basis:100%;line-height:1.35;text-wrap:pretty}
+    & .history-item.selected {border-color:var(--action);box-shadow:none}
+    & .history-stage-controls button {min-height:40px}
+    @media (max-width:640px) {
+      & .history-overview {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        padding:12px 14px;
+        gap:8px 12px;
+      }
+      & .history-overview span {font-size:12px;text-align:left}
+      & .history-detail-heading {align-items:flex-start;flex-direction:row}
+      & .history-detail-close {width:auto;flex:none;min-height:44px}
+      & .history-stage-controls button {min-height:44px}
+      & .history-project-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+      & .history-project-facts span:last-child {grid-column:1/-1}
+    }
+    @media (max-width:360px) {
+      & .history-detail-heading {flex-direction:column}
+      & .history-detail-panel dl > div {grid-template-columns:1fr;gap:2px}
+    }
+  }
   & .export-format-strip {display:flex;flex-wrap:wrap;gap:8px}
   & .export-format-strip .export-format-chip {width:auto;flex:1 0 auto;min-height:40px;border-radius:9px;white-space:nowrap}
   & .export-format-strip .export-format-chip small {white-space:nowrap;overflow-wrap:normal}

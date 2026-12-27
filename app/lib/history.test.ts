@@ -15,12 +15,20 @@ import {
   historyStorageLabel,
   historyVersionLabel,
   mergeHistory,
+  postingHeading,
   primaryHistoryDownload,
   restoredHistoryDownloadSelection,
   syncableLocalHistoryItems,
   type HistoryItem,
 } from "./history";
 import type { ExportEntitlement } from "./exportFormats";
+
+test("pasted targets use a readable first line when it is a heading", () => {
+  assert.equal(postingHeading("\n Account Executive  at Northstar Systems\r\nHouston, TX\nWe are hiring..."), "Account Executive at Northstar Systems");
+  for (const text of ["Job description:\nSales", "https://example.com/jobs/22", "One line", "We are hiring.\nNew role", "x".repeat(90) + "\nMore"]) {
+    assert.equal(postingHeading(text), "");
+  }
+});
 
 const freeEntitlement: ExportEntitlement = {
   plan: "free",

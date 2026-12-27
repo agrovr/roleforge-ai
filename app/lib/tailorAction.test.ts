@@ -45,8 +45,8 @@ test("tells users to add a target after selecting a resume", () => {
 test("distinguishes restored runs that need the source file again", () => {
   assert.deepEqual(tailorActionState({ ...readyInput, hasFile: false, hasResult: true, restoredWithoutFile: true }), {
     canRun: false,
-    label: "Upload to re-tailor",
-    disabledReason: "Upload the source resume again before re-tailoring this restored run.",
+    label: "Add original resume",
+    disabledReason: "Paste the original text or upload the file to tailor again.",
   });
 });
 

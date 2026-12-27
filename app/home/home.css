@@ -138,3 +138,18 @@ html[data-theme] body .home-page .project-search input {background:transparent;b
 .project-compare select {width:100%;text-overflow:ellipsis}
 .home-project-info {min-width:0}
 .home-page [data-layout=list] .home-project-info .project-compare[open] {max-width:48rem}
+
+.home-page {
+  & .home-greeting {border-radius:18px}
+  & .home-greeting h1 {letter-spacing:-.035em;text-wrap:balance}
+  & .home-project-info > :is(h3,h2) {text-wrap:pretty;overflow-wrap:anywhere}
+  & .home-project-info :is(small,time), & .home-usage {font-variant-numeric:tabular-nums}
+  & :is(.home-actions,.home-filters) :is(a,button) {min-height:42px}
+  & .project-search:focus-within {outline:2px solid var(--action);outline-offset:2px}
+  & .home-notice:empty {margin:0;min-height:0}
+  @media(max-width:560px) {
+    & .home-actions {gap:8px}
+    & .project-search input {font-size:16px}
+    & .home-greeting .home-intro {padding:22px 20px}
+  }
+}

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { historyScope } from "@/app/lib/historyScope";
 
 import { withAccountDatabase } from "@/app/lib/supabase/accountDatabase";
 import { createRoleForgeRouteClient, withSupabaseCookies } from "@/app/lib/supabase/routeClient";
@@ -31,9 +32,18 @@ async function requireAccount() {
   return { routeClient, user };
 }
 
+function changedAccount(request: Request, id: string) {
+  const expected = request.headers.get("X-RoleForge-History");
+  return expected && expected !== historyScope(id)
+    ? NextResponse.json({ error: "Your account changed. Reload the studio to continue." }, { status: 409 })
+    : null;
+}
+
 export async function GET(request: Request) {
   const account = await requireAccount();
   if ("error" in account) return account.error;
+  const changed = changedAccount(request, account.user.id);
+  if (changed) return changed;
 
   const params = new URL(request.url).searchParams;
   const offset = params.get("offset");
@@ -68,6 +78,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const account = await requireAccount();
   if ("error" in account) return account.error;
+  const changed = changedAccount(request, account.user.id);
+  if (changed) return changed;
 
   let payload: unknown;
   try {

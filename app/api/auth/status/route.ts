@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { historyScope } from "@/app/lib/historyScope";
 
 import { loadAccountProfile } from "@/app/lib/accountProfile";
 import { accountAvatarUrl, accountDisplayName, accountReference } from "@/app/lib/accountUser";
@@ -103,6 +104,7 @@ export async function GET() {
   const user = userId && identity
     ? {
         reference: accountReference(userId),
+        historyScope: historyScope(userId),
         email: identity.email,
         name: accountDisplayName(identity, profile?.displayName),
         imageUrl: accountAvatarUrl(identity),

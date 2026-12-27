@@ -1,10 +1,13 @@
 "use client";
 
+import { SessionBoundary } from "../components/SessionBoundary";
+import { EditReview, ReadingCopy, ReviewLandscape, ReviewTools, useStudioReview } from "./ReviewDesk";
 import { ProofDialog } from "./ProofDialog";
 import { checkWithWakeRetry } from "../lib/wakeRetry";
 import { StudioSky } from "../components/StudioSky";
 import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { browserHistory } from "../lib/browserHistory";
 import { AccountAvatar } from "../components/AccountAvatar";
 import { AccountReferenceCopyButton } from "../components/AccountReferenceCopyButton";
 import { SiteHeader } from "../components/SiteHeader";
@@ -65,6 +68,7 @@ import {
   historyGroupSummary,
   historyGroupStatus,
   historyProjectTitle,
+  postingHeading,
   historyRunActionCopy,
   historyRunStatus,
   historyStatusLabel,
@@ -203,7 +207,7 @@ type SavedRunSnapshot = {
   templateName?: string;
 };
 type HistoryItem = BaseHistoryItem<SavedRunSnapshot>;
-type AccountUser = { reference?: string; email?: string; name?: string; imageUrl?: string };
+type AccountUser = { reference?: string; historyScope?: string; email?: string; name?: string; imageUrl?: string };
 type AccountUsage = {
   currentPeriodStart: string;
   currentPeriodEnd: string;
@@ -233,8 +237,6 @@ type ExportNotice = { format: ExportFormat; label: string };
 type ReviewDecision = "reviewed" | "edit";
 type WorkflowAccessToken = { accessToken: string; expiresAt: number };
 
-const HISTORY_KEY = "resume-tailor-history-v1";
-const SYNCED_HISTORY_KEY = "roleforge-synced-history-v1";
 function Pill({ text, kind }: { text: string; kind: "good" | "bad" }) {
   return <span className={`pill ${kind}`}>{text}</span>;
 }
@@ -245,14 +247,12 @@ function StudioMetric({
   unit,
   detail,
   progress,
-  tone = "brand",
 }: {
   label: string;
   value: string;
   unit?: string;
   detail: string;
-  progress: number;
-  tone?: "brand" | "good" | "accent" | "sky";
+  progress?: number | null;
 }) {
   return (
     <article className="rf-studio-stat">
@@ -261,8 +261,8 @@ function StudioMetric({
         <span>{value}</span>
         {unit ? <small>{unit}</small> : null}
       </div>
-      <div className="rf-studio-stat-track">
-        <div className={`rf-studio-stat-fill ${tone}`} style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
+      <div className="rf-studio-stat-track" aria-hidden="true" style={progress == null ? { visibility: "hidden" } : undefined}>
+        {progress != null && <div className="rf-studio-stat-fill" style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />}
       </div>
       <p>{detail}</p>
     </article>
@@ -280,7 +280,7 @@ function savedSnapshotTarget(snapshot?: SavedRunSnapshot | null) {
 }
 
 function saveResumeTemplatePreference(slug: ResumeTemplateSlug) {
-  window.localStorage.setItem(RESUME_TEMPLATE_STORAGE_KEY, slug);
+  try { window.localStorage.setItem(RESUME_TEMPLATE_STORAGE_KEY, slug); } catch { /* Cookie fallback. */ }
   document.cookie = resumeTemplateCookieAssignment(slug);
 }
 
@@ -795,36 +795,6 @@ function MiniResumeDocument({
   return <PlainResumeDocument text={text} keywords={keywords} mode={mode} filename={filename} uploadFormat={uploadFormat} characterCount={characterCount} sourcePreviewTruncated={sourcePreviewTruncated} />;
 }
 
-function loadHistory(): HistoryItem[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(HISTORY_KEY);
-    return raw ? (JSON.parse(raw) as HistoryItem[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveHistory(items: HistoryItem[]) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 12)));
-}
-
-function loadSyncedHistoryIds(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(SYNCED_HISTORY_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveSyncedHistoryIds(ids: string[]) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(SYNCED_HISTORY_KEY, JSON.stringify([...new Set(ids)].slice(0, 40)));
-}
-
 function numberDetail(details: Record<string, unknown> | null | undefined, key: string): number | null {
   const value = details?.[key];
   return typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -984,7 +954,14 @@ export default function Page() {
   const [previewUploadState, setPreviewUploadState] = useState<PreviewUploadState>("idle");
   const [previewUploadError, setPreviewUploadError] = useState("");
   const [sourcePreviewText, setSourcePreviewText] = useState("");
-  const [result, setResult] = useState<TailorResult | null>(null);
+  const [result, storeResult] = useState<TailorResult | null>(null);
+  const review = useStudioReview(sourcePreviewText, result?.tailored_text ?? "", Boolean(uploadMeta?.text_preview_truncated));
+  const resetReview = review.reset;
+  const showPaper = review.showPaper;
+  const setResult = useCallback((next: TailorResult | null) => {
+    storeResult(next);
+    resetReview();
+  }, [resetReview]);
   const [reviewDecisions, setReviewDecisions] = useState<Record<string, ReviewDecision>>({});
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadFormat, setDownloadFormat] = useState<ExportFormat>("pdf");
@@ -1042,6 +1019,10 @@ export default function Page() {
   const accountUser = accountStatus?.user ?? null;
   const accountReady = Boolean(accountStatus?.configured && accountStatus.enabled);
   const signedIn = Boolean(accountUser);
+  const historyScope = accountStatus?.configured === false ? "offline" : accountUser?.historyScope;
+  const { loadHistory, saveHistory, loadSyncedHistoryIds, saveSyncedHistoryIds, forMerge, recoverLocal } =
+    useMemo(() => browserHistory<SavedRunSnapshot>(historyScope), [historyScope]);
+  const openedScope = useRef<string | undefined>(undefined);
   const accountSessionKey = `${accountUser?.reference ?? ""}|${accountUser?.email ?? ""}`;
   const usageLimited = Boolean(accountStatus?.usage?.runLimited);
   const limitError = workflowError?.code === "plan_limit_reached";
@@ -1069,6 +1050,7 @@ export default function Page() {
 
     const generation = workflowTokenGenerationRef.current;
     const request: Promise<WorkflowAccessToken> = fetch("/api/auth/workflow-token", {
+      headers: openedScope.current ? { "X-RoleForge-History": openedScope.current } : {},
       cache: "no-store",
       credentials: "include",
     })
@@ -1102,6 +1084,11 @@ export default function Page() {
   const refreshAccountStatus = useCallback(async (signal?: AbortSignal, force = false) => {
     const data = await loadAccountStatus<AccountStatus>({ force });
     if (signal?.aborted) throw new DOMException("Account status request was cancelled.", "AbortError");
+    if (openedScope.current && openedScope.current !== data.user?.historyScope) {
+      window.location.reload();
+      throw new DOMException("Account changed", "AbortError");
+    }
+    openedScope.current = data.user?.historyScope;
     setAccountStatus(data);
     return data;
   }, []);
@@ -1109,13 +1096,14 @@ export default function Page() {
   useEffect(() => {
     setHistory(loadHistory());
     setSyncedHistoryIds(loadSyncedHistoryIds());
-  }, []);
+  }, [loadHistory, loadSyncedHistoryIds]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requestedTemplate = params.get("template");
     const cookieTemplate = readResumeTemplateCookie(document.cookie);
-    const storedTemplate = window.localStorage.getItem(RESUME_TEMPLATE_STORAGE_KEY);
+    let storedTemplate: string | null = null;
+    try { storedTemplate = window.localStorage.getItem(RESUME_TEMPLATE_STORAGE_KEY); } catch { /* Cookie fallback. */ }
     const nextTemplate = resolveResumeTemplatePreference({
       requested: requestedTemplate,
       cookie: cookieTemplate,
@@ -1169,7 +1157,7 @@ export default function Page() {
 
     try {
       const requestedRunId = new URLSearchParams(window.location.search).get("historyRun") ?? undefined;
-      const savedRuns = await loadSavedRuns(requestedRunId);
+      const savedRuns = await loadSavedRuns(requestedRunId, historyScope);
       const savedHistory = savedRuns.map((run) => ({
         ...run,
         source: "account" as const,
@@ -1177,7 +1165,7 @@ export default function Page() {
       }));
 
       setHistory((current) => {
-        const merged = mergeHistory(current.length ? current : loadHistory(), savedHistory, requestedRunId);
+        const merged = mergeHistory(forMerge(current, savedHistory), savedHistory, requestedRunId);
         saveHistory(merged);
         return merged;
       });
@@ -1199,7 +1187,7 @@ export default function Page() {
           : "Saved projects are taking a moment to load. Browser history still works.",
       );
     }
-  }, [accountReady, signedIn]);
+  }, [accountReady, signedIn, historyScope, forMerge, saveHistory, saveSyncedHistoryIds]);
 
   useEffect(() => {
     void refreshSavedRuns();
@@ -1312,6 +1300,8 @@ export default function Page() {
     const targetId = asset === "cover" ? "cover-letter" : "interview-prep";
     const nextHash = `#${targetId}`;
     setActiveTab(asset);
+    setWidePreview(false);
+    showPaper(false);
 
     if (options.updateHash !== false && window.location.hash !== nextHash) {
       window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
@@ -1331,7 +1321,7 @@ export default function Page() {
     };
 
     window.setTimeout(scrollWhenReady, 30);
-  }, []);
+  }, [showPaper]);
 
   const openPreviewMode = useCallback((mode: PreviewMode, options: { behavior?: ScrollBehavior; updateHash?: boolean } = {}) => {
     const nextHash =
@@ -1341,6 +1331,7 @@ export default function Page() {
           ? "#preview-changes"
           : "#preview-tailored";
     setPreviewMode(mode);
+    if (mode !== "tailored") showPaper(true);
     setActiveTab(mode === "diff" ? "changes" : "resume");
 
     if (options.updateHash !== false && window.location.hash !== nextHash) {
@@ -1361,7 +1352,7 @@ export default function Page() {
     };
 
     window.setTimeout(scrollWhenReady, 30);
-  }, []);
+  }, [showPaper]);
 
   const movePreviewTab = useCallback((mode: PreviewMode) => {
     openPreviewMode(mode, { behavior: "auto" });
@@ -1492,7 +1483,7 @@ export default function Page() {
   useEffect(() => {
     const controller = new AbortController();
 
-    refreshAccountStatus(controller.signal)
+    refreshAccountStatus(controller.signal, true)
       .catch((caught) => {
         if ((caught as Error).name !== "AbortError") {
           setAccountStatus({
@@ -1719,7 +1710,7 @@ export default function Page() {
     return () => {
       controller.abort();
     };
-  }, [allowedUploadFormats, baseUrl, file, maxUploadBytes, restoredHistoryId, workflowHeaders]);
+  }, [allowedUploadFormats, baseUrl, file, maxUploadBytes, restoredHistoryId, setResult, workflowHeaders]);
 
   useEffect(() => {
     if (!downloadUrl) {
@@ -1779,8 +1770,6 @@ export default function Page() {
   const targetInvalid = targetInput.invalid;
   const activeTargetValue = targetInput.activeValue;
   const uploadFailed = previewUploadState === "error";
-  const readyItems = [workflowAvailability === "ready", Boolean(file && !uploadFailed), hasTarget && !targetInvalid];
-  const readiness = Math.round((readyItems.filter(Boolean).length / readyItems.length) * 100);
   const tailorAction = tailorActionState({
     accountConfigured: Boolean(accountStatus?.configured),
     signedIn,
@@ -1797,7 +1786,7 @@ export default function Page() {
   });
   const canRun = tailorAction.canRun;
 
-  const score = result?.score_summary?.fit_after ?? result?.fit_score_after?.score ?? result?.fit_score?.score ?? 0;
+  const score = result?.score_summary?.fit_after ?? result?.fit_score_after?.score ?? result?.fit_score?.score;
   const presentKeywords = result?.fit_score_after?.present ?? result?.fit_score?.present ?? [];
   const missingKeywords = result?.fit_score_after?.missing ?? result?.fit_score?.missing ?? [];
   const atsIssues = result?.ats_after?.issues ?? [];
@@ -1937,7 +1926,7 @@ export default function Page() {
           suggestions: output.suggestions ?? [],
           changeLog: output.change_log ?? [],
         },
-      });
+      }, historyScope);
 
       setSyncedHistoryIds((currentIds) => {
         const nextIds = [item.id, savedRun.runId, ...currentIds.filter((id) => id !== item.id && id !== savedRun.runId)].slice(0, 40);
@@ -1947,7 +1936,7 @@ export default function Page() {
       setHistory((current) => {
         const next = current.map((entry) =>
           entry.id === item.id
-            ? { ...entry, accountRunId: savedRun.runId, projectId: savedRun.projectId, projectTitle: item.roleHint, applicationStatus: "exported" as const, saved: true, source: "account" as const }
+            ? { ...entry, accountRunId: savedRun.runId, projectId: savedRun.projectId, projectTitle: postingHeading(savedSnapshotTarget(item.snapshot) || activeTargetValue) || item.roleHint, applicationStatus: "exported" as const, saved: true, source: "account" as const }
             : entry,
         );
         saveHistory(next);
@@ -2179,6 +2168,24 @@ export default function Page() {
     }
   }
 
+  function recoverPreviousRun() {
+    const matches = recoverLocal(accountUser?.email, sourcePreviewText, activeTargetValue)
+      .filter(item => !history.some(current => current.id === item.id));
+    if (!matches.length) {
+      setProjectActionMessage("No additional draft matched this account, original resume and job.");
+      return;
+    }
+    if (matches.length + history.length > 12) {
+      setProjectActionMessage("Not enough room in browser history. Save your local work before clearing space.");
+      return;
+    }
+    const next = [...matches, ...history];
+    setHistory(next);
+    saveHistory(next);
+    setProjectActionMessage("");
+    setHistorySyncMessage("Matching drafts restored on this device. Open one to check it.");
+  }
+
   function buildRunSnapshot(output: TailorResult, uploadData: UploadResponse, url: string, format: ExportFormat = "pdf"): SavedRunSnapshot {
     return {
       result: output,
@@ -2243,7 +2250,7 @@ export default function Page() {
     setHistorySyncMessage(`${entry.filename} is open in the studio`);
     setCopyState(`${entry.filename} restored`);
     openPreviewMode("tailored");
-  }, [accountStatus?.entitlement, openPreviewMode, syncedHistoryIds]);
+  }, [accountStatus?.entitlement, openPreviewMode, syncedHistoryIds, setResult]);
 
   function restoreHistoryGeneratedAsset(entry: HistoryItem, asset: "cover" | "interview") {
     restoreHistoryItem(entry);
@@ -2504,6 +2511,7 @@ export default function Page() {
       setStage("ready");
       setActiveTab("score");
       setPreviewMode("tailored");
+      window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
       setRestoredHistoryId(null);
     } catch (caught) {
       const nextError = workflowErrorFromCaught(caught, "The workflow stopped before finishing. Try again in a moment.");
@@ -2556,6 +2564,13 @@ export default function Page() {
     setStage("exporting");
 
     try {
+      if (review.modified) {
+        const url = await exportResume(review.text, selectedExportFormat, { updateActiveDownload: false });
+        review.setFile({ text: review.text, format: selectedExportFormat, template: selectedTemplateSlug, url });
+        setCopyState("Reviewed copy ready to download");
+        setStage("ready");
+        return;
+      }
       const url = await exportResume(result.tailored_text, selectedExportFormat);
       const updatedItem = updateCurrentHistoryExport(url, selectedExportFormat);
       setCopyState(`${selectedExportFormat.toUpperCase()} export ready`);
@@ -2685,7 +2700,7 @@ export default function Page() {
   const activeTargetName = targetUrlInfo?.label.replace(/\s+job target$/i, "");
   const activeDetail = result
     ? restoredHistoryId && !file
-      ? "Saved run restored · upload the source file to re-tailor"
+      ? "Saved run restored · paste or upload the original resume to tailor again"
       : activeTargetName
       ? `Tailored and exported for ${activeTargetName}`
       : hasTarget
@@ -2701,25 +2716,29 @@ export default function Page() {
   const topbarLabel = compactLabel(hasTarget ? activeRole : activeResumeName, 36);
   const heroTitle = activeResumeName;
   const heroLabel = compactLabel(heroTitle, 44);
-  const targetLabel = compactLabel(activeRole, 62);
+  const targetLabel = compactLabel(result?.job_title?.trim() || activeRole, 62);
   const atsScore = result?.score_summary?.ats_after;
   const keywordTotal = presentKeywords.length + missingKeywords.length;
   const readSeconds = result?.tailored_text ? Math.max(20, Math.round((result.tailored_text.split(/\s+/).length / 220) * 60)) : 0;
   const scoreDetail = result?.score_summary?.fit_delta ? `${formatDelta(result.score_summary.fit_delta)} from baseline` : result ? "Run complete" : "Run needed";
   const atsDetail = result?.score_summary?.issues_resolved ? `${result.score_summary.issues_resolved} issues fixed` : result ? "Parser notes returned" : "Waiting for run";
   const keywordDetail = keywordTotal ? `${missingKeywords.length} missing` : "Waiting for target terms";
-  const runLabel = tailorAction.label;
+  const runLabel = busy && stage === "exporting" ? "Preparing download…"
+    : busy && stage === "uploading" ? "Reading resume…" : tailorAction.label;
   const runDisabledReason = targetInvalid && tailorAction.label === "Fix job target"
     ? targetInput.disabledReason
     : tailorAction.disabledReason;
-  const downloadReady = Boolean(downloadUrl && downloadState === "ready");
+  const editedFile = review.modified && review.file?.text === review.text && review.file.format === selectedExportFormat &&
+    review.file.template === selectedTemplateSlug ? review.file.url : null;
+  const activeFileUrl = review.modified ? editedFile : downloadUrl;
+  const downloadReady = review.modified ? Boolean(editedFile) : Boolean(downloadUrl && downloadState === "ready");
   const coverLetterText = result?.cover_letter?.trim() ?? "";
   const canDuplicateCurrentRun = Boolean(result?.tailored_text?.trim() && uploadMeta && downloadUrl);
   const hasActiveWorkspace = Boolean(file || uploadMeta || result || downloadUrl || hasTarget || sourcePreviewText.trim() || restoredHistoryId);
   const exportFormats = customerExportFormats(capabilities?.export_formats, accountStatus?.entitlement);
   const selectedExportCapability = exportFormats.find((format) => format.format === selectedExportFormat) ?? exportFormats[0];
   const selectedExportAllowed = Boolean(selectedExportCapability?.enabled);
-  const selectedDownloadReady = exportDownloadReadyForSelection({
+  const selectedDownloadReady = review.modified ? Boolean(editedFile && selectedExportAllowed) : exportDownloadReadyForSelection({
     downloadFormat,
     downloadState,
     downloadUrl,
@@ -2734,10 +2753,10 @@ export default function Page() {
     !backendExportTemplates.length || backendExportTemplates.some((template) => template.template === selectedTemplateSlug);
   const selectedTemplateStatus = backendExportTemplates.length
     ? selectedTemplateSupported
-      ? "Export ready"
+      ? "Supported"
       : "Classic fallback"
     : "Selected";
-  const currentDownloadLabel = downloadFormat.toUpperCase();
+  const currentDownloadLabel = review.modified ? selectedFormatLabel : downloadFormat.toUpperCase();
   const premiumExportFormat = stringDetail(workflowError?.details, "format")?.toUpperCase() ?? selectedFormatLabel;
   const premiumExportRequested = exportNotice ?? (workflowError?.code === "premium_required" ? { format: selectedExportFormat, label: premiumExportFormat } : null);
   const premiumExportSupportHref = supportRequestHref({
@@ -2827,7 +2846,7 @@ export default function Page() {
         : result?.tailored_text
           ? `Export ${selectedFormatLabel}`
           : `Export ${selectedFormatLabel}`;
-  const selectedDownloadMessage = selectedExportStatusMessage({
+  const selectedDownloadMessage = review.modified ? (editedFile ? "Reviewed copy ready to download." : "Export the reviewed copy to download your changes.") : selectedExportStatusMessage({
     downloadFormat,
     downloadState,
     downloadUrl,
@@ -2892,7 +2911,7 @@ export default function Page() {
         ? previewUploadError || "This resume could not be read. Replace the file to continue."
         : uploadMeta
           ? hasTarget
-            ? "Resume ready. Run Tailor when the target looks right."
+            ? (busy ? "Resume ready." : "Resume ready. Run Tailor when the target looks right.")
             : "Resume ready. Add the job target next."
           : "Resume selected. Add the job target next."
     : uploadFormatHint;
@@ -2988,19 +3007,19 @@ export default function Page() {
     {
       icon: selectedExportAllowed ? "download" : "lock",
       label: "Export",
-      value: selectedExportAllowed ? `${selectedFormatLabel} ready` : `${selectedFormatLabel} locked`,
+      value: selectedExportAllowed ? `${selectedFormatLabel} available` : `${selectedFormatLabel} locked`,
       detail: selectedExportAllowed
-        ? `${selectedTemplate.name} direction will be sent with new exports.`
+        ? `New exports will use the ${selectedTemplateSupported ? selectedTemplate.name : "classic"} layout.`
         : `${selectedFormatLabel} exports require Premium; PDF remains available.`,
       tone: selectedExportAllowed ? "good" : "warn",
     },
   ];
   const preflightReadyCount = preflightItems.filter((item) => item.tone === "good").length;
-  const preflightStatusLabel = canRun ? "Ready to tailor" : "Preflight needed";
+  const preflightStatusLabel = busy ? runLabel : canRun ? "Ready to tailor" : "Preflight needed";
   const preflightStatusDetail = canRun
     ? "Workflow, resume, target, account, usage, and export settings are ready."
     : runDisabledReason || "Complete the required fields before running Tailor.";
-  const runNextAction: StudioNextAction | null = canRun
+  const runNextAction: StudioNextAction | null = canRun || busy
     ? null
     : !signedIn && accountStatus?.configured
       ? { label: "Sign in", href: "/login?next=/app", detail: "Account sign-in is required before running Tailor." }
@@ -3020,7 +3039,7 @@ export default function Page() {
                     recheckWorkflow: true,
                   }
                 : result && !file
-                  ? { label: "Upload source", href: "#input", detail: "Restored runs need the source file before re-tailoring." }
+                  ? { label: "Add original resume", href: "#input", detail: "Paste the original text or upload the file to tailor again." }
                   : !fileSelected
                     ? { label: "Upload resume", href: "#input", detail: "Start by adding the resume file you want to tailor." }
                     : targetInvalid
@@ -3499,6 +3518,14 @@ export default function Page() {
     ? `${reviewedSuggestionCount}/${suggestionCards.length} reviewed${editSuggestionCount ? ` · ${editSuggestionCount} to edit` : ""}`
     : "Ready after a completed run";
 
+  const tool: "cover" | "interview" | "ats" | "changes" = activeTab === "cover" || activeTab === "interview" || activeTab === "ats" ? activeTab : "changes";
+  function selectTool(key: typeof tool) {
+    setActiveTab(key);
+    setWidePreview(false);
+    showPaper(false);
+    const hash = { changes: "suggestions", ats: "ats", cover: "cover-letter", interview: "interview-prep" }[key];
+    window.history.replaceState(null, "", location.pathname + location.search + "#" + hash);
+  }
   const resumeUploadCard = (
                 <article className="rf-intake-card rf-intake-resume">
                   <h3 className="rf-intake-card-header">Select Resume</h3>
@@ -3659,16 +3686,17 @@ export default function Page() {
                   </div>
                 </article>
                 <section className="rf-preflight-panel" id="preflight" aria-label="Workflow preflight">
-                  <div className="rf-preflight-head">
+                  <details className="run-checks">
+                  <summary className="rf-preflight-head">
                     <div>
                       <div className="eyebrow">Preflight</div>
                       <h3>{preflightStatusLabel}</h3>
                       <p>{preflightStatusDetail}</p>
                     </div>
-                    <span className={`rf-preflight-score ${canRun ? "ready" : ""}`}>
+                    <span className={`rf-preflight-score ${preflightReadyCount === preflightItems.length ? "ready" : ""}`}>
                       {preflightReadyCount}/{preflightItems.length}
                     </span>
-                  </div>
+                  </summary>
                   <div className="rf-preflight-list">
                     {preflightItems.map((item) => (
                       <a
@@ -3697,6 +3725,7 @@ export default function Page() {
                       </a>
                     ))}
                   </div>
+                  </details>
                 </section>
                 {premiumExportRequested ? (
                   <div className="rf-callout upgrade">
@@ -3825,21 +3854,23 @@ export default function Page() {
   }
 
   return (
-    <main className={`page-shell rf-studio-page${hasActiveWorkspace ? "" : " rf-first-run"}`}>
+    <main data-studio={hasTailoredDraft ? "review" : "build"} data-history={activeTab === "history"} className={`page-shell rf-studio-page${hasActiveWorkspace ? "" : " rf-first-run"}`}>
+      <SessionBoundary scope={historyScope} />
       <div className="rf-studio-shell">
-        <SiteHeader className="rf-studio-topbar studio-header" active="studio" signedIn={signedIn} context={topbarLabel}>
+        <SiteHeader className="rf-studio-topbar studio-header" active="studio" signedIn={signedIn} context={hasTailoredDraft ? "Resume studio" : topbarLabel}>
           <div className="rf-studio-top-actions">
             <button
               className="ghost-button studio-top-button"
               type="button"
               onClick={() => void duplicateCurrentRun()}
               disabled={!canDuplicateCurrentRun}
-              title={canDuplicateCurrentRun ? "Duplicate this completed run in History" : "Complete a run before duplicating it"}
+              aria-label={review.modified ? "Duplicate saved run without review edits" : "Duplicate"}
+              title={canDuplicateCurrentRun ? (review.modified ? "Duplicate saved run without review edits" : "Duplicate this completed run in History") : "Complete a run before duplicating it"}
             >
-              <RoleForgeIcon name="copy" size={16} /><span>Duplicate</span>
+              <RoleForgeIcon name="copy" size={16} /><span>{review.modified ? "Duplicate saved run" : "Duplicate"}</span>
             </button>
-            {topDownloadReady && downloadUrl ? (
-              <a className="ghost-button studio-top-button" href={downloadUrl} download title={topExportTitle}>
+            {topDownloadReady && activeFileUrl ? (
+              <a className="ghost-button studio-top-button" href={activeFileUrl} download title={topExportTitle}>
                 <RoleForgeIcon name="download" size={16} /><span>{topExportLabel}</span>
               </a>
             ) : (
@@ -4103,7 +4134,7 @@ export default function Page() {
           { label: "Export", done: selectedDownloadReady, href: "#preview", available: hasTailoredDraft },
         ].map((step, index, steps) => {
           const current = !step.done && steps.slice(0, index).every((previous) => previous.done);
-          const content = <><span aria-hidden="true">{step.done ? <RoleForgeIcon name="check" size={14} /> : index + 1}</span><strong>{step.label}</strong><small>{step.done ? "Ready" : current ? "Next" : "Waiting"}</small></>;
+          const content = <><span aria-hidden="true">{step.done ? <RoleForgeIcon name="check" size={14} /> : index + 1}</span><strong>{step.label}</strong><small>{step.done ? "Ready" : current ? (busy ? "Working" : "Next") : "Waiting"}</small></>;
           return <li key={step.label} className={step.done ? "complete" : ""}>{step.available
             ? <a href={step.href} aria-current={current ? "step" : undefined}>{content}</a>
             : <span className="studio-run-locked" aria-disabled="true">{content}</span>}</li>;
@@ -4113,13 +4144,13 @@ export default function Page() {
             <div className="rail-section-title">Build</div>
             <a className={`rail-item ${editorRailActive ? "active" : ""}`} href="#editor" onClick={() => setActiveTab("score")}><RoleForgeIcon name="doc" size={15} /> Editor</a>
             <a className={`rail-item ${targetRailActive ? "active" : ""}`} href="#target" onClick={() => setActiveTab("gap")}><RoleForgeIcon name="target" size={15} /> Job target</a>
-            {hasActiveWorkspace ? <>
-            <a className={`rail-item ${suggestionsRailActive ? "active" : ""}`} href="#suggestions" onClick={() => setActiveTab("changes")}><RoleForgeIcon name="sparkle" size={15} /> AI tailor <span className="rail-pill">{suggestionCards.length || 0}</span></a>
+            {hasTailoredDraft ? <>
+            <a className={`rail-item ${suggestionsRailActive ? "active" : ""}`} href="#suggestions" onClick={() => setActiveTab("changes")}><RoleForgeIcon name="sparkle" size={15} /> AI tailor <span className="rail-pill">{suggestionCards.length || "Next"}</span></a>
             <a className={`rail-item ${atsRailActive ? "active" : ""}`} href="#ats" onClick={() => setActiveTab("ats")}><RoleForgeIcon name="scan" size={15} /> ATS check</a>
             <a className={`rail-item ${coverRailActive ? "active" : ""}`} href="#cover-letter" onClick={(event) => { event.preventDefault(); openGeneratedAsset("cover"); }}><RoleForgeIcon name="mail" size={15} /> Cover letter</a>
             <a className={`rail-item ${interviewRailActive ? "active" : ""}`} href="#interview-prep" onClick={(event) => { event.preventDefault(); openGeneratedAsset("interview"); }}><RoleForgeIcon name="briefcase" size={15} /> Interview prep</a>
             </> : <>
-              <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="sparkle" size={15} /> AI tailor <span className="rail-pill">Next</span></span>
+              <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="sparkle" size={15} /> AI tailor</span>
               <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="scan" size={15} /> ATS check</span>
               <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="mail" size={15} /> Cover letter</span>
               <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="briefcase" size={15} /> Interview prep</span>
@@ -4144,16 +4175,19 @@ export default function Page() {
             {!hasTailoredDraft ? (!hasActiveWorkspace && !targetRailActive ? <div className="studio-first-upload">{resumeUploadCard}<div className="studio-run-summary">{accountPlanValue} · {accountUsageValue} · {accountUsageCaption}</div></div> : intakePanel) : null}
             {!hasActiveWorkspace && <StudioFirstRunGuide viewer={formatViewer} selected={selectedTemplateSlug} onSelect={(slug) => { setSelectedTemplateSlug(slug); saveResumeTemplatePreference(slug); }} />}
             {hasActiveWorkspace && <>
+            {hasTailoredDraft && <ReviewLandscape title={targetLabel} name={activeResumeName}/>}
+            <details className="desk-options" id="project-options" open={!hasTailoredDraft || undefined}>
+              <summary><RoleForgeIcon name="layers" size={16}/> Project &amp; export options</summary>
             <div className="rf-studio-hero">
               <div>
                 <div className="eyebrow">Active resume</div>
-                <h1 title={heroTitle}>{heroLabel}</h1>
+                {hasTailoredDraft ? <h2 title={heroTitle}>{heroLabel}</h2> : <h1 title={heroTitle}>{heroLabel}</h1>}
                 <p>{activeDetail}</p>
               </div>
               <div className="studio-hero-actions">
-                <button className="ghost-button" type="button" onClick={onRun} disabled={!canRun} title={runDisabledReason || undefined}>{runLabel}</button>
-                {selectedDownloadReady && downloadUrl ? (
-                  <a className="primary-button" href={downloadUrl} download>{exportLabel} <RoleForgeIcon name="download" size={14} /></a>
+                {hasTailoredDraft && <button className="ghost-button" type="button" onClick={onRun} disabled={!canRun} title={runDisabledReason || undefined}>{runLabel}</button>}
+                {selectedDownloadReady && activeFileUrl ? (
+                  <a className="primary-button" href={activeFileUrl} download>{exportLabel} <RoleForgeIcon name="download" size={14} /></a>
                 ) : (
                   <button
                     className="primary-button"
@@ -4235,25 +4269,21 @@ export default function Page() {
               </div>
             </div>
 
+            </details>
             {result?.tailored_text && <nav className="rf-review-nav" aria-label="Resume review">
-                  <button type="button" onClick={() => openPreviewMode("diff")}>Changes</button>
-                  <a href="#suggestions" onClick={() => setActiveTab("changes")}>Suggestions</a>
-                  <a href="#ats" onClick={() => setActiveTab("ats")}>ATS check</a>
-                  <a href="#export-formats">Export</a>
+                  <button type="button" className="mobile-copy" onClick={() => showPaper(!review.mobilePaper)}>{review.mobilePaper ? "Back to review" : "View resume"}</button>
+                  <button type="button" onClick={openHistoryPanel}>History</button>
+                  <a href="#target">Edit inputs</a>
+                  <a href="#suggestions" onClick={() => selectTool("changes")}>Suggestions</a>
+                  <a href="#ats" onClick={() => selectTool("ats")}>ATS check</a>
+                  <a href="#export-formats" onClick={() => { const options = document.querySelector<HTMLDetailsElement>("#project-options"); if (options) options.open = true; }}>Export</a>
                   {!busy && selectedTemplateSupported && exportFormats.some(item => item.format === "pdf" && item.enabled) &&
-                    <ProofDialog key={reviewWorkspaceKey} text={result.tailored_text}
+                    <ProofDialog key={reviewWorkspaceKey} text={review.text}
                       original={uploadMeta?.text_preview_truncated ? "" : sourcePreviewText || ""}
                       selected={selectedTemplateSlug} supported={backendExportTemplates.map(item => item.template)}
                       create={(copy, templateSlug) => exportResume(copy, "pdf", { templateSlug, updateActiveDownload: false })} />}
             </nav>}
-            <div className="rf-studio-stats">
-              <StudioMetric label="Fit score" value={score ? `${score}` : "Run"} unit={score ? "/100" : "needed"} detail={scoreDetail} progress={score || readiness} tone="brand" />
-              <StudioMetric label="ATS readability" value={atsScore != null ? `${atsScore}` : "Review"} unit={atsScore != null ? "/100" : "notes"} detail={atsDetail} progress={atsScore ?? readiness} tone="good" />
-              <StudioMetric label="Keyword match" value={keywordTotal ? `${presentKeywords.length}` : "Terms"} unit={keywordTotal ? `/${keywordTotal} matched` : "needed"} detail={keywordDetail} progress={keywordTotal ? (presentKeywords.length / keywordTotal) * 100 : readiness} tone="accent" />
-              <StudioMetric label="Read time" value={readSeconds ? `${readSeconds}` : "Draft"} unit={readSeconds ? "seconds" : "waiting"} detail={result ? "Review before export" : "Generated after run"} progress={readSeconds ? 72 : readiness} tone="sky" />
-            </div>
-
-            <div className="rf-studio-grid" data-wide={widePreview}>
+            <div className="rf-studio-grid" data-wide={widePreview} data-paper={review.mobilePaper} data-tool={tool}>
               <section className="studio-card rf-live-card" id="preview">
                 <div className="studio-card-head history-card-head">
                   <div>
@@ -4338,8 +4368,10 @@ export default function Page() {
                     </div>
                   </details>
                   {previewUploadError ? <div className="rf-preview-alert">{previewUploadError}</div> : null}
+                  {hasTailoredDraft && previewMode === "tailored" ?
+                    <ReadingCopy review={review}/> :
                   <MiniResumeDocument
-                    text={previewMode === "original" ? sourcePreviewText : result?.tailored_text}
+                    text={previewMode === "original" ? sourcePreviewText : review.text}
                     sourceText={sourcePreviewText}
                     keywords={previewMode === "original" ? [] : presentKeywords}
                     mode={previewMode}
@@ -4352,11 +4384,16 @@ export default function Page() {
                     sourcePreviewUnavailable={sourcePreviewUnavailable}
                     stage={stage}
                     restored={Boolean(restoredHistoryId)}
-                  />
+                  />}
                 </div>
               </section>
 
+              <div className="desk-tools" id="review-tools" hidden={!hasTailoredDraft}>
+                {hasTailoredDraft && <ReviewTools active={tool} select={selectTool}/>}
               <section className="studio-card" id="suggestions">
+                {hasTailoredDraft && <EditReview review={review} busy={busy} goToFit={() => selectTool("ats")}/>}
+                <details className="desk-notes" open={!hasTailoredDraft || !review.edits.length || warnings.length > 0 || undefined}>
+                <summary>Change notes &amp; suggestions ({suggestionCards.length})</summary>
                 <div className="studio-card-head">
                   <div>
                     <h2 className="panel-title">Review suggestions</h2>
@@ -4411,7 +4448,14 @@ export default function Page() {
                   )}
                   {warnings.length ? <div className="warning-list">{warnings.map((warning) => <span key={warning}>{warning}</span>)}</div> : null}
                 </div>
+                </details>
               </section>
+              <div className="desk-fit-panel">
+            <div className="rf-studio-stats">
+              <StudioMetric label="Fit score" value={score != null ? `${score}` : "—"} unit={score != null ? "/100" : undefined} detail={scoreDetail} progress={score} />
+              <StudioMetric label="ATS readability" value={atsScore != null ? `${atsScore}` : "—"} unit={atsScore != null ? "/100" : undefined} detail={atsDetail} progress={atsScore} />
+              <StudioMetric label="Keyword match" value={keywordTotal ? `${presentKeywords.length}` : "—"} unit={keywordTotal ? `/${keywordTotal} matched` : undefined} detail={keywordDetail} progress={keywordTotal ? (presentKeywords.length / keywordTotal) * 100 : undefined} />
+              <StudioMetric label="Read time" value={readSeconds ? `${readSeconds}` : "—"} unit={readSeconds ? "seconds" : undefined} detail={readSeconds ? "Estimated from word count" : "Generated after run"} />
             </div>
 
             <div className="rf-studio-grid two">
@@ -4480,6 +4524,7 @@ export default function Page() {
               </section>
             </div>
 
+              </div>
             <section className="studio-card" id="assets">
               <div className="studio-card-head">
                 <div>
@@ -4537,11 +4582,23 @@ export default function Page() {
               </div>
             </section>
 
+              </div>
+            </div>
             </>}
-            {hasTailoredDraft ? intakePanel : null}
+            {hasTailoredDraft && <div className="desk-intake"><h2>Resume and job inputs</h2>{intakePanel}</div>}
 
             {activeTab === "history" ? (
               <section className="studio-card studio-history-panel" id="history" ref={historySectionRef}>
+                {signedIn && <details className="recover-local">
+                  <summary>Recover an older browser draft</summary>
+                  <p>In Studio, add the same complete resume and job posting or link. The resume must include your signed-in email. Return here to look for unsynced drafts on this device. No tailoring run is needed.</p>
+                  <button type="button" className="ghost-button" onClick={recoverPreviousRun}
+                    disabled={!sourcePreviewText.trim() || uploadMeta?.text_preview_truncated || !activeTargetValue.trim() || busy || historySyncState === "loading"}>Find matching drafts</button>
+                </details>}
+                {hasTailoredDraft && <button type="button" className="ghost-button back-review" onClick={() => {
+                  selectTool("changes");
+                  window.scrollTo({top: 0, behavior: "instant"});
+                }}>Back to review</button>}
                 <div className="studio-card-head">
                   <div>
                     <div className="eyebrow">{signedIn ? "Saved projects" : "Browser history"}</div>
@@ -4836,12 +4893,8 @@ export default function Page() {
                         </div>
                         <p>{selectedHistoryGroup.target}</p>
                         <div className="history-detail-badges" aria-label="Selected project state">
-                          <span>{historyStorageLabel(selectedHistoryGroup)}</span>
-                          <span>{selectedHistoryVersionLabel}</span>
-                          {selectedApplicationStage ? <span>{selectedApplicationStage.label}</span> : null}
                           {selectedHistoryStatus ? <span>{selectedHistoryStatus.label}</span> : null}
-                          {selectedHistoryAssetSummary ? <span>Application kit ready</span> : null}
-                          {selectedHistoryTemplateName ? <span>{selectedHistoryTemplateName} direction</span> : null}
+                          {selectedHistoryTemplateName ? <span>{selectedHistoryTemplateName} layout</span> : null}
                         </div>
                       </div>
                     <dl>

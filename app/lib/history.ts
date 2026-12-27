@@ -158,6 +158,15 @@ export function historyStatusLabel(item: HistoryItem, syncedIds: string[] = []) 
   return isAccountHistoryItem(item, syncedIds) ? "Saved to account" : "This browser";
 }
 
+/** Use the job heading for display. Keep the original posting in the run snapshot. */
+export function postingHeading(value: string) {
+  const lines = value.trim().split(/[\r\n]+/);
+  const heading = lines[0].replace(/\s+/g, " ").trim();
+  if (lines.length < 2 || !heading || /^(?:job (?:description|title)|about (?:us|the role)|overview|position|description|role|responsibilities)\s*:?$/i.test(heading)) return "";
+  if (heading.length > 80 || /^https?:\/\//i.test(heading) || /[.:!?]$/.test(heading)) return "";
+  return heading;
+}
+
 export function historyDisplayTitle(title: string) {
   if (!/^https?:\/\//i.test(title)) return title;
   const target = parseTargetUrl(title);

@@ -1,3 +1,4 @@
+import { historyScope } from "@/app/lib/historyScope";
 import { NextResponse } from "next/server";
 
 import { createRoleForgeRouteClient, withSupabaseCookies } from "@/app/lib/supabase/routeClient";
@@ -11,7 +12,7 @@ function authError(message: string, status: 401 | 503, cookiesToSet: Parameters<
   );
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const routeClient = await createRoleForgeRouteClient();
 
   if (!routeClient) {
@@ -23,12 +24,17 @@ export async function GET() {
     return authError("Sign in again to continue your resume workflow.", 401, routeClient.cookiesToSet);
   }
 
+  const expected = request.headers.get("X-RoleForge-History");
+  if (expected && historyScope(claimsData.claims.sub) !== expected) {
+    return authError("Your account changed. Reload Studio.", 401, routeClient.cookiesToSet);
+  }
+
   const {
     data: { session },
     error: sessionError,
   } = await routeClient.supabase.auth.getSession();
 
-  if (sessionError || !session?.access_token) {
+  if (sessionError || !session?.access_token || session.user.id !== claimsData.claims.sub) {
     return authError("Sign in again to continue your resume workflow.", 401, routeClient.cookiesToSet);
   }
 
