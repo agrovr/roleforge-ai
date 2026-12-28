@@ -6,6 +6,7 @@ import "./studio.css";
 import "./gateway.css";
 import "./upgrade.css";
 import "./review.css";
+import "./ink.css";
 
 export const metadata = privateMetadata;
 

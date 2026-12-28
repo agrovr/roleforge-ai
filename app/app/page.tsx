@@ -2,6 +2,9 @@
 
 import { SessionBoundary } from "../components/SessionBoundary";
 import { EditReview, ReadingCopy, ReviewLandscape, ReviewTools, useStudioReview } from "./ReviewDesk";
+import { Reader } from "./Reader";
+import { FitGuide, exampleResume, exampleTarget } from "./StudioDetails";
+import { clearReview } from "../lib/reviewJournal";
 import { ProofDialog } from "./ProofDialog";
 import { checkWithWakeRetry } from "../lib/wakeRetry";
 import { StudioSky } from "../components/StudioSky";
@@ -955,13 +958,6 @@ export default function Page() {
   const [previewUploadError, setPreviewUploadError] = useState("");
   const [sourcePreviewText, setSourcePreviewText] = useState("");
   const [result, storeResult] = useState<TailorResult | null>(null);
-  const review = useStudioReview(sourcePreviewText, result?.tailored_text ?? "", Boolean(uploadMeta?.text_preview_truncated));
-  const resetReview = review.reset;
-  const showPaper = review.showPaper;
-  const setResult = useCallback((next: TailorResult | null) => {
-    storeResult(next);
-    resetReview();
-  }, [resetReview]);
   const [reviewDecisions, setReviewDecisions] = useState<Record<string, ReviewDecision>>({});
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadFormat, setDownloadFormat] = useState<ExportFormat>("pdf");
@@ -1020,6 +1016,15 @@ export default function Page() {
   const accountReady = Boolean(accountStatus?.configured && accountStatus.enabled);
   const signedIn = Boolean(accountUser);
   const historyScope = accountStatus?.configured === false ? "offline" : accountUser?.historyScope;
+  const [runTarget, setRunTarget] = useState("");
+  const [reviewId, setReviewId] = useState<string>();
+  const review = useStudioReview(sourcePreviewText, result?.tailored_text ?? "", Boolean(uploadMeta?.text_preview_truncated), historyScope, reviewId);
+  const resetReview = review.reset;
+  const showPaper = review.showPaper;
+  const setResult = useCallback((next: TailorResult | null) => {
+    storeResult(next);
+    resetReview();
+  }, [resetReview]);
   const { loadHistory, saveHistory, loadSyncedHistoryIds, saveSyncedHistoryIds, forMerge, recoverLocal } =
     useMemo(() => browserHistory<SavedRunSnapshot>(historyScope), [historyScope]);
   const openedScope = useRef<string | undefined>(undefined);
@@ -1849,6 +1854,8 @@ export default function Page() {
     if (!response.ok) throw await readApiError(response, "The tailored draft could not be created. Try again in a moment.");
 
     const data = (await response.json()) as TailorResult;
+    setRunTarget(activeTargetValue);
+    setReviewId(undefined);
     setResult(data);
     return data;
   }
@@ -2223,6 +2230,8 @@ export default function Page() {
     setPreviewUploadState(snapshot.sourcePreviewText?.trim() ? "ready" : "idle");
     setPreviewUploadError("");
     setSourcePreviewText(snapshot.sourcePreviewText ?? "");
+    setRunTarget(savedSnapshotTarget(snapshot) || "");
+    setReviewId(entry.id);
     setResult(snapshot.result);
     const restoredDownload = restoredHistoryDownloadSelection(entry, accountStatus?.entitlement);
     setDownloadVerification("verify");
@@ -2365,6 +2374,12 @@ export default function Page() {
 
     if (!removableCount) return;
 
+    for (const run of history) {
+      if (!signedIn || !isAccountHistoryItem(run, syncedHistoryIds)) {
+        clearReview(historyScope, run.id);
+        if (reviewId === run.id) setReviewId(undefined);
+      }
+    }
     const runLabel = `${removableCount} browser run${removableCount === 1 ? "" : "s"}`;
     const next = signedIn ? history.filter((entry) => isAccountHistoryItem(entry, syncedHistoryIds)) : [];
     setHistory(next);
@@ -2444,6 +2459,10 @@ export default function Page() {
 
     try {
       await deleteSavedProject(entry.projectId);
+      for (const run of history.filter(item => item.projectId === entry.projectId)) {
+        clearReview(historyScope, run.id);
+        if (run.id === reviewId) setReviewId(undefined);
+      }
       setHistory((current) => {
         const next = current.filter((item) => item.projectId !== entry.projectId && item.accountRunId !== entry.accountRunId);
         saveHistory(next);
@@ -2504,6 +2523,7 @@ export default function Page() {
         source: "local",
         snapshot,
       };
+      setReviewId(item.id);
       const nextHistory = [item, ...history.filter((entry) => entry.id !== item.id)].slice(0, 12);
       setHistory(nextHistory);
       saveHistory(nextHistory);
@@ -2730,7 +2750,7 @@ export default function Page() {
     : tailorAction.disabledReason;
   const editedFile = review.modified && review.file?.text === review.text && review.file.format === selectedExportFormat &&
     review.file.template === selectedTemplateSlug ? review.file.url : null;
-  const activeFileUrl = review.modified ? editedFile : downloadUrl;
+  const activeFileUrl = review.loading ? null : review.modified ? editedFile : downloadUrl;
   const downloadReady = review.modified ? Boolean(editedFile) : Boolean(downloadUrl && downloadState === "ready");
   const coverLetterText = result?.cover_letter?.trim() ?? "";
   const canDuplicateCurrentRun = Boolean(result?.tailored_text?.trim() && uploadMeta && downloadUrl);
@@ -2903,7 +2923,8 @@ export default function Page() {
   const uploadFormatHint = enabledUploadFormats.length
     ? `${enabledUploadFormats.map((format) => format.label).join(", ")} up to ${uploadLimitLabel}. Drop your file here or browse from your computer.`
     : `DOCX, PDF, or TXT up to ${uploadLimitLabel}. Drop your file here or browse from your computer.`;
-  const fileSelected = Boolean(file || uploadMeta);
+  const fileSelected = Boolean(file);
+  const hasSourcePreview = Boolean(file || uploadMeta);
   const uploadStatusCopy = file
     ? previewUploadState === "reading"
       ? "Reading resume..."
@@ -2975,8 +2996,8 @@ export default function Page() {
       icon: "file",
       label: "Resume",
       value: previewUploadState === "reading" ? "Reading" : uploadFailed ? "Replace" : fileSelected ? "Ready" : "Needed",
-      detail: fileSelected ? uploadStatusCopy : uploadFormatHint,
-      tone: uploadFailed ? "warn" : fileSelected ? "good" : "ready",
+      detail: fileSelected ? uploadStatusCopy : result ? "Reattach the original only if you want to run Tailor again." : uploadFormatHint,
+      tone: uploadFailed ? "warn" : fileSelected && previewUploadState !== "reading" ? "good" : "ready",
     },
     {
       icon: "briefcase",
@@ -3252,7 +3273,7 @@ export default function Page() {
     label: string;
     title: string;
     tone: "good" | "ready" | "warn";
-  } = !fileSelected
+  } = !hasSourcePreview
     ? {
         action: "resume",
         detail: "Choose a resume file to start a new tailoring run.",
@@ -3526,6 +3547,13 @@ export default function Page() {
     const hash = { changes: "suggestions", ats: "ats", cover: "cover-letter", interview: "interview-prep" }[key];
     window.history.replaceState(null, "", location.pathname + location.search + "#" + hash);
   }
+  function tryExample() {
+    if (busy || hasActiveWorkspace) return;
+    selectResumeFile(new File([exampleResume], "Maya Chen – sample.txt", { type:"text/plain" }));
+    setJdText(exampleTarget);
+    setInputMode("text");
+    setActiveTab("score");
+  }
   const resumeUploadCard = (
                 <article className="rf-intake-card rf-intake-resume">
                   <h3 className="rf-intake-card-header">Select Resume</h3>
@@ -3584,6 +3612,7 @@ export default function Page() {
                   </h3>
                   <div className="rf-intake-card-body">
                     <div className="rf-target-editor" id="target">
+                      {file?.name === "Maya Chen – sample.txt" && <div className="sample-note"><span>Sample · Tailoring uses one run.</span> <button type="button" onClick={startNewResume} disabled={busy}>Start fresh</button></div>}
                       <div className="segment rf-target-segment" role="group" aria-label="Job description input mode">
                         <button className={inputMode === "text" ? "active" : ""} type="button" aria-pressed={inputMode === "text"} onClick={() => setInputMode("text")}>Paste text</button>
                         <button className={inputMode === "url" ? "active" : ""} type="button" aria-pressed={inputMode === "url"} onClick={() => setInputMode("url")}>Job URL</button>
@@ -3594,6 +3623,13 @@ export default function Page() {
                             id="jdText"
                             value={jdText}
                             onChange={(event) => setJdText(event.target.value)}
+                            onPaste={event => {
+                              const value = event.clipboardData.getData("text/plain").trim();
+                              if (jdText.trim() || jdUrl.trim() || !/^https?:\/\/\S+$/i.test(value) || !normalizePublicUrlInput(value)) return;
+                              event.preventDefault();
+                              setJdUrl(value); setInputMode("url");
+                              requestAnimationFrame(() => document.getElementById("jdUrl")?.focus());
+                            }}
                             placeholder={targetTextPlaceholder}
                             aria-label="Job description"
                             aria-invalid={targetInput.descriptionTooLong}
@@ -3604,7 +3640,7 @@ export default function Page() {
                             id="jdTextHint"
                             aria-live="polite"
                           >
-                            <span>{targetInput.descriptionTooLong ? targetInput.disabledReason : "Paste the full role description; your text stays editable."}</span>
+                            <span>{targetInput.descriptionTooLong ? targetInput.disabledReason : "Paste a job description or a public link. Either way, your text stays editable."}</span>
                             <strong>{targetInput.countLabel}</strong>
                           </small>
                         </>
@@ -3878,7 +3914,7 @@ export default function Page() {
                 className="ghost-button studio-top-button"
                 type="button"
                 onClick={() => void onExportSelectedFormat()}
-                disabled={!result?.tailored_text || !selectedExportAllowed || busy}
+                disabled={review.loading || !result?.tailored_text || !selectedExportAllowed || busy}
                 title={topExportTitle}
               >
                 <RoleForgeIcon name="download" size={16} /><span>{topExportLabel}</span>
@@ -4172,7 +4208,12 @@ export default function Page() {
             {!hasActiveWorkspace && <FirstRunWelcome roleFirst={targetRailActive} selected={selectedTemplateSlug} viewer={formatViewer} />}
             {hasActiveWorkspace && !hasTailoredDraft && <div className="studio-run-summary"><span>{accountUsageValue} · {accountUsageCaption}</span><Link href="/home">Your projects →</Link></div>}
 
-            {!hasTailoredDraft ? (!hasActiveWorkspace && !targetRailActive ? <div className="studio-first-upload">{resumeUploadCard}<div className="studio-run-summary">{accountPlanValue} · {accountUsageValue} · {accountUsageCaption}</div></div> : intakePanel) : null}
+            {!hasTailoredDraft ? (!hasActiveWorkspace && !targetRailActive ? <div className="studio-first-upload">{resumeUploadCard}
+              {allowedUploadFormats.includes("txt") && <div className="example-entry">
+                <button type="button" onClick={tryExample}><RoleForgeIcon name="file" size={16}/>Try a sample resume and job</button>
+                <small>Fictional example · Only tailoring uses a run.</small>
+              </div>}
+              <div className="studio-run-summary">{accountPlanValue} · {accountUsageValue} · {accountUsageCaption}</div></div> : intakePanel) : null}
             {!hasActiveWorkspace && <StudioFirstRunGuide viewer={formatViewer} selected={selectedTemplateSlug} onSelect={(slug) => { setSelectedTemplateSlug(slug); saveResumeTemplatePreference(slug); }} />}
             {hasActiveWorkspace && <>
             {hasTailoredDraft && <ReviewLandscape title={targetLabel} name={activeResumeName}/>}
@@ -4193,7 +4234,7 @@ export default function Page() {
                     className="primary-button"
                     type="button"
                     onClick={() => void onExportSelectedFormat()}
-                    disabled={!result?.tailored_text || !selectedExportAllowed || busy}
+                    disabled={review.loading || !result?.tailored_text || !selectedExportAllowed || busy}
                   >
                     {exportLabel} <RoleForgeIcon name="download" size={14} />
                   </button>
@@ -4271,13 +4312,14 @@ export default function Page() {
 
             </details>
             {result?.tailored_text && <nav className="rf-review-nav" aria-label="Resume review">
-                  <button type="button" className="mobile-copy" onClick={() => showPaper(!review.mobilePaper)}>{review.mobilePaper ? "Back to review" : "View resume"}</button>
-                  <button type="button" onClick={openHistoryPanel}>History</button>
-                  <a href="#target">Edit inputs</a>
+                  <button type="button" className="mobile-copy" onClick={() => showPaper(!review.mobilePaper)}>{review.mobilePaper ? "Review" : "Draft"}</button>
+                  <Reader text={review.text} original={uploadMeta?.text_preview_truncated ? "" : sourcePreviewText}/>
+                  <button type="button" className="review-history" onClick={openHistoryPanel}>History</button>
+                  <a href="#target" onClick={() => { const el = document.querySelector<HTMLDetailsElement>("details.desk-intake"); if (el) el.open=true; }}>Edit inputs</a>
                   <a href="#suggestions" onClick={() => selectTool("changes")}>Suggestions</a>
                   <a href="#ats" onClick={() => selectTool("ats")}>ATS check</a>
                   <a href="#export-formats" onClick={() => { const options = document.querySelector<HTMLDetailsElement>("#project-options"); if (options) options.open = true; }}>Export</a>
-                  {!busy && selectedTemplateSupported && exportFormats.some(item => item.format === "pdf" && item.enabled) &&
+                  {!busy && !review.loading && selectedTemplateSupported && exportFormats.some(item => item.format === "pdf" && item.enabled) &&
                     <ProofDialog key={reviewWorkspaceKey} text={review.text}
                       original={uploadMeta?.text_preview_truncated ? "" : sourcePreviewText || ""}
                       selected={selectedTemplateSlug} supported={backendExportTemplates.map(item => item.template)}
@@ -4369,7 +4411,15 @@ export default function Page() {
                   </details>
                   {previewUploadError ? <div className="rf-preview-alert">{previewUploadError}</div> : null}
                   {hasTailoredDraft && previewMode === "tailored" ?
-                    <ReadingCopy review={review}/> :
+                    <>
+                      {review.edits.length > 0 && <button className="toggle-marks" type="button" aria-pressed={!review.clean} onClick={() => review.showClean(!review.clean)}>
+                        {review.clean ? "Show edits" : "Clean copy"}
+                      </button>}
+                      <ReadingCopy review={review} onVisit={() => {
+                        selectTool("changes");
+                        requestAnimationFrame(() => document.querySelector<HTMLElement>(".desk-edits h2")?.focus({preventScroll:true}));
+                      }}/>
+                    </> :
                   <MiniResumeDocument
                     text={previewMode === "original" ? sourcePreviewText : review.text}
                     sourceText={sourcePreviewText}
@@ -4391,7 +4441,7 @@ export default function Page() {
               <div className="desk-tools" id="review-tools" hidden={!hasTailoredDraft}>
                 {hasTailoredDraft && <ReviewTools active={tool} select={selectTool}/>}
               <section className="studio-card" id="suggestions">
-                {hasTailoredDraft && <EditReview review={review} busy={busy} goToFit={() => selectTool("ats")}/>}
+                {hasTailoredDraft && <EditReview key={reviewWorkspaceKey} review={review} target={runTarget} busy={busy} goToFit={() => selectTool("ats")}/>}
                 <details className="desk-notes" open={!hasTailoredDraft || !review.edits.length || warnings.length > 0 || undefined}>
                 <summary>Change notes &amp; suggestions ({suggestionCards.length})</summary>
                 <div className="studio-card-head">
@@ -4402,7 +4452,7 @@ export default function Page() {
                 </div>
                 {suggestionCards.length > 0 && <div className="rf-review-controls">
                   <label><input type="checkbox" checked={hideReviewed} onChange={event => setHideReviewed(event.target.checked)} /> Hide reviewed</label>
-                  <span>Review marks are for this session. Use Review PDF to edit a copy.</span>
+                  <span>These follow-up notes are separate from your edits. Their checkmarks last for this session.</span>
                 </div>}
                 {hideReviewed && suggestionCards.length > 0 && reviewedSuggestionCount === suggestionCards.length && <p role="status">All suggestions reviewed.</p>}
                 <div className="suggestion-list">
@@ -4451,8 +4501,10 @@ export default function Page() {
                 </details>
               </section>
               <div className="desk-fit-panel">
-            <div className="rf-studio-stats">
-              <StudioMetric label="Fit score" value={score != null ? `${score}` : "—"} unit={score != null ? "/100" : undefined} detail={scoreDetail} progress={score} />
+            {hasTailoredDraft && <FitGuide target={runTarget} before={result?.score_summary?.fit_before} after={score} missing={missingKeywords}
+              matched={presentKeywords} issues={atsIssues.length} changed={review.modified} advice={gapEvidence[0]}/>}
+            <div className="rf-studio-stats" data-compared={hasTailoredDraft && result?.score_summary?.fit_before != null && score != null}>
+              {(!hasTailoredDraft || result?.score_summary?.fit_before == null || score == null) && <StudioMetric label="Fit score" value={score != null ? `${score}` : "—"} unit={score != null ? "/100" : undefined} detail={scoreDetail} progress={score} />}
               <StudioMetric label="ATS readability" value={atsScore != null ? `${atsScore}` : "—"} unit={atsScore != null ? "/100" : undefined} detail={atsDetail} progress={atsScore} />
               <StudioMetric label="Keyword match" value={keywordTotal ? `${presentKeywords.length}` : "—"} unit={keywordTotal ? `/${keywordTotal} matched` : undefined} detail={keywordDetail} progress={keywordTotal ? (presentKeywords.length / keywordTotal) * 100 : undefined} />
               <StudioMetric label="Read time" value={readSeconds ? `${readSeconds}` : "—"} unit={readSeconds ? "seconds" : undefined} detail={readSeconds ? "Estimated from word count" : "Generated after run"} />
@@ -4465,7 +4517,7 @@ export default function Page() {
                     <div className="eyebrow">Job target</div>
                     <h2 className="panel-title" title={activeTitle}>{targetLabel}</h2>
                   </div>
-                  <button className="btn btn-soft btn-sm" type="button" onClick={() => document.getElementById("target")?.scrollIntoView({ behavior: "smooth" })}><RoleForgeIcon name="edit" size={12} />Change</button>
+                  <button className="btn btn-soft btn-sm" type="button" onClick={() => { const el = document.querySelector<HTMLDetailsElement>("details.desk-intake"); if (el) el.open=true; document.getElementById("target")?.scrollIntoView({ behavior:"smooth" }); }}><RoleForgeIcon name="edit" size={12} />Change</button>
                 </div>
                 <div className="studio-jd">
                   <div className="studio-jd-meta">
@@ -4473,15 +4525,15 @@ export default function Page() {
                     <span><RoleForgeIcon name="globe" size={12} />{inputMode === "url" ? "Public URL target" : "Pasted text target"}</span>
                     <span><RoleForgeIcon name="sparkle" size={12} />{tailoringMode} mode</span>
                   </div>
-                  <p>{activeTargetValue || "Add a job description or public posting URL to give RoleForge a role target."}</p>
+                  <p>{runTarget || activeTargetValue || "Add a job description or public posting URL to give RoleForge a role target."}</p>
                 </div>
                 <div className="kw-section">
                   <div className="kw-label">Matched <span className="kw-count">{presentKeywords.length}</span></div>
-                  <div className="kw-row">{presentKeywords.length ? presentKeywords.slice(0, 16).map((keyword) => <Pill key={`matched-${keyword}`} text={keyword} kind="good" />) : <span className="field-hint">Matched keywords appear after tailoring.</span>}</div>
+                  <div className="kw-row">{presentKeywords.length ? presentKeywords.slice(0, 16).map((keyword) => <Pill key={`matched-${keyword}`} text={keyword} kind="good" />) : <span className="field-hint">{result ? "No matching terms reported." : "Matched keywords appear after tailoring."}</span>}</div>
                 </div>
                 <div className="kw-section">
                   <div className="kw-label">Missing <span className="kw-count miss">{missingKeywords.length}</span></div>
-                  <div className="kw-row">{missingKeywords.length ? missingKeywords.slice(0, 16).map((keyword) => <Pill key={`missing-${keyword}`} text={keyword} kind="bad" />) : <span className="field-hint">Missing keywords appear after tailoring.</span>}</div>
+                  <div className="kw-row">{missingKeywords.length ? missingKeywords.slice(0, 16).map((keyword) => <Pill key={`missing-${keyword}`} text={keyword} kind="bad" />) : <span className="field-hint">{result ? "No missing terms reported." : "Missing keywords appear after tailoring."}</span>}</div>
                 </div>
                 {gapEvidence.length ? (
                   <div className="kw-section">
@@ -4585,7 +4637,7 @@ export default function Page() {
               </div>
             </div>
             </>}
-            {hasTailoredDraft && <div className="desk-intake"><h2>Resume and job inputs</h2>{intakePanel}</div>}
+            {hasTailoredDraft && <details className="desk-intake"><summary>Resume and job inputs</summary>{intakePanel}</details>}
 
             {activeTab === "history" ? (
               <section className="studio-card studio-history-panel" id="history" ref={historySectionRef}>

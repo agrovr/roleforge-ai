@@ -2075,7 +2075,13 @@ async function evaluateHistoryRestore(send, baseUrl) {
       if (previewPanel?.getAttribute("data-preview-mode") !== "tailored") {
         failures.push({ selector: "#preview-panel", reason: "restore-did-not-open-tailored-preview", actual: previewPanel?.getAttribute("data-preview-mode") || "(missing)" });
       }
-      if (!document.body.textContent.includes("RoleForge smoke tailored draft restored into the studio.")) {
+      // Read what will export, excluding struck-out words and the numbered controls.
+      const draftCopy = () => {
+        const copy = document.querySelector(".desk-paper")?.cloneNode(true);
+        copy?.querySelectorAll("del, button").forEach(node => node.remove());
+        return copy?.textContent.replace(/\\s+/g, " ").trim() || "";
+      };
+      if (!draftCopy().includes("RoleForge smoke tailored draft restored into the studio.")) {
         failures.push({ selector: "#preview-panel", reason: "restored-tailored-text-missing" });
       }
 
@@ -2086,9 +2092,18 @@ async function evaluateHistoryRestore(send, baseUrl) {
         await wait(160);
       };
       const expectPaper = (phrase) => {
-        if (!text(".desk-paper").includes(phrase)) failures.push({selector:".desk-paper",reason:"review-copy-mismatch"});
+        if (!draftCopy().includes(phrase)) failures.push({selector:".desk-paper",reason:"review-copy-mismatch"});
       };
       expectPaper("RoleForge smoke tailored");
+      if (!text(".desk-paper del").includes("original resume source") || !text(".desk-paper ins").includes("tailored draft")) {
+        failures.push({selector:".desk-paper",reason:"inline-diff-missing"});
+      }
+      await press(".toggle-marks");
+      if (document.querySelector(".desk-paper del, .desk-paper .margin-edit") || !text(".desk-paper").includes("RoleForge smoke tailored draft")) {
+        failures.push({selector:".desk-paper",reason:"clean-copy-mismatch"});
+      }
+      await press(".toggle-marks");
+      await press(".margin-edit");
       await press(".desk-actions button:last-child");
       expectPaper("RoleForge smoke tailored");
       await press(".desk-undo button");
@@ -2102,6 +2117,30 @@ async function evaluateHistoryRestore(send, baseUrl) {
       await wait(200);
       await press(".desk-undo button");
       expectPaper("RoleForge smoke tailored");
+      await press(".desk-undo button:last-child");
+      expectPaper("original resume source");
+      await press(".desk-undo button");
+      await press(".write-own");
+      const rewrite = document.querySelector(".word-editor textarea");
+      if (rewrite) {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(rewrite,"My custom draft copy.");
+        rewrite.dispatchEvent(new Event("input", {bubbles:true}));
+        await wait(120);
+      }
+      await press(".desk-actions button:last-child");
+      expectPaper("My custom draft copy.");
+      await press(".reader-trigger");
+      if (!text(".rf-reader[open] .reader-columns").includes("My custom draft copy.")) {
+        failures.push({selector:".rf-reader",reason:"reviewed-copy-missing"});
+      }
+      await press(".rf-reader[open] header button:first-of-type");
+      if (!text(".rf-reader[open] .reader-columns").includes("original resume source")) {
+        failures.push({selector:".rf-reader",reason:"original-copy-missing"});
+      }
+      await press(".rf-reader[open] header button:last-child");
+      await press(".desk-undo button");
+      expectPaper("RoleForge smoke tailored");
+      // Leave a redo step in the browser journal to verify it across restores.
       for (const [index, target] of [[2,"#ats"],[3,"#cover-letter"],[4,"#interview-prep"],[1,"#suggestions"]]) {
         await press(".desk-tabs button:nth-child(" + index + ")");
         if (!document.querySelector(target)?.offsetWidth) failures.push({selector:target, reason:"hidden-review-tool"});
@@ -2201,7 +2240,15 @@ async function evaluateHistoryRestore(send, baseUrl) {
           const restoreAgain = Array.from(document.querySelectorAll(".history-action-restore"))
             .find((button) => button.getAttribute("aria-label")?.includes(smokeFilename));
           if (!restoreAgain) failures.push({ selector: ".history-action-restore", reason: "restore-after-reset-missing" });
-          else { restoreAgain.click(); await waitFor(".rf-studio-hero", 6000); }
+          else {
+            restoreAgain.click();
+            await waitFor(".rf-studio-hero", 6000);
+            await waitFor(".desk-undo button:last-child:enabled", 6000);
+            await press(".desk-undo button:last-child");
+            expectPaper("My custom draft copy.");
+            await press(".desk-undo button");
+            expectPaper("RoleForge smoke tailored");
+          }
         }
       }
     }
