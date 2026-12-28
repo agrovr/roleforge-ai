@@ -13,7 +13,7 @@ export type ExportEntitlement = {
   exportFormats: Record<ExportFormat, boolean>;
 };
 
-export type ExportDownloadState = "idle" | "checking" | "ready" | "expired";
+export type ExportDownloadState = "idle" | "checking" | "ready" | "expired" | "unavailable";
 
 export const DEFAULT_EXPORT_FORMATS: ExportCapability[] = [
   { format: "pdf", label: "PDF", enabled: true, plan: "free" },

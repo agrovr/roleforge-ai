@@ -33,3 +33,5 @@
 .rf-guides nav { border-top: 1px solid var(--line); padding-top: 2rem; }
 .rf-guides nav a, .rf-guides .guide-back { display: block; color: var(--ink-1); text-decoration: underline; text-underline-offset: .2em; line-height: 1.5; padding-block: .65rem; }
 .rf-guides a:focus-visible { outline: 3px solid var(--ink-1); outline-offset: 4px; }
+.rf-guides a.btn { min-height: 46px; padding: 11px 18px; text-align: center; }
+.rf-guides a.btn:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }

@@ -10,6 +10,7 @@ import type { HelpQuickLink, HelpSection } from "./page";
 type HelpSearchProps = {
   quickLinks: readonly HelpQuickLink[];
   helpSections: readonly HelpSection[];
+  troubleshooting: readonly (HelpQuickLink & { issue: string })[];
 };
 
 function normalizeSearch(value: string) {
@@ -18,7 +19,8 @@ function normalizeSearch(value: string) {
 
 function textMatches(query: string, values: readonly string[]) {
   if (!query) return true;
-  return values.some((value) => value.toLowerCase().includes(query));
+  const text = values.join(" ").toLowerCase();
+  return query.split(/\s+/).every(word => text.includes(word));
 }
 
 function HelpQuickCard({ item }: { item: HelpQuickLink }) {
@@ -31,13 +33,16 @@ function HelpQuickCard({ item }: { item: HelpQuickLink }) {
   );
 }
 
-export function HelpSearch({ quickLinks, helpSections }: HelpSearchProps) {
+export function HelpSearch({ quickLinks, helpSections, troubleshooting }: HelpSearchProps) {
   const [query, setQuery] = useState("");
   const normalizedQuery = normalizeSearch(query);
 
   const matchingLinks = useMemo(
-    () => quickLinks.filter((item) => textMatches(normalizedQuery, [item.label, item.detail, item.href])),
-    [normalizedQuery, quickLinks],
+    () => [
+      ...quickLinks.filter((item) => textMatches(normalizedQuery, [item.label, item.detail, item.href])),
+      ...(normalizedQuery ? troubleshooting.filter(item => textMatches(normalizedQuery, [item.label, item.detail, item.issue])) : []),
+    ],
+    [normalizedQuery, quickLinks, troubleshooting],
   );
   const matchingSections = useMemo(
     () => helpSections.filter((section) => textMatches(normalizedQuery, [section.title, ...section.body])),
@@ -45,7 +50,7 @@ export function HelpSearch({ quickLinks, helpSections }: HelpSearchProps) {
   );
   const hasResults = matchingLinks.length > 0 || matchingSections.length > 0;
   const resultLabel = normalizedQuery
-    ? `${matchingSections.length} topics and ${matchingLinks.length} actions match`
+    ? `${matchingSections.length} topic${matchingSections.length === 1 ? "" : "s"} and ${matchingLinks.length} action${matchingLinks.length === 1 ? "" : "s"} match`
     : `${helpSections.length} topics and ${quickLinks.length} actions available`;
 
   return (
@@ -80,7 +85,7 @@ export function HelpSearch({ quickLinks, helpSections }: HelpSearchProps) {
           {matchingLinks.length ? (
             <nav className="help-quick-grid" aria-label="Help quick links">
               <h2>Quick links</h2>
-              {matchingLinks.map((item) => <HelpQuickCard item={item} key={item.href} />)}
+              {matchingLinks.map((item) => <HelpQuickCard item={item} key={item.label} />)}
             </nav>
           ) : null}
 

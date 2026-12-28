@@ -12,7 +12,7 @@ const section = globals.slice(sectionStart);
 test("shared footer keeps factual product and legal content", () => {
   const footer = readFileSync("app/components/SiteFooter.tsx", "utf8");
   assert.match(landingPage, /<SiteFooter \/>/);
-  for (const copy of ["Protected studio", "Account exports", "Premium DOCX/TXT", "Payments by Stripe", "Google sign-in supported", "All rights reserved."]) assert.ok(footer.includes(copy), copy);
+  for (const copy of ["Protected studio", "Account exports", "Premium DOCX/TXT", "support@roleforge.fyi", "All rights reserved."]) assert.ok(footer.includes(copy), copy);
 });
 
 test("landing footer has a grounded surface and brand trust block without a line-field overlay", () => {

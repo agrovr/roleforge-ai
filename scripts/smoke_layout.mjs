@@ -41,11 +41,9 @@ const PAGE_CHECKS = [
     containedSelectors: [
       { container: ".hero", selector: ".hero-stage .proof-paper", tolerance: 8 },
       { container: ".hero-stage", selector: ".proof-toolbar", tolerance: 8 },
-      { container: ".dash-mock", selector: ".dash-mock .btn", tolerance: 4 },
-      { container: "closest:.dash-stat", selector: ".dash-mock .dash-stat-label", tolerance: 4 },
-      { container: "closest:.dash-stat", selector: ".dash-mock .dash-stat-value", tolerance: 4 },
-      { container: "closest:.dash-stat", selector: ".dash-mock .dash-stat-delta", tolerance: 4 },
-      { container: ".dash-resume-thumb", selector: ".dash-resume-thumb .r-doc", tolerance: 2 },
+      { container: ".dash-demo", selector: ".sample-workbench", tolerance: 2 },
+      { container: ".sample-workbench", selector: ".sample-paper", tolerance: 2 },
+      { container: ".sample-workbench", selector: ".sample-margin", tolerance: 2 },
       { container: "closest:.cta-visual", selector: ".cta-visual .resume-card", tolerance: 2 },
       { container: ".cta-band", selector: ".cta-visual .resume-card", tolerance: 8 },
       { container: ".cta-band", selector: ".cta-band > div:first-child", tolerance: 4 },
@@ -63,7 +61,7 @@ const PAGE_CHECKS = [
       ".hero-copy",
       ".hero-stage",
       ".steps",
-      ".dash-mock",
+      ".dash-demo-deferred",
       ".pricing-grid",
       ".faq-grid",
       ".faq-item",
@@ -78,12 +76,11 @@ const PAGE_CHECKS = [
       ".hero-sub",
       ".proof-toolbar button",
       ".proof-paper p",
-      ".dash-main-head .btn",
-      ".dash-mock .dash-stat-label",
-      ".dash-stat-value",
-      ".dash-mock .dash-stat-delta",
-      ".dash-main-head .btn",
-      ".dash-resume-actions .btn",
+      ".dash-demo-tabs button",
+      ".sample-paper",
+      ".sample-margin h3",
+      ".sample-choices button",
+      ".sample-bottom a",
       ".price-card .btn",
       ".faq-question-text",
       ".faq-item.open .faq-a",
@@ -92,7 +89,6 @@ const PAGE_CHECKS = [
       ".cta-band .btn",
     ],
     documentFillChecks: [
-      { selector: ".dash-resume-thumb .r-doc", minFill: 0.78, maxFill: 0.98 },
     ],
   },
   { path: "/guides", name: "resume guides", selectors: [".rf-guides h1", ".guide-grid a"] },
@@ -422,7 +418,7 @@ const PAGE_CHECKS = [
     path: "/home",
     name: "signed-in projects",
     requiresAuth: true,
-    selectors: [".home-page", ".home-section-heading", ".home-filters", ".project-summary select"],
+    selectors: [".home-page", ".home-section-heading", ".home-filters, .home-empty", ".project-summary select, .home-empty a"],
   },
   {
     path: "/app",
@@ -1631,22 +1627,21 @@ async function evaluateLandingStudioDemo(send, baseUrl, width = 1280) {
         failures.push({ selector: ".dash-demo", reason: "studio-demo-view-mismatch", expected: view, actual: demo.getAttribute("data-demo-view") });
       }
 
-      const currentTitle = document.querySelector(".dash-main-head h3")?.textContent.trim();
+      const currentTitle = document.querySelector(".sample-margin h3")?.textContent.trim();
       if (currentTitle !== title) {
-        failures.push({ selector: ".dash-main-head h3", reason: "studio-demo-title-mismatch", expected: title, actual: currentTitle });
+        failures.push({ selector: ".sample-margin h3", reason: "studio-demo-title-mismatch", expected: title, actual: currentTitle });
       }
 
-      const sidePressedCount = document.querySelectorAll('.dash-side button.dash-side-item[aria-pressed="true"]').length;
       const tabPressedCount = document.querySelectorAll('.dash-demo-tabs button[aria-pressed="true"]').length;
-      if (sidePressedCount !== 1 || tabPressedCount !== 1) {
-        failures.push({ selector: ".dash-demo", reason: "studio-demo-active-count", sidePressedCount, tabPressedCount });
+      if (tabPressedCount !== 1) {
+        failures.push({ selector: ".dash-demo", reason: "studio-demo-active-count", tabPressedCount });
       }
     };
 
     const selectView = async (label, view, title) => {
-      const button = findButton(".dash-side button.dash-side-item", label);
+      const button = findButton(".dash-demo-tabs button", label);
       if (!button) {
-        failures.push({ selector: ".dash-side button.dash-side-item", reason: "studio-demo-button-missing", label });
+        failures.push({ selector: ".dash-demo-tabs button", reason: "studio-demo-button-missing", label });
         return false;
       }
       button.click();
@@ -1655,9 +1650,9 @@ async function evaluateLandingStudioDemo(send, baseUrl, width = 1280) {
       return true;
     };
 
-    expectView("resume", "Resume studio");
+    expectView("resume", "Lead with the result");
 
-    if (await selectView("Job target", "target", "Job target")) {
+    if (await selectView("Job target", "target", "Growth Designer")) {
       const pastedTextButton = findButton(".dash-demo-toggle button", "Pasted text");
       if (!pastedTextButton) {
         failures.push({ selector: ".dash-demo-toggle button", reason: "studio-demo-button-missing", label: "Pasted text" });
@@ -1667,14 +1662,14 @@ async function evaluateLandingStudioDemo(send, baseUrl, width = 1280) {
         if (pastedTextButton.getAttribute("aria-pressed") !== "true") {
           failures.push({ selector: ".dash-demo-toggle button", reason: "studio-demo-target-source-mismatch" });
         }
-        const targetCopy = document.querySelector(".dash-demo-surface > p")?.textContent.trim() || "";
-        if (!targetCopy.includes("Lead cross-functional planning")) {
-          failures.push({ selector: ".dash-demo-surface > p", reason: "studio-demo-target-copy-mismatch", actual: targetCopy });
+        const targetCopy = document.querySelector(".sample-source")?.textContent.trim() || "";
+        if (!targetCopy.includes("Design onboarding flows")) {
+          failures.push({ selector: ".sample-source", reason: "studio-demo-target-copy-mismatch", actual: targetCopy });
         }
       }
     }
 
-    if (await selectView("AI tailor", "tailor", "Review suggestions")) {
+    if (await selectView("Review", "tailor", "Review suggestions")) {
       const targetSuggestion = Array.from(document.querySelectorAll(".dash-demo-review-list button"))
         .find((button) => button.querySelector("strong")?.textContent.trim() === "Check target terms");
       if (!targetSuggestion) {
@@ -1682,38 +1677,69 @@ async function evaluateLandingStudioDemo(send, baseUrl, width = 1280) {
       } else {
         targetSuggestion.click();
         await waitForUpdate();
-        const reviewCount = document.querySelector(".dash-demo-surface-head small")?.textContent.trim();
+        const reviewCount = document.querySelector(".sample-margin [role=status]")?.textContent.trim();
         if (targetSuggestion.getAttribute("aria-pressed") !== "true" || reviewCount !== "2 of 3 reviewed") {
           failures.push({ selector: ".dash-demo-review-list", reason: "studio-demo-suggestion-state-mismatch", reviewCount });
         }
       }
     }
 
-    if (await selectView("History", "history", "Saved project history")) {
+    if (await selectView("History", "history", "Saved versions")) {
       const previousVersion = Array.from(document.querySelectorAll(".dash-demo-history-list button"))
-        .find((button) => button.querySelector("strong")?.textContent.trim() === "Program manager");
+        .find((button) => button.querySelector("strong")?.textContent.trim() === "Product Designer");
       if (!previousVersion) {
-        failures.push({ selector: ".dash-demo-history-list button", reason: "studio-demo-button-missing", label: "Program manager" });
+        failures.push({ selector: ".dash-demo-history-list button", reason: "studio-demo-button-missing", label: "Product Designer" });
       } else {
         previousVersion.click();
         await waitForUpdate();
-        const historyDetail = document.querySelector(".dash-demo-history-detail strong")?.textContent.trim();
-        if (previousVersion.getAttribute("aria-pressed") !== "true" || historyDetail !== "Program manager") {
+        const historyDetail = document.querySelector(".sample-margin [role=status]")?.textContent.trim();
+        if (previousVersion.getAttribute("aria-pressed") !== "true" || !historyDetail?.includes("Product Designer") || !demo.querySelector("mark")?.textContent.includes("Worked with")) {
           failures.push({ selector: ".dash-demo-history-list", reason: "studio-demo-history-state-mismatch", historyDetail });
         }
       }
     }
 
-    if (await selectView("Resume", "resume", "Resume studio")) {
-      const highlightButton = findButton(".dash-resume-actions button", "Hide sample change");
+    if (await selectView("Resume", "resume", "Lead with the result")) {
+      const clickChoice = async label => {
+        const button = findButton(".sample-choices button", label);
+        if (!button) throw new Error("Missing sample control " + label);
+        button.click();
+        await waitForUpdate();
+      };
+      const sentence = () => demo.querySelector("mark")?.textContent;
+      const original = sentence();
+      await clickChoice("Apply edit");
+      if (!sentence()?.startsWith("Increased trial signups by 24%")) failures.push({reason:"studio-demo-edit-mismatch"});
+      await clickChoice("Keep original");
+      if (!original || sentence() !== original) failures.push({reason:"studio-demo-original-mismatch"});
+      await clickChoice("Write my own");
+      const field = demo.querySelector("textarea");
+      const custom = "A practice edit with 24% trial growth.";
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(field, custom);
+      field.dispatchEvent(new Event("input",{bubbles:true}));
+      await waitForUpdate();
+      if (sentence() !== custom) failures.push({reason:"studio-demo-custom-mismatch"});
+      demo.querySelector(".sample-proof-open").click();
+      const deadline = performance.now() + 12000;
+      while (!demo.querySelector("dialog[open] canvas:not([hidden])") && performance.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 75));
+      }
+      const sheet = demo.querySelector("dialog[open] canvas:not([hidden])");
+      if (!sheet || sheet.width < 600 || sheet.height <= sheet.width) failures.push({reason:"studio-demo-pdf-missing"});
+      const pdfLink = demo.querySelector("dialog[open] a");
+      if (!pdfLink || getComputedStyle(pdfLink).color === getComputedStyle(pdfLink).backgroundColor) failures.push({reason:"studio-demo-pdf-link-invisible"});
+      demo.querySelector("dialog header button").click();
+      await waitForUpdate();
+      if (sentence() !== custom || demo.querySelector("dialog[open]")) failures.push({reason:"studio-demo-preview-lost-edit"});
+      const highlightButton = findButton(".sample-bottom button", "Hide highlight");
       if (!highlightButton) {
-        failures.push({ selector: ".dash-resume-actions button", reason: "studio-demo-button-missing", label: "Hide sample change" });
+        failures.push({ selector: ".sample-bottom button", reason: "studio-demo-button-missing", label: "Hide highlight" });
       } else {
         highlightButton.click();
         await waitForUpdate();
-        const highlightState = document.querySelector(".dash-resume-thumb")?.getAttribute("data-highlight");
-        if (highlightState !== "false" || !highlightButton.textContent.includes("Show sample change")) {
-          failures.push({ selector: ".dash-resume-thumb", reason: "studio-demo-highlight-state-mismatch", highlightState });
+        const highlightState = document.querySelector(".sample-paper mark")?.getAttribute("data-highlight");
+        if (highlightState !== "false" || !highlightButton.textContent.includes("Show highlight")) {
+          failures.push({ selector: ".sample-paper mark", reason: "studio-demo-highlight-state-mismatch", highlightState });
         }
       }
     }
@@ -1725,33 +1751,33 @@ async function evaluateLandingStudioDemo(send, baseUrl, width = 1280) {
       resetButton.click();
       await waitForUpdate();
       const resetView = demo.getAttribute("data-demo-view");
-      const resetHighlight = document.querySelector(".dash-resume-thumb")?.getAttribute("data-highlight");
-      if (resetView !== "resume" || resetHighlight !== "true") {
+      const resetHighlight = document.querySelector(".sample-paper mark")?.getAttribute("data-highlight");
+      if (resetView !== "resume" || resetHighlight !== "true" || !demo.querySelector("mark")?.textContent.startsWith("Worked with") || demo.querySelector("textarea")) {
         failures.push({ selector: ".dash-demo-reset", reason: "studio-demo-reset-state-mismatch", resetView, resetHighlight });
       }
 
-      await selectView("Job target", "target", "Job target");
+      await selectView("Job target", "target", "Growth Designer");
       const urlButton = findButton(".dash-demo-toggle button", "Public URL");
       if (urlButton?.getAttribute("aria-pressed") !== "true") {
         failures.push({ selector: ".dash-demo-toggle", reason: "studio-demo-reset-state-mismatch", state: "target-source" });
       }
 
-      await selectView("AI tailor", "tailor", "Review suggestions");
-      const resetReviewCount = document.querySelector(".dash-demo-surface-head small")?.textContent.trim();
+      await selectView("Review", "tailor", "Review suggestions");
+      const resetReviewCount = document.querySelector(".sample-margin [role=status]")?.textContent.trim();
       if (resetReviewCount !== "1 of 3 reviewed") {
         failures.push({ selector: ".dash-demo-review-list", reason: "studio-demo-reset-state-mismatch", state: "review-count", resetReviewCount });
       }
 
-      await selectView("History", "history", "Saved project history");
+      await selectView("History", "history", "Saved versions");
       const currentVersion = Array.from(document.querySelectorAll(".dash-demo-history-list button"))
-        .find((button) => button.querySelector("strong")?.textContent.trim() === "Product operations");
+        .find((button) => button.querySelector("strong")?.textContent.trim() === "Growth Designer");
       if (currentVersion?.getAttribute("aria-pressed") !== "true") {
         failures.push({ selector: ".dash-demo-history-list", reason: "studio-demo-reset-state-mismatch", state: "history-version" });
       }
 
       resetButton.click();
       await waitForUpdate();
-      expectView("resume", "Resume studio");
+      expectView("resume", "Lead with the result");
     }
 
     return JSON.stringify({
@@ -2036,7 +2062,7 @@ async function evaluateHistoryRestore(send, baseUrl) {
       try {
         button?.click();
         for (let i = 0; i < 100 && !downloaded; i++) await wait(150);
-        if (!downloaded) failures.push({ selector: ".history-action-download", reason: "expired-link-not-rebuilt" });
+        if (!downloaded) failures.push({ selector: ".history-action-download", reason: "expired-link-not-rebuilt", message: text(".history-sync-note") });
         else console.info("Expired PDF was recreated from saved history");
       } finally {
         document.removeEventListener("click", checkFile, true);
@@ -2057,7 +2083,7 @@ async function evaluateHistoryRestore(send, baseUrl) {
       failures.push({ selector: ".history-action-restore", reason: "disabled" });
     } else {
       restoreButton.click();
-      await waitForText("Saved run restored", 6000);
+      await waitForText("Saved draft restored", 6000);
       const heroTitle = document.querySelector(".review-landscape h1");
       if (!heroTitle?.getAttribute("title")?.includes(smokeTarget) || !heroTitle.offsetWidth) {
         failures.push({selector: ".review-landscape h1", reason:"restored-target-missing"});
@@ -2069,7 +2095,7 @@ async function evaluateHistoryRestore(send, baseUrl) {
       if (!restoredFile?.getAttribute("title")?.includes("roleforge-layout-smoke") || !restoredFile.offsetWidth) {
         failures.push({ selector: ".rf-studio-hero h2", reason: "restore-did-not-update-title", text: restoredFile?.textContent || "" });
       }
-      if (!text(".rf-studio-hero").includes("Saved run restored")) {
+      if (!text(".rf-studio-hero").includes("Saved draft restored")) {
         failures.push({ selector: ".rf-studio-hero", reason: "restore-detail-missing", text: text(".rf-studio-hero") });
       }
       if (previewPanel?.getAttribute("data-preview-mode") !== "tailored") {

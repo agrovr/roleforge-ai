@@ -3,19 +3,10 @@
 import { useState } from "react";
 import { RoleForgeIcon } from "./RoleForgeIcons";
 
+import { maya } from "../lib/studioSample";
+
 const samples = [
-  {
-    terms: "Onboarding · Trial signups · Figma", missing: "A/B testing",
-    letter: "At Forma, I partnered with the growth team to redesign onboarding. Trial signups rose by almost a quarter. I’d bring that same focus on the first user experience to your growth team.",
-    question: "How did you know the onboarding redesign worked?",
-    hint: "Describe the original barrier, your part in the redesign, and how the team measured signups.",
-    name: "Maya Chen", role: "Product Designer", location: "Portland, OR",
-    company: "Forma", start: 2022, target: "Growth Designer",
-    skills: "Prototyping · User research · Figma",
-    original: "Worked with the growth team on an onboarding redesign that increased trial signups by 24%.",
-    lead: "Increased trial signups by 24%", rest: " by redesigning onboarding with the growth team.",
-    before: "The result gets buried", after: "Lead with the impact",
-  },
+  maya,
   {
     terms: "Redis · API · Python", missing: "Kubernetes",
     letter: "At Relay, I used Redis caching to reduce API response times from 400 ms to 180 ms. I’d like to apply that experience to the performance challenges on your backend team.",

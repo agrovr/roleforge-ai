@@ -117,7 +117,7 @@ export default async function StatusPage() {
     hasServiceRole: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
     billingStatus: "none",
   });
-  const frontendUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") || "https://roleforgeai.vercel.app";
+  const frontendUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") || "https://roleforge.fyi";
   const backendUrl = backendBaseUrl();
 
   const freeExports = backend.capabilities?.export_formats.filter((format) => format.enabled && format.plan !== "premium").map((format) => format.label) ?? [];
@@ -147,7 +147,7 @@ export default async function StatusPage() {
       title: "Exports",
       value: backend.ok ? "Available" : "Check needed",
       detail: backend.ok
-        ? `Free: ${formatList(freeExports)}. Premium formats: ${formatList(premiumExports)}; availability depends on your account access. ${templateCount} template directions are advertised.`
+        ? `${formatList(freeExports)} with Free. ${formatList(premiumExports)} with Premium. ${templateCount} resume templates.`
         : "Export availability depends on the resume workflow service.",
       tone: backend.ok ? "good" : "warn",
       icon: "download",
@@ -208,20 +208,20 @@ export default async function StatusPage() {
     {
       label: "Last checked",
       value: checkedAtLabel,
-      detail: "Displayed in Central time from the live status render.",
+      detail: "Central time. Refresh for a new check.",
       tone: "ready",
     },
     {
-      label: "Frontend",
+      label: "Website",
       value: frontendUrl.replace(/^https?:\/\//, ""),
-      detail: "Public Vercel deployment serving RoleForge AI.",
+      detail: "RoleForge website",
       tone: "good",
     },
     {
-      label: "Backend",
+      label: "Resume service",
       value: workflow.ok && workflow.latencyMs !== null ? `${workflow.latencyMs} ms` : backendUrl ? "Check needed" : "Unavailable",
       detail: workflow.ok
-        ? `${backendUrl.replace(/^https?:\/\//, "")}/ready responded to this status render.`
+        ? "Time to respond to the latest readiness check."
         : workflow.error,
       tone: workflow.ok ? "good" : "warn",
     },
@@ -279,8 +279,8 @@ export default async function StatusPage() {
         ))}
       </section>
 
-      <section className="status-diagnostics" aria-label="Status diagnostics">
-        <h2>Check details</h2>
+      <details className="status-diagnostics" aria-label="Status diagnostics">
+        <summary>Check details{workflow.ok && workflow.latencyMs !== null && <span>Response time · {workflow.latencyMs} ms</span>}</summary>
         <p>Backend workflow status comes from live readiness checks. Account and billing checks reflect the current configuration.</p>
         <div className="status-diagnostic-grid">
           {diagnostics.map((diagnostic) => (
@@ -291,7 +291,7 @@ export default async function StatusPage() {
             </article>
           ))}
         </div>
-      </section>
+      </details>
 
       <section className="status-action-grid" aria-label="Status next steps">
         {actions.map((action) => (

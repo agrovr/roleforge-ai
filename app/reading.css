@@ -140,7 +140,12 @@ html[data-theme] body .help-hub-page .status-shell {
   & .status-card.warn strong {color:var(--brand-dark)}
   & .status-card.ready strong {color:var(--action)}
   & .status-card strong::before {content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
-  & .status-diagnostics {display:grid;gap:14px;grid-template-columns:1fr;background:var(--bg-alt);border-radius:20px;padding:clamp(20px,3vw,40px)}
+  & details.status-diagnostics {display:block;background:var(--bg-alt);border-radius:16px;padding:8px clamp(16px,3vw,30px)}
+  & .status-diagnostics summary {display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;min-height:48px;padding-block:10px;color:var(--ink-0);cursor:pointer;font-weight:600}
+  & .status-diagnostics summary span {font-size:14px;color:var(--ink-2);font-weight:450;font-variant-numeric:tabular-nums}
+  & .status-diagnostics summary::after {content:"+";margin-left:auto;font-size:22px;color:var(--action)}
+  & .status-diagnostics[open] summary::after {content:"−"}
+  & .status-diagnostics[open] {padding-bottom:24px}
   & .status-diagnostic-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:22px;padding-top:14px}
   & .status-diagnostic-card {display:grid;align-content:start;gap:7px;transform:none}
   & .status-diagnostic-card span {color:var(--ink-2);font:500 14px/1.35 var(--font-inter),sans-serif;text-transform:none;letter-spacing:0}
@@ -156,7 +161,7 @@ html[data-theme] body .help-hub-page .status-shell {
 
 /* Policy originals stay intact and linkable. */
 html[data-theme] body .public-info-page .legal-shell {
-  & .policy-account {font-size:15px;color:var(--action);font-weight:600;justify-self:start}
+  & .policy-account {display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--action);font-weight:600;justify-self:start}
   & .policy-account:hover {text-decoration:underline}
   & .policy-reader {display:grid;grid-template-columns:minmax(205px,280px) minmax(0,740px);gap:clamp(32px,6vw,90px);align-items:start}
   & .legal-card h2::before {content:none}
@@ -179,7 +184,7 @@ html[data-theme] body .public-info-page .legal-shell {
   & .publishing-notes summary {cursor:pointer;font-weight:600}
   & .publishing-notes section {margin-top:24px}
   & .updates-ledger {display:grid;gap:22px;grid-template-columns:1fr}
-  & .updates-ledger ol {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));list-style:none;padding:0}
+  & .updates-ledger ol {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));list-style:none;padding:0}
   & .updates-ledger a {background:var(--bg-alt);border:none;box-shadow:none;border-radius:14px;padding:20px}
   & .updates-ledger ol li a {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
   & .updates-ledger ol li a :is(span,strong,small) {grid-column:1;width:auto;max-width:none;white-space:normal;overflow:visible}

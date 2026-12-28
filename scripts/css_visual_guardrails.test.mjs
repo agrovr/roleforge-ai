@@ -34,7 +34,7 @@ test("visual fit guardrails still cover public and signed-in surfaces", () => {
   for (const selector of [
     ".hero",
     ".hero-stage",
-    ".dash-mock .dash-stat-value",
+    ".dash-section",
     ".cta-band",
     ".rf-studio-topbar",
     ".history-actions",

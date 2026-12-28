@@ -35,7 +35,8 @@ test("updates page is a factual public product log", () => {
   assert.match(updatesPage, /updates-signal-grid/);
   assert.match(updatesPage, /Useful signal, not a patch-by-patch feed/);
   assert.match(updatesPage, /Operational availability belongs on Status/);
-  assert.match(updatesPage, /June 2026/);
+  assert.match(updatesPage, /December 2026/);
+  assert.equal(updatesPage.match(/date: "June 2026"/g)?.length, 4);
   assert.match(updatesPage, /Account workspace, support history, and preferences/);
   assert.match(updatesPage, /Communication preferences are account-backed and included in account exports/);
   assert.match(updatesPage, /Support requests now keep a visible RF reference in Support and Settings history/);
@@ -53,14 +54,14 @@ test("updates page is a factual public product log", () => {
   assert.match(updatesPage, /actionHref: "\/settings#billing"/);
   assert.match(updatesPage, /updates-overview/);
   assert.match(updatesPage, /updates-ledger/);
-  assert.match(updatesPage, /June 2026 ledger/);
+  assert.match(updatesPage, /Release history/);
   assert.match(updatesPage, /releaseAreas/);
   assert.match(updatesPage, /shipped product notes/);
   assert.match(updatesPage, /href=\{`#\$\{item\.slug\}`\}/);
   assert.match(updatesPage, /id=\{item\.slug\}/);
   assert.match(updatesPage, /updates-card-actions/);
-  assert.equal((updatesPage.match(/date: "/g) ?? []).length, 4);
-  assert.equal((updatesPage.match(/slug: "/g) ?? []).length, 4);
+  assert.equal((updatesPage.match(/date: "/g) ?? []).length, 5);
+  assert.equal((updatesPage.match(/slug: "/g) ?? []).length, 5);
   assert.doesNotMatch(updatesPage, /trusted by|customers|guaranteed|ATS pass|human coach|live roadmap/i);
 });
 

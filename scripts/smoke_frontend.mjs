@@ -482,42 +482,12 @@ async function checkPublicShell(baseUrl, signedInCookie = "") {
   requireCondition(/@media\s*\(max-width:\s*1180px\)\s*\{[^}]*\.steps,\s*\.features-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s.test(stylesheetText), "landing step and feature grids can still stay cramped before mobile");
   pass("landing step and feature cards include overflow-safe layout rules");
 
-  requireCondition(stylesheetText.includes(".dash-stat-value"), "landing dashboard stat styles were missing");
-  requireCondition(/\.dash-mock\s*\{(?=[^}]*container-type:\s*inline-size)[^}]*\}/s.test(stylesheetText), "landing dashboard mock was missing container sizing");
-  requireCondition(/\.dash-main\s*\{(?=[^}]*container:\s*dash-main\s*\/\s*inline-size)[^}]*\}/s.test(stylesheetText), "landing dashboard main column was missing named container sizing");
-  requireCondition(
-    /\.dash-mock\s+\.dash-stats\s*\{(?=[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(min\(100%,\s*(?:190|210|230|282)px\),\s*1fr\)\))[^}]*\}/s.test(stylesheetText) ||
-      /\.dash-stats\s*\{(?=[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(min\(100%,\s*(?:190|210|230|282)px\),\s*1fr\)\))[^}]*\}/s.test(stylesheetText) ||
-      /@container\s+dash-main\s*\(min-width:\s*1120px\)\s*\{[^}]*\.dash-mock\s+\.dash-stats\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\((?:0|230px),\s*1fr\)\)/s.test(stylesheetText),
-    "landing dashboard stats can still squeeze cards at desktop widths",
-  );
-  requireCondition(/\.dash-mock\s+\.dash-stats\s*\{(?=[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(min\(100%,\s*282px\),\s*1fr\)\))[^}]*\}/s.test(stylesheetText), "landing dashboard stats are missing the final roomy card tracks");
-  requireCondition(/@container\s+dash-main\s*\(max-width:\s*620px\)\s*\{[^}]*\.dash-mock\s+\.dash-stats\s*\{[^}]*grid-template-columns:\s*1fr/s.test(stylesheetText), "landing dashboard stats are missing the final narrow one-column clamp");
-  requireCondition(/@container\s+dash-main\s*\(max-width:\s*1260px\)\s*\{[^}]*\.dash-stats\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s.test(stylesheetText), "landing dashboard stats do not collapse to two columns before cramped widths");
-  requireCondition(/@container\s+dash-main\s*\(max-width:\s*460px\)\s*\{[^}]*\.dash-stats\s*\{[^}]*grid-template-columns:\s*1fr/s.test(stylesheetText), "landing dashboard stats do not collapse to one column on narrow widths");
-  requireCondition(/\.dash-stat-value\s*\{(?=[^}]*font-size:\s*clamp\(1\.36rem,\s*4\.2cqi,\s*1\.72rem\))(?=[^}]*hyphens:\s*auto)(?=[^}]*overflow-wrap:\s*anywhere)(?=[^}]*text-wrap:\s*balance)(?=[^}]*white-space:\s*normal)[^}]*\}/s.test(stylesheetText), "landing dashboard stat values are not using overflow-safe fitted type");
-  requireCondition(/\.dash-stat-value\s*\{(?=[^}]*font-size:\s*clamp\(1rem,\s*4\.1cqi,\s*1\.24rem\))(?=[^}]*line-height:\s*1\.12)(?=[^}]*hyphens:\s*none)(?=[^}]*overflow-wrap:\s*anywhere)(?=[^}]*word-break:\s*normal)[^}]*\}/s.test(stylesheetText), "landing dashboard stat values are missing the final fitted-type override");
-  requireCondition(/@container\s+dash-stat\s*\(max-width:\s*310px\)\s*\{[^}]*\.dash-stat-value\s*\{[^}]*font-size:\s*clamp\(1\.26rem,\s*7\.6cqi,\s*1\.56rem\)/s.test(stylesheetText), "landing dashboard stat values are missing fitted type for medium cards");
-  requireCondition(/@container\s+dash-stat\s*\(max-width:\s*250px\)\s*\{[^}]*\.dash-stat-value\s*\{[^}]*font-size:\s*clamp\(1\.18rem,\s*9\.5cqi,\s*1\.4rem\)/s.test(stylesheetText), "landing dashboard stat values are missing fitted type for compact cards");
-  requireCondition(/@container\s+dash-stat\s*\(max-width:\s*210px\)\s*\{[^}]*\.dash-stat-value\s*\{[^}]*font-size:\s*clamp\(1\.08rem,\s*9cqi,\s*1\.25rem\)/s.test(stylesheetText), "landing dashboard stat values are missing fitted type for cramped cards");
-  requireCondition(/@media\s*\(max-width:\s*1500px\)\s*\{[^}]*\.dash-stats\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s.test(stylesheetText), "landing dashboard stats are missing viewport fallback columns");
-  requireCondition(/\.dash-stat-delta\s*\{(?=[^}]*flex-wrap:\s*wrap)(?=[^}]*text-wrap:\s*balance)[^}]*\}/s.test(stylesheetText), "landing dashboard stat captions can still force card overflow");
-  requireCondition(/min-block-size:\s*clamp\(118px,\s*14cqi,\s*138px\)/.test(stylesheetText), "landing dashboard stats were missing stable card height");
-  requireCondition(
-    /\.dash-mock-url\s*\{(?=[^}]*min-width:\s*0)(?=[^}]*overflow:\s*hidden)(?=[^}]*text-overflow:\s*ellipsis)[^}]*\}/s.test(stylesheetText),
-    "landing dashboard URL bar can still overflow on narrow screens",
-  );
-  requireCondition(
-    /\.dash-main-head\s+\.btn-sm\s*\{(?=[^}]*min-width:\s*(?:min\(100%,\s*150px\)|172px))(?=[^}]*line-height:\s*1\.12)(?=[^}]*(?:text-wrap:\s*balance|white-space:\s*nowrap))[^}]*\}/s.test(stylesheetText),
-    "landing dashboard CTA can still render cramped in the studio mock",
-  );
-  requireCondition(/\.dash-resume-card\s*\{(?=[^}]*container:\s*dash-resume-card\s*\/\s*inline-size)(?=[^}]*min-width:\s*0)(?=[^}]*overflow:\s*hidden)[^}]*\}/s.test(stylesheetText), "landing dashboard resume card can still overflow");
-  requireCondition(/\.dash-resume-title\s*\{(?=[^}]*line-height:\s*1\.12)(?=[^}]*overflow-wrap:\s*anywhere)(?=[^}]*text-wrap:\s*balance)[^}]*\}/s.test(stylesheetText), "landing dashboard resume title can still render cramped");
-  requireCondition(/\.dash-resume-meta\s+span\s*\{(?=[^}]*min-width:\s*0)(?=[^}]*overflow-wrap:\s*anywhere)(?=[^}]*text-wrap:\s*balance)[^}]*\}/s.test(stylesheetText), "landing dashboard resume metadata can still overflow");
-  requireCondition(/\.dash-resume-actions\s*\{(?=[^}]*display:\s*grid)(?=[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(min\(100%,\s*112px\),\s*1fr\)\))[^}]*\}/s.test(stylesheetText), "landing dashboard resume actions can still bunch together");
-  requireCondition(/\.dash-resume-actions\s+\.btn\s*\{(?=[^}]*min-width:\s*0)(?=[^}]*min-height:\s*38px)(?=[^}]*line-height:\s*1\.12)(?=[^}]*text-wrap:\s*balance)(?=[^}]*white-space:\s*normal)[^}]*\}/s.test(stylesheetText), "landing dashboard resume action labels can still render cramped");
-  requireCondition(/@container\s+dash-resume-card\s*\(max-width:\s*520px\)\s*\{[\s\S]*?\.dash-resume-card\s*\{[^}]*grid-template-columns:\s*1fr/s.test(stylesheetText), "landing dashboard resume card is missing compact container stacking");
-  pass("landing dashboard stat cards include overflow-safe styles");
+  for (const part of [".sample-workbench", ".sample-paper", ".sample-choices", ".sample-margin", ".sample-proof"]) {
+    requireCondition(stylesheetText.includes(part), "landing walkthrough is missing " + part);
+  }
+  requireCondition(/\.sample-paper\s*\{[^}]*overflow-wrap:\s*anywhere/.test(stylesheetText), "sample resume cannot wrap custom wording");
+  requireCondition(/\.sample-workbench\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*[;}]/.test(stylesheetText), "sample editor needs a stacked narrow layout");
+  pass("landing walkthrough includes responsive editing and PDF preview styles");
 
   requireCondition(stylesheetText.includes(".nav-cta-short"), "landing mobile nav compact CTA styles were missing");
   requireCondition(/\.nav-link-secondary,\s*\.nav-link-account\s*\{\s*display:\s*none/.test(stylesheetText), "landing mobile nav still exposes full navigation links");
@@ -873,8 +843,8 @@ async function checkPublicShell(baseUrl, signedInCookie = "") {
     "studio top actions can still force horizontal overflow at zoom widths",
   );
   requireCondition(
-    /@media\s*\(max-width:\s*1180px\)[\s\S]*?\.studio-top-button\s*\{[^}]*flex:\s*(?:1\s+1\s+)?150px/s.test(stylesheetText),
-    "studio top action buttons are missing medium-width wrapping",
+    /@media\s*\(max-width:\s*1180px\)[\s\S]*?\.rf-studio-top-actions\s+\.studio-top-button[^{]*\{[^}]*flex:\s*(?:none|0\s+0\s+auto)\b/.test(stylesheetText),
+    "studio header actions must wrap as a group and fit their labels at medium widths",
   );
   requireCondition(
     /\.settings-page-layout\s*\{(?=[^}]*grid-template-columns:\s*220px\s+minmax\(0,\s*1fr\))[^}]*\}/s.test(stylesheetText) &&

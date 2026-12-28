@@ -22,7 +22,9 @@ test("help center has client-side search over topics and actions", () => {
   assert.match(helpSearch, /matchingLinks/);
   assert.match(helpSearch, /matchingSections/);
   assert.match(helpSearch, /topics and/);
-  assert.match(helpSearch, /actions match/);
+  assert.match(helpSearch, /matchingLinks\.length === 1/);
+  assert.match(helpSearch, /troubleshooting\.filter/);
+  for (const topic of ["Expired download", "Reader or Review PDF", "rewrite and undo"]) assert.ok(helpPage.includes(topic), topic);
   assert.match(helpSearch, /No matching help topic/);
   assert.match(helpSearch, /Contact support/);
 });

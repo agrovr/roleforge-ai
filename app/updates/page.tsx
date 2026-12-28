@@ -56,6 +56,20 @@ const updateSignals = [
 
 const updates: readonly UpdateItem[] = [
   {
+    slug: "studio-review",
+    title: "Review each change and check the final PDF",
+    date: "December 2026",
+    eyebrow: "Studio",
+    icon: "edit",
+    summary: "Compare the original and suggested wording, keep a line or rewrite it, then check the exact pages you’ll download.",
+    details: [
+      "Undo or redo edits as you work. Restore a saved run from History on the same browser to pick up your local review.",
+      "Use Reader for a distraction-free read. Review PDF shows the exported layout, including page breaks.",
+    ],
+    actionHref: "/app",
+    actionLabel: "Open Studio",
+  },
+  {
     slug: "account",
     title: "Account workspace, support history, and preferences",
     date: "June 2026",
@@ -133,9 +147,9 @@ export default function UpdatesPage() {
         <PaperScene scene="updates" />
       </section>
 
-      <section className="updates-ledger" aria-label="June 2026 release ledger">
+      <section className="updates-ledger" aria-label="Product release history">
         <div className="updates-ledger-head">
-          <span className="eyebrow">June 2026 ledger</span>
+          <span className="eyebrow">Release history</span>
           <strong>{updates.length} shipped product notes</strong>
           <p>{releaseAreas}</p>
         </div>
@@ -215,7 +229,7 @@ export default function UpdatesPage() {
       <section className="legal-footer-card" aria-label="Updates footer">
         <div>
           <span className="eyebrow">Current state</span>
-          <strong>Status and Settings stay authoritative.</strong>
+          <strong>Check service availability or manage your account.</strong>
         </div>
         <div className="legal-footer-actions">
           <Link className="btn btn-soft btn-sm" href="/status">Open status</Link>

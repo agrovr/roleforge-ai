@@ -49,16 +49,6 @@
 #how .step p {grid-column:2/-1;display:none;color:#c3cff1;max-width:390px;font:400 15px/1.5 var(--font-inter),sans-serif;margin:10px 0 0;text-align:left}
 #how .step:has(:checked) p {display:block}
 .landing-page.page-shell > #studio {background:var(--board)}
-#studio .dash-mock {margin-top:44px;box-shadow:0 30px 60px -30px #16215155;border:1px solid var(--line);border-radius:20px}
-#studio .dash-mock-head {background:var(--surface);padding:12px 18px}
-#studio .dash-mock-url {background:none;border:0;color:var(--ink-2);font:500 14px var(--font-inter),sans-serif}
-#studio .dash-traffic {display:none}
-#studio .dash-side {background:#192448;color:#fff}
-#studio .dash-side :is(.dash-side-label,.dash-side-item) {color:#e3eaff}
-#studio .dash-side-item:is(:hover,.active,[aria-pressed=true]) {background:#4158cb;color:white}
-#studio .dash-side .dash-pill {background:#ffffff1a;color:#fff;border:none}
-#studio .dash-progress-track span {background:var(--action)}
-#studio .dash-stat {box-shadow:none;background:var(--surface);border-radius:10px}
 :where(.landing-page) #templates .lookbook {margin-top:42px;display:flex;flex-direction:column;overflow:hidden;background:var(--surface-2);border-radius:26px}
 :where(.landing-page) #templates .pick-format {order:-1;display:flex;justify-content:center;gap:6px;padding:24px 12px 0;flex-wrap:wrap}
 :where(.landing-page) #templates button {border:none;background:none;color:var(--ink-2);font:550 14px var(--font-inter),sans-serif;padding:12px 18px;cursor:pointer;border-radius:9px}
@@ -156,7 +146,7 @@
 html[data-theme] .landing-page .site-footer {background:var(--surface);border:0;padding:52px 5vw 28px}
 .landing-page .site-footer .site-footer-inner {padding:0;max-width:1200px;margin:auto}
 .landing-page .site-footer .site-footer-brand :is(p,.site-safeguards) {display:none}
-.landing-page .site-footer .site-footer-grid nav {gap:13px}
+.landing-page .site-footer .site-footer-grid nav {gap:0}
 .landing-page .site-footer .site-footer-grid nav a:hover {color:var(--action);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:850px) {
   #how .flight {grid-template-columns:1fr 1fr}
@@ -207,7 +197,7 @@ html[data-theme] .landing-page .site-footer {background:var(--surface);border:0;
   .tool-sheet:is(:hover,[open],:focus-within) .tool-art span:last-child {transform:translateY(-8px) rotateY(-22deg)}
   #final-cta:hover .paper-swift,#pricing .price-card:hover .paper-swift {translate:8% -7%}
   @supports (animation-timeline:view()) {
-    #final-cta .paper-swift,#studio .dash-mock,#features .tool-art span {
+    #final-cta .paper-swift,#features .tool-art span {
       animation:paper-arrival linear both;animation-timeline:view();animation-range:entry 0% entry 95%;
     }
     #final-cta .paper-swift {animation-name:skyward;animation-range:entry 0% cover 65%}

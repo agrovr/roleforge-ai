@@ -16,7 +16,7 @@ export function SiteFooter({ active = "", variant = "rich", signedIn = false }: 
         <div className="site-footer-grid">
           {variant === "rich" && <div className="site-footer-brand">
             <Brand href="/" label="RoleForge AI home" />
-            <p>A focused resume tailoring workspace with protected studio access, saved project history, and Stripe-backed Premium billing.</p>
+            <p>Tailor a resume, review each change and keep your applications together.</p>
             <div className="site-safeguards">
               <span><RoleForgeIcon name="lock" size={13} /> Protected studio</span>
               <span><RoleForgeIcon name="download" size={13} /> Account exports</span>
@@ -31,14 +31,12 @@ export function SiteFooter({ active = "", variant = "rich", signedIn = false }: 
                 const destination = signedIn && label === "Saved projects" ? "/home" : href;
                 return <Link key={href} prefetch={false} href={destination} aria-current={destination === active ? "page" : undefined}>{label}</Link>;
               })}
-              {title === "Legal" && <><span>Payments by Stripe</span><span>Google sign-in supported</span></>}
             </nav>
           ))}
         </div>
         <div className="site-footer-meta">
-          <span>&copy; {new Date().getFullYear()} RoleForge AI. All rights reserved.</span>
-          <nav aria-label="Footer legal links"><Link prefetch={false} href="/privacy">Privacy</Link><Link prefetch={false} href="/terms">Terms</Link><Link prefetch={false} href="/status">Status</Link></nav>
-          <span>Focused resume tailoring for real applications.</span>
+          <span>&copy; {Math.max(2027, new Date().getFullYear())} RoleForge AI. All rights reserved.</span>
+          <a href="mailto:support@roleforge.fyi">support@roleforge.fyi</a>
         </div>
       </div>
     </footer>

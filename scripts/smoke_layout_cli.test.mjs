@@ -79,7 +79,9 @@ test("rendered layout smoke exercises the interactive landing Studio sample", ()
   assert.match(smokeLayout, /studio-demo-history-state-mismatch/);
   assert.match(smokeLayout, /studio-demo-highlight-state-mismatch/);
   assert.match(smokeLayout, /studio-demo-reset-state-mismatch/);
-  assert.match(smokeLayout, /\{ selector: "\.dash-resume-thumb \.r-doc", minFill: 0\.78, maxFill: 0\.98 \}/);
+  assert.match(smokeLayout, /studio-demo-pdf-missing/);
+  assert.match(smokeLayout, /studio-demo-preview-lost-edit/);
+  assert.match(smokeLayout, /studio-demo-custom-mismatch/);
   assert.match(smokeLayout, /pageChecks\.some\(\(pageCheck\) => pageCheck\.name === "landing"\)/);
 });
 

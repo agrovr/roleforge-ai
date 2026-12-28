@@ -8,7 +8,7 @@ const landingStyles = readFileSync("app/landing.css", "utf8");
 test("landing small text uses the readable secondary text token", () => {
   assert.match(
     landingStyles,
-    /\.dash-mock-url\s*\{(?=[^}]*color:\s*var\(--ink-2\))[^}]*\}/s,
+    /\.dash-demo-reset\s*\{(?=[^}]*color:\s*var\(--ink-2\))[^}]*\}/s,
   );
   assert.match(
     landingStyles,

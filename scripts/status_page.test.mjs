@@ -48,8 +48,10 @@ test("status page covers account, workflow, export, and billing surfaces", () =>
   assert.match(statusPage, /Report billing access/);
   assert.match(statusPage, /Status diagnostics/);
   assert.match(statusPage, /Last checked/);
-  assert.match(statusPage, /Frontend/);
-  assert.match(statusPage, /Backend/);
+  assert.match(statusPage, /RoleForge website/);
+  assert.match(statusPage, /Resume service/);
+  assert.match(statusPage, /<details className="status-diagnostics"/);
+  assert.doesNotMatch(statusPage, /Vercel/);
   assert.match(statusPage, /Account provider/);
   assert.match(statusPage, /Billing mode/);
   assert.match(statusPage, /No active incident detected/);

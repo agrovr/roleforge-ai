@@ -20,8 +20,8 @@ test("front-facing, template, and studio previews remain fully detailed", () => 
   const proof = readFileSync("app/components/ResumeProof.tsx", "utf8");
   assert.match(page, /<ResumeProof \/>/);
   assert.match(proof, /"Original", "Tailored"/);
-  assert.equal(proof.match(/24%/g)?.length, 2, "both versions preserve the measured outcome");
+  assert.equal(readFileSync("app/lib/studioSample.ts", "utf8").match(/24%/g)?.length, 2, "both versions preserve the measured outcome");
   assert.doesNotMatch(proof, /fetch\(|<ResumePreview/);
-  assert.match(page, /resumePreview=\{<ResumePreview highlight \/>\}/);
+  assert.match(page, /<DeferredLandingStudioDemo studioHref=/);
   assert.match(page, /<ResumePreview variant=\{template\.variant\} name=\{template\.previewName\} role=\{template\.previewRole\} \/>/);
 });

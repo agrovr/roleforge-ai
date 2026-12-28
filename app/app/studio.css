@@ -6784,10 +6784,7 @@ body,
     justify-content: flex-start;
   }
 
-  .studio-top-button {
-    flex: 1 1 150px;
-  }
-
+  .rf-studio-top-actions .studio-top-button,
   .rf-studio-top-actions .theme-toggle,
   .rf-studio-top-actions .studio-account-menu {
     flex: 0 0 auto;

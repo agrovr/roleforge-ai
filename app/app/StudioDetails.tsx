@@ -1,25 +1,7 @@
 import { jobRequirement } from "../lib/reviewJournal";
 import { RoleForgeIcon } from "../components/RoleForgeIcons";
 
-export const exampleResume = `Maya Chen
-Houston, TX | maya@example.com
-SUMMARY
-Product designer who works with small teams to make everyday financial tasks easier to understand.
-EXPERIENCE
-Product Designer | Fieldwork Finance | 2023 - Present
-- Redesigned onboarding and cut setup time from 10 minutes to 6.
-- Ran tests to see how easy the app was to use with 12 customers.
-- Worked together with the engineering team to ship keyboard navigation for account settings.
-SKILLS
-Prototyping, usability testing, interaction design, Figma
-EDUCATION
-Bachelor of Arts in Design`;
-
-export const exampleTarget = `Product Designer at Juniper Studio
-Design onboarding flows for a finance app. Show how your designs improved the customer experience.
-Plan and run usability tests with customers. Turn findings into prototypes in Figma.
-Work with engineers to ship accessible interfaces.
-We are looking for experience in interaction design, user research and prototyping.`;
+export { exampleResume, exampleTarget } from "../lib/studioSample";
 
 export function FitGuide({target,before,after,missing,matched,issues,changed,advice}:{
   target:string;before?:number;after?:number;missing:string[];matched:string[];issues:number;changed:boolean;advice?:string;

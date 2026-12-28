@@ -31,7 +31,6 @@ export function LegalPage({
   intro: string;
   sections: readonly LegalSection[];
 }) {
-  const currentYear = new Date().getFullYear();
   const sectionLinks = sections.map((section, index) => ({
     id: sectionId(section.title),
     index: String(index + 1).padStart(2, "0"),
@@ -90,7 +89,6 @@ export function LegalPage({
         <div>
           <span className="eyebrow">Policy center</span>
           <strong>Current public terms and privacy guidance.</strong>
-          <small>&copy; {currentYear} RoleForge AI. All rights reserved.</small>
         </div>
         <div className="legal-footer-actions">
           <Link className="btn btn-soft btn-sm" href="/status">Status</Link>

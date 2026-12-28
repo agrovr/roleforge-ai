@@ -106,7 +106,7 @@ export function ProjectHome({ name, initialPage, usage, scope }: { scope: string
       <section aria-labelledby="projects-title" aria-busy={loading} data-layout={layout}>
         <div className="home-section-heading">
           <h2 id="projects-title">{projects.length ? "Your projects" : "Project library"}</h2>
-          <div className="project-tools">
+          {projects.length > 0 && <div className="project-tools">
             <label className="project-search"><RoleForgeIcon name="search" size={16} /><input type="search" placeholder="Search projects" aria-label="Search loaded projects by title, role or file" value={query} onChange={event => setQuery(event.target.value)} /></label>
             <div role="group" aria-label="Project layout">
               {(["gallery","list"] as const).map(mode => <button key={mode} type="button" aria-label={mode==="gallery" ? "Gallery view" : "List view"} aria-pressed={layout===mode} onClick={()=>setLayout(mode)}>
@@ -116,8 +116,10 @@ export function ProjectHome({ name, initialPage, usage, scope }: { scope: string
               </button>)}
             </div>
             <Link href="/settings#projects" prefetch={false}>Manage projects</Link>
-          </div>
+          </div>}
+          {projects.length === 0 && <Link href="/settings#projects" prefetch={false} className="home-account">Manage projects</Link>}
         </div>
+        {projects.length > 0 && <>
         <div className="home-filters" ref={filters} role="group" aria-label="Filter projects">{PROJECT_FILTERS.map((value) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} <span>{projects.filter((run) => matchesProjectFilter(run, value)).length}</span></button>)}</div>
         <div className="project-summary">
           <label>Sort by <select value={order} onChange={event => setOrder(event.target.value as ProjectOrder)}>
@@ -126,10 +128,11 @@ export function ProjectHome({ name, initialPage, usage, scope }: { scope: string
           </select></label>
           {(search || filter !== "All") && <button className="home-text-button" onClick={() => { setQuery(""); setFilter("All"); }}>Reset filters</button>}
         <p role="status" className="home-filter-help">{visible.length} of {projects.length} projects {nextOffset === null ? "saved" : "loaded"}. Active excludes archived projects.{nextOffset !== null ? " Load older runs to see more." : ""}</p></div>
+        </>}
         {error && <p className="home-error" role="alert">{error}</p>}<p className="home-notice" role="status">{notice}</p>
         {visible.length ? <div className="home-project-grid">{visible.map((run) => <article className="home-project" data-status={run.applicationStatus} key={run.projectId || run.accountRunId || run.id}><ResumeExcerpt run={run} /><div className="home-project-info"><span className="home-status">{applicationStatusCopy(run.applicationStatus).label}</span><h3>{run.projectTitle || run.filename}</h3><p>{run.filename}</p><small>{projectDate(run.createdAt)} · {run.score}/100 fit</small>
           {run.projectId && <CompareVersions latest={run} runs={runs} />}<div className="home-actions"><Link className="home-button" href={savedRunHistoryHref(run, { restore: Boolean(projectResumeText(run)) })} prefetch={false}>Open project →</Link>{run.projectId && run.applicationStatus !== "archived" && run.applicationStatus !== "active" && <button className="home-text-button" disabled={pendingProject !== null || loading} onClick={() => archive(run, true)}>Mark for follow-up</button>}
-          {run.projectId && <button className="home-text-button" disabled={pendingProject !== null || loading} onClick={() => archive(run)}>{pendingProject === run.projectId ? "Saving…" : run.applicationStatus === "archived" ? "Move to Tailored" : "Archive"}</button>}</div></div></article>)}</div> : !error && <div className="home-empty"><h3>{search ? "No matching projects" : projects.length ? `No ${filter.toLowerCase()} projects loaded` : "Your next opportunity starts here"}</h3><p>{search ? "Try another role, title or filename, or clear your search." : projects.length ? "Try another filter or load older runs." : "Complete a tailoring run in Studio and your saved project will appear here."}</p><Link className="home-button home-primary" href="/app" prefetch={false}>Open Studio →</Link></div>}
+          {run.projectId && <button className="home-text-button" disabled={pendingProject !== null || loading} onClick={() => archive(run)}>{pendingProject === run.projectId ? "Saving…" : run.applicationStatus === "archived" ? "Move to Tailored" : "Archive"}</button>}</div></div></article>)}</div> : !error && <div className="home-empty"><h3>{search ? "No matching projects" : projects.length ? `No ${filter.toLowerCase()} projects loaded` : "No saved projects yet"}</h3><p>{search ? "Try another role, title or filename, or clear your search." : projects.length ? "Try another filter or load older runs." : "Tailor your first resume to save it here with the job description and your downloads."}</p><Link className="home-button home-primary" href="/app" prefetch={false}>Open Studio →</Link></div>}
         {nextOffset !== null && <button className="home-button home-load" disabled={loading || pendingProject !== null} onClick={loadMore}>{loading ? "Loading projects…" : initialPage === null && !runs.length ? "Try again" : "Load older runs"}</button>}
       </section>
     </div><SiteFooter variant="compact" signedIn active="/home" />

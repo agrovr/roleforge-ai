@@ -21,6 +21,6 @@ test("shared landing artwork and demo actions do not prefetch hidden or protecte
   assert.match(brand, /href=\{href\} prefetch=\{false\}/);
   assert.match(brand, /label = "RoleForge AI home"/);
   assert.match(brand, /aria-label=\{label\}/);
-  assert.equal((studioDemo.match(/prefetch=\{false\}/g) || []).length, 4);
+  assert.equal((studioDemo.match(/prefetch=\{false\}/g) || []).length, 1);
   assert.doesNotMatch(studioDemo, /<Link(?![^>]*prefetch=\{false\})[^>]*>/);
 });

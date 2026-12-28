@@ -9,7 +9,8 @@ const globals = allPublicStyles;
 
 test("shared legal page keeps a legitimate policy footer", () => {
   assert.match(legalPage, /aria-label="Policy footer"/);
-  assert.match(legalPage, /&copy; \{currentYear\} RoleForge AI\. All rights reserved\./);
+  assert.match(legalPage, /<SiteFooter\b/);
+  assert.doesNotMatch(legalPage, /&copy;|All rights reserved/, "The shared footer already displays the copyright.");
   assert.match(legalPage, /function sectionId\(title: string\)/);
   assert.match(legalPage, /className="legal-index"/);
   assert.match(legalPage, /Document map/);

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const LandingStudioDemo = dynamic(
   () => import("./LandingStudioDemo").then((module) => module.LandingStudioDemo),
@@ -13,27 +13,14 @@ const LandingStudioDemo = dynamic(
 
 function StudioDemoPlaceholder() {
   return (
-    <div className="dash-demo-placeholder">
-      <div className="dash-mock-head">
-        <div className="dash-traffic" aria-hidden="true"><span /><span /><span /></div>
-        <div className="dash-mock-url">Interactive studio sample</div>
-      </div>
-      <div className="dash-demo-placeholder-body" role="status">
-        <div className="dash-demo-placeholder-copy">
-          <strong>Preparing the interactive workspace…</strong>
-          <span>The sample controls load as this section approaches.</span>
-        </div>
-      </div>
-    </div>
+    <div className="dash-demo-placeholder-body" role="status">Preparing the interactive workspace…</div>
   );
 }
 
 export function DeferredLandingStudioDemo({
   studioHref,
-  resumePreview,
 }: {
   studioHref: string;
-  resumePreview: ReactNode;
 }) {
   const [shouldLoad, setShouldLoad] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -94,7 +81,7 @@ export function DeferredLandingStudioDemo({
       ref={rootRef}
     >
       {shouldLoad ? (
-        <LandingStudioDemo studioHref={studioHref} resumePreview={resumePreview} />
+        <LandingStudioDemo studioHref={studioHref} />
       ) : (
         <StudioDemoPlaceholder />
       )}

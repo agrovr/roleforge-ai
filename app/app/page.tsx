@@ -191,7 +191,7 @@ type Stage = "idle" | "uploading" | "tailoring" | "exporting" | "ready" | "error
 type InputMode = TargetInputMode;
 type HistoryFilter = "all" | "account" | "local";
 type PreviewUploadState = "idle" | "reading" | "ready" | "error";
-type DownloadState = "idle" | "checking" | "ready" | "expired";
+type DownloadState = import("../lib/exportFormats").ExportDownloadState;
 type DownloadVerification = "fresh" | "verify";
 type ReviewTab = "score" | "gap" | "ats" | "resume" | "cover" | "interview" | "changes" | "history";
 type SavedRunSnapshot = {
@@ -1725,7 +1725,7 @@ export default function Page() {
     }
 
     if (!exportFormatAllowed(downloadFormat, accountStatus?.entitlement)) {
-      setDownloadState("expired");
+      setDownloadState("unavailable");
       setDownloadMessage(`${downloadFormat.toUpperCase()} export requires Premium. Switch to PDF or upgrade to download this format.`);
       return;
     }
@@ -1753,7 +1753,7 @@ export default function Page() {
       })
       .catch((caught) => {
         if ((caught as Error).name === "AbortError") return;
-        setDownloadState("expired");
+        setDownloadState("unavailable");
         setDownloadMessage(`This ${downloadFormat.toUpperCase()} link could not be checked. Run the export again if the download does not open.`);
       });
 
@@ -2720,7 +2720,7 @@ export default function Page() {
   const activeTargetName = targetUrlInfo?.label.replace(/\s+job target$/i, "");
   const activeDetail = result
     ? restoredHistoryId && !file
-      ? "Saved run restored · paste or upload the original resume to tailor again"
+      ? "Saved draft restored. You can review and export it here."
       : activeTargetName
       ? `Tailored and exported for ${activeTargetName}`
       : hasTarget
@@ -2845,10 +2845,13 @@ export default function Page() {
     subject: "Billing or Premium access",
     contextUrl: "/app#account",
   });
+  const regenerateExport = !review.modified && selectedExportAllowed && Boolean(result?.tailored_text?.trim()) &&
+    downloadFormat === selectedExportFormat && downloadState === "expired";
+  const createExportLabel = regenerateExport ? `Create new ${selectedFormatLabel}` : `Export ${selectedFormatLabel}`;
   const topExportLabel = topDownloadReady
     ? `Download ${currentDownloadLabel}`
     : result?.tailored_text?.trim()
-      ? `Export ${selectedFormatLabel}`
+      ? createExportLabel
       : "Export";
   const topExportTitle = topDownloadReady
     ? `Download the ready ${currentDownloadLabel} file`
@@ -2859,13 +2862,9 @@ export default function Page() {
       : "Run Tailor before exporting";
   const exportLabel = selectedDownloadReady
     ? `Download ${selectedFormatLabel}`
-    : downloadFormat === selectedExportFormat && downloadState === "checking"
+    : !review.modified && downloadFormat === selectedExportFormat && downloadState === "checking"
       ? `Checking ${selectedFormatLabel}`
-      : downloadFormat === selectedExportFormat && downloadState === "expired"
-        ? `${selectedFormatLabel} expired`
-        : result?.tailored_text
-          ? `Export ${selectedFormatLabel}`
-          : `Export ${selectedFormatLabel}`;
+      : createExportLabel;
   const selectedDownloadMessage = review.modified ? (editedFile ? "Reviewed copy ready to download." : "Export the reviewed copy to download your changes.") : selectedExportStatusMessage({
     downloadFormat,
     downloadState,
@@ -2912,7 +2911,7 @@ export default function Page() {
       icon: selectedDownloadReady ? "check" : "file",
       label: "Delivery",
       value: selectedDownloadReady ? "Download ready" : downloadState === "checking" ? "Checking" : hasTailoredDraft ? "Export next" : "Waiting",
-      detail: selectedDownloadMessage || (hasTailoredDraft ? `Create a ${selectedFormatLabel} export when ready.` : "Exports appear after a tailored draft is generated."),
+      detail: regenerateExport ? "Your saved draft is still available." : selectedDownloadMessage || (hasTailoredDraft ? `Create a ${selectedFormatLabel} export when ready.` : "Exports appear after a tailored draft is generated."),
       tone: selectedDownloadReady ? "good" : hasTailoredDraft ? "ready" : "warn",
     },
   ];
@@ -3450,7 +3449,7 @@ export default function Page() {
           ? "All visible projects are saved to your account. Switch to All or Account to review them."
           : "Complete a tailor run and it will stay in this browser with the preview, target, scores, and download ready to reopen."
         : signedIn
-          ? "Complete a tailor run and it will save here with resume preview, target details, scores, and a one-click studio restore."
+          ? "Tailor a resume in Studio to save your first project here."
           : "Complete a tailor run and it will stay in this browser with the preview, target, scores, and download ready to reopen.";
   const historyDownloadEntriesFor = (entry: HistoryItem) =>
     historyDownloadEntries(entry, accountStatus?.entitlement).map((download) => ({
@@ -4244,7 +4243,7 @@ export default function Page() {
                     <RoleForgeIcon name="plus" size={14} /> New resume
                   </button>
                 ) : null}
-                {runNextAction ? (
+                {runNextAction && !(result && !file && runNextAction.href === "#input") ? (
                   <Link
                     className="studio-run-next-action"
                     href={runNextAction.href}
@@ -4653,7 +4652,7 @@ export default function Page() {
                 }}>Back to review</button>}
                 <div className="studio-card-head">
                   <div>
-                    <div className="eyebrow">{signedIn ? "Saved projects" : "Browser history"}</div>
+                    {visibleHistoryGroups.length > 0 && <div className="eyebrow">{signedIn ? "Saved projects" : "Browser history"}</div>}
                     <h2 className="panel-title">
                       {visibleHistoryGroups.length
                         ? `${visibleHistoryGroups.length} project${visibleHistoryGroups.length === 1 ? "" : "s"}`

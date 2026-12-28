@@ -22,7 +22,7 @@ export type HelpSection = {
 
 export type HelpQuickLink = {
   href: string;
-  icon: "file" | "layers" | "settings" | "mail" | "scan" | "lock" | "sparkle";
+  icon: "download" | "file" | "layers" | "settings" | "mail" | "scan" | "lock" | "sparkle";
   label: string;
   detail: string;
 };
@@ -56,6 +56,27 @@ const helpSections: readonly HelpSection[] = [
     body: [
       "Completed signed-in runs can save to your account so you can restore drafts, track application stages, rename projects, and remove saved work from Settings.",
       "Browser history can still hold local runs, and the Studio account menu can save eligible browser runs into your signed-in account.",
+    ],
+  },
+  {
+    title: "Review changes, rewrite and undo",
+    body: [
+      "In Studio, compare each suggestion with the original. Keep your wording, apply the edit or write your own. Use Undo to step back and Redo to bring an edit back.",
+      "Review choices and rewrites stay in this browser for your account and run. Restore that run from History on the same device and browser. Download a copy before clearing browser data.",
+    ],
+  },
+  {
+    title: "Reader or Review PDF?",
+    body: [
+      "Reader adjusts the text to your screen. Use it to check the wording without the editing tools.",
+      "Review PDF shows the actual page breaks and spacing of your download. Changes made inside the PDF preview affect that export only.",
+    ],
+  },
+  {
+    title: "Expired download or missing export",
+    body: [
+      "Open History and try the download again. If the link expired, RoleForge can rebuild the file from a saved draft. You can also restore the project and choose Create new PDF in Studio. You don’t need another tailoring run.",
+      "If there’s no saved draft, check your Downloads folder. For access errors, sign in with the original account. DOCX and TXT require Premium.",
     ],
   },
   {
@@ -194,7 +215,8 @@ export default function HelpPage() {
       <HelpHubHeader active="help" />
       <main className="legal-shell help-shell" id="help-hub-main">
 
-      <HelpSearch quickLinks={quickLinks} helpSections={helpSections} />
+      <HelpSearch quickLinks={quickLinks} helpSections={helpSections}
+        troubleshooting={helpActionRoutes.map(({title, issue, firstStep, href, icon}) => ({label: title, detail: firstStep, issue, href, icon}))} />
 
       <section className="help-action-routes" id="try-first" aria-labelledby="help-action-title">
         <div className="help-action-head">

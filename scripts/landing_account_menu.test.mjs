@@ -98,6 +98,7 @@ test("landing uses the shared footer with real account and support destinations"
   const footer = readFileSync("app/components/SiteFooter.tsx", "utf8");
   assert.match(landingPage, /<SiteFooter \/>/);
   for (const href of ["/app", "/templates", "/settings#projects", "/settings#billing", "/help", "/support", "/status", "/privacy", "/terms"]) assert.ok(footer.includes(href), href);
-  assert.match(footer, /new Date\(\)\.getFullYear\(\)/);
-  assert.match(footer, /aria-label="Footer legal links"/);
+  assert.match(footer, /&copy; \{Math\.max\(2027, new Date\(\)\.getFullYear\(\)\)\} RoleForge AI\./);
+  for (const url of ["/privacy", "/terms"]) assert.equal(footer.split(JSON.stringify(url)).length, 2);
+  assert.match(footer, /mailto:support@roleforge\.fyi/);
 });
