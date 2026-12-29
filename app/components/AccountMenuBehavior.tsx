@@ -43,16 +43,22 @@ export function AccountMenuBehavior() {
       if (!(target instanceof Element)) return;
 
       const currentMenu = target.closest<HTMLDetailsElement>("details[data-account-menu]");
-      if (currentMenu) {
-        if (!target.closest("summary") && target.closest("a, button[type='submit']")) {
-          closeMenu(currentMenu);
-        }
-        return;
-      }
+      if (currentMenu) return;
 
       for (const menu of openAccountMenus()) {
         closeMenu(menu);
       }
+    }
+
+    // A pointerdown can hide a link before its click is delivered. Handle both
+    // keyboard and pointer activation here, after the target receives the click.
+    function handleClick(event: MouseEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const currentMenu = target.closest<HTMLDetailsElement>("details[data-account-menu]");
+      if (!currentMenu?.open || target.closest("summary")) return;
+      if (target.closest("[data-close-account]")) closeMenu(currentMenu, { restoreFocus: true });
+      else if (target.closest("a, button[type='submit']")) closeMenu(currentMenu);
     }
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -79,16 +85,20 @@ export function AccountMenuBehavior() {
       const currentMenu = target.closest<HTMLDetailsElement>("details[data-account-menu]");
       if (currentMenu?.open) {
         closeOtherMenus(currentMenu);
+      } else {
+        for (const menu of openAccountMenus()) closeMenu(menu);
       }
     }
 
     document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("click", handleClick);
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("toggle", handleToggle, true);
     document.addEventListener("focusin", handleFocusIn);
 
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("click", handleClick);
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("toggle", handleToggle, true);
       document.removeEventListener("focusin", handleFocusIn);

@@ -1,0 +1,195 @@
+/* Shared by the server-rendered account menus and the Studio dialog. */
+html[data-theme] body .site-header {
+  & :is(.studio-account-menu, details[data-account-menu]) {
+    position: relative;
+    width: auto;
+    flex: none;
+    min-width: 0;
+    margin: 0;
+    line-height: 1;
+  }
+  & .studio-account-button, & .studio-account-avatar {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--ink-0);
+    color: var(--surface);
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    box-shadow: none;
+    overflow: hidden;
+    transform: none;
+  }
+  & .studio-account-button {cursor: pointer}
+  & .studio-account-button:is(:hover,:focus-visible,[aria-expanded="true"]) {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+  & .studio-account-button::before, & .studio-account-button::after {content: none}
+  & :is(.studio-account-avatar,.studio-account-button) .account-avatar-initials {
+    display: grid; place-items: center; margin: 0; color: var(--surface);
+    font: 600 13px/1 var(--font-inter), sans-serif; letter-spacing: 0;
+  }
+  & .studio-account-avatar .account-avatar-photo {margin: 0}
+  & .site-header-menu-links {
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    box-shadow: var(--lift);
+    border-radius: 12px;
+  }
+  & .site-header-menu-links a {justify-content: start; padding-inline: 14px; font-weight: 500}
+  & .studio-account-popover {
+    position: absolute;
+    inset: calc(100% + 12px) 0 auto auto;
+    width: min(384px, calc(100vw - 72px));
+    max-height: calc(100dvh - 104px);
+    padding: 0 18px 10px;
+    background: var(--surface);
+    color: var(--ink-0);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--lift);
+    isolation: isolate;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--line-2) transparent;
+    scrollbar-width: thin;
+    scroll-padding: 62px 0 12px;
+    z-index: 80;
+    text-align: start;
+    white-space: normal;
+    font: 400 14px/1.5 var(--font-inter), sans-serif;
+    letter-spacing: normal;
+    text-transform: none;
+    overflow-wrap: anywhere;
+    &::before, &::after, & :is(a,button,span,summary)::before, & :is(a,button,span,summary)::after {
+      content: none;
+    }
+    & :is(a,button,summary) {
+      border: 0;
+      cursor: pointer;
+      min-width: 0;
+      min-height: 40px;
+      text-align: left;
+      white-space: normal;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+      color: var(--ink-1);
+      font: 500 14px/1.4 var(--font-inter), sans-serif;
+      letter-spacing: normal;
+      text-decoration: none;
+      text-transform: none;
+      border-radius: 7px;
+      background: none;
+      box-shadow: none;
+      transform: none;
+      padding: 8px 6px;
+    }
+    & :is(a,button,summary):hover {background: var(--surface-2); color: var(--action)}
+    & :is(a,button,summary):focus-visible {outline: 2px solid var(--action); outline-offset: -2px}
+    & svg {flex: none; color: currentColor}
+    & .studio-account-popover-head {
+      display: flex; position: sticky; top: 0; align-items: center; z-index: 3;
+      padding: 10px 0 6px; margin: 0; border-bottom: 1px solid var(--line); background: var(--surface);
+      & span {color: var(--ink-0); text-transform: none; font: 500 22px/1.2 var(--font-fraunces), Georgia, serif; letter-spacing: -.025em}
+      & button {display: grid; place-items: center; width: 40px; height: 40px; margin-right: -6px}
+    }
+    & .studio-account-identity {
+      display: grid; grid-template-columns: 40px minmax(0,1fr); padding: 16px 0 12px;
+      margin: 0; gap: 12px; align-items: start; background: none; border: none; box-shadow: none;
+      & > div + div {display: grid; gap: 2px; min-width: 0}
+      & .studio-account-email {font: 600 15px/1.45 var(--font-inter), sans-serif; text-wrap: pretty; white-space: normal; overflow-wrap: anywhere}
+      & > div + div span {color: var(--ink-2); font: 400 13px/1.5 var(--font-inter), sans-serif; margin: 0; white-space: normal}
+      & :is(.public-account-reference,.studio-account-reference) {display: flex; align-items: center; flex-wrap: wrap; gap: 0 7px; padding: 0}
+      & button {display: inline-flex; gap: 4px; align-items: center; font-size: 12px; min-height: 32px; color: var(--action); padding: 4px}
+    }
+    & .studio-account-next-step {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: none; box-shadow: none; border: none; padding: 0; margin: 0 0 8px;
+      overflow: visible; border-radius: 0;
+      &::before, &::after {content: none}
+    }
+    & .studio-account-next-step-icon {display: grid; place-items: center; background: none; border: 0; box-shadow: none; color: var(--action); width: 18px; height: 24px}
+    & .studio-account-next-step-copy {
+      flex: 1 1 125px; min-width: 0;
+      & strong {font: 500 14px/1.45 var(--font-inter), sans-serif; color: var(--ink-1); text-wrap: pretty}
+      & small {font: 400 13px/1.5 var(--font-inter), sans-serif; color: var(--ink-2)}
+    }
+    & .studio-account-next-step-action {
+      display: inline-flex; flex: 0 1 auto; align-items: center; justify-content: center;
+      width: auto; padding: 8px 12px; background: var(--action); color: var(--action-text); font-size: 13px; border-radius: 7px;
+      &:hover {color: var(--action-text); background: var(--action-hover)}
+      &:focus-visible {outline-offset: 2px}
+      &:disabled {opacity: .65; cursor: default}
+    }
+    & :is(.studio-account-notice,.studio-account-sync) {
+      display: block; padding: 6px 0; margin: 0; border: 0; border-radius: 0; background: none;
+      color: var(--ink-2); box-shadow: none; font: 400 13px/1.5 var(--font-inter), sans-serif;
+      &.error {color: var(--danger)}
+    }
+    & :is(.studio-account-shortcuts,.studio-account-next-actions,.studio-account-utilities) {
+      display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 4px;
+      padding: 6px 0; margin: 0; border: none; background: none;
+      & :is(a,button) {
+        display: flex; align-items: center; justify-content: start; gap: 9px;
+        grid-column: auto; font-size: 13px; padding: 9px 5px; color: var(--ink-1);
+        & svg {color: var(--ink-3); width: 16px; height: 16px}
+        &:hover, &:hover svg {color: var(--action)}
+      }
+    }
+    & .studio-account-next-actions {border-bottom: 1px solid var(--line)}
+    & .studio-account-next-actions a:first-child, & .studio-account-sync-actions button {color: var(--action)}
+    & .account-fold {
+      display: block; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0;
+      background: none; box-shadow: none;
+      & > summary {
+        display: flex; align-items: center; gap: 12px; min-height: 45px; list-style: none;
+        &::-webkit-details-marker {display: none}
+        & small {margin-left: auto; color: var(--ink-2); font: 400 13px/1.4 var(--font-inter), sans-serif}
+        &::after {content: ""; flex: none; width: 7px; height: 7px; margin: -3px 5px 0 auto; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg)}
+        &:has(small)::after {margin-left: 2px}
+      }
+      &[open] > summary::after {transform: rotate(225deg); margin-top: 3px}
+      & :is(.studio-account-insights,.studio-account-recent,.studio-account-list) {
+        display: grid; grid-template-columns: minmax(0,1fr); padding: 0 0 8px;
+        border: 0; background: none; gap: 2px; margin: 0; box-shadow: none;
+        & a {display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px}
+        & :is(strong,span,small) {color: var(--ink-2); font: 400 13px/1.4 var(--font-inter), sans-serif; text-wrap: pretty; white-space: normal; margin: 0}
+        & strong {color: var(--ink-0); font-weight: 600}
+        & small {display: block}
+      }
+      & .studio-account-insights a span {text-align: right}
+      & .studio-account-recent-head {display: flex; justify-content: end; margin: 0; padding: 0; border: 0}
+      & .studio-account-recent-head a {color: var(--action)}
+      & .studio-account-list .studio-account-summary {display: grid; gap: 3px}
+    }
+    & form[action="/auth/signout"] {
+      border-top: 1px solid var(--line); padding: 6px 0 0; margin: 0;
+      & button {width: 100%; justify-content: start; color: var(--ink-2); padding-left: 6px}
+    }
+    @container studio-account-popover (max-width: 294px) {
+      & .studio-account-identity {grid-template-columns: minmax(0,1fr)}
+      & .studio-account-avatar {display: none}
+      & .studio-account-next-step-action {width: 100%}
+      & :is(.studio-account-shortcuts,.studio-account-next-actions,.studio-account-utilities) :is(a,button) {gap: 5px; padding-inline: 2px}
+    }
+    @container studio-account-popover (max-width: 250px) {
+      & :is(.studio-account-shortcuts,.studio-account-next-actions,.studio-account-utilities) {grid-template-columns: minmax(0,1fr)}
+    }
+  }
+}
+@media (max-width: 620px) {
+  html[data-theme] body .site-header {
+    & .studio-account-popover, & .site-header-menu-links {
+      --menu-top: 108px;
+      position: fixed; inset: var(--menu-top) 12px auto auto; width: min(384px, calc(100vw - 24px));
+      max-height: calc(100dvh - var(--menu-top) - 14px - env(safe-area-inset-bottom));
+    }
+    & .studio-account-popover {padding-inline: 14px}
+    & .studio-account-popover :is(button,a,summary) {min-height: 44px}
+  }
+}

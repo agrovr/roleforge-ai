@@ -407,9 +407,6 @@ html[data-theme] body .rf-studio-page {
     border-radius:16px;
   }
   & .rf-studio-stats .rf-studio-stat {background:none;border:0;border-radius:0;padding:0;box-shadow:none;min-width:0}
-  & #ats .studio-card-head {flex-wrap:wrap;align-items:baseline;gap:8px 16px;padding:0}
-  & #ats .studio-card-head > div {flex:1 1 13rem}
-  & #ats .ats-score {flex:none;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
   & .rf-studio-stat .rf-studio-stat-label {text-transform:none;font:500 13px/1.4 var(--font-inter),sans-serif;letter-spacing:0;color:var(--ink-2)}
   & .rf-studio-stat .rf-studio-stat-row {display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
   & .rf-studio-stat .rf-studio-stat-row span {font-size:26px}
@@ -598,11 +595,7 @@ html[data-theme] body .rf-studio-page {
   & #assets .generated-list {display:block;margin:0;padding:0;max-height:none;overflow:visible}
   & #assets .generated-list li {padding:0;margin:0;box-shadow:none;border:none;background:none;display:block;overflow-wrap:anywhere}
   & #assets .generated-list summary {padding:12px 0;cursor:pointer;font:500 15px/1.55 var(--font-inter),sans-serif;color:var(--ink-0)}
-  & #assets .generated-list summary::marker {color:var(--action)}
   & #assets .generated-list > li + li {border-top:1px solid var(--line);border-radius:0}
-  & #assets .generated-list ul {padding:0 0 10px 20px}
-  & #assets .generated-list ul li::marker {content:"•  ";color:var(--action)}
-  & #assets .generated-list ul li {display:list-item;list-style:disc outside;font:400 14px/1.65 var(--font-inter),sans-serif;margin:4px 0;color:var(--ink-1)}
 }
 @media(max-width:680px) {
   html[data-theme] body .rf-studio-page {

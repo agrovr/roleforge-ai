@@ -166,6 +166,7 @@ function Nav({
               <div className="studio-account-popover landing-account-popover" role="group" aria-label="Account menu">
                 <div className="studio-account-popover-head">
                   <span>Account</span>
+                  <button type="button" data-close-account aria-label="Close account menu"><RoleForgeIcon name="x" size={16} /></button>
                 </div>
                 <div className="studio-account-identity">
                   <div className="studio-account-avatar" aria-hidden="true">
@@ -173,7 +174,7 @@ function Nav({
                   </div>
                   <div>
                     <strong className="studio-account-email" title={accountEmail}>{accountName}</strong>
-                    <span>{accountEmail}</span>
+                    {accountEmail !== accountName && <span>{accountEmail}</span>}
                     {accountReferenceLabel ? (
                       <span className="studio-account-reference">
                         <span>Account ref {accountReferenceLabel}</span>
@@ -181,20 +182,6 @@ function Nav({
                       </span>
                     ) : null}
                   </div>
-                </div>
-                <div className="studio-account-insights landing-account-insights" aria-label="Landing account summary">
-                  <Link href={billingHref}>
-                    <strong>{planLabel}</strong>
-                    <span>{planCaption}</span>
-                  </Link>
-                  <Link href="/settings#exports">
-                    <strong>{exportLabel}</strong>
-                    <span>{exportCaption}</span>
-                  </Link>
-                  <Link href="/status">
-                    <strong>Status</strong>
-                    <span>Live readiness</span>
-                  </Link>
                 </div>
                 <div className="studio-account-next-actions landing-account-next-actions" aria-label="Recommended account actions">
                   <Link href="/app"><RoleForgeIcon name="file" size={14} /> Resume work</Link>
@@ -204,37 +191,50 @@ function Nav({
                   {supportAdmin ? <Link href="/admin/support"><RoleForgeIcon name="mail" size={14} /> Support inbox</Link> : null}
                 </div>
                 <div className="studio-account-shortcuts landing-account-shortcuts">
-                  <Link href="/app"><RoleForgeIcon name="file" size={14} /> Studio</Link>
                   <Link href="/templates"><RoleForgeIcon name="layers" size={14} /> Templates</Link>
                   <Link href="/settings"><RoleForgeIcon name="settings" size={14} /> Settings</Link>
-                  <Link href="/settings#billing"><RoleForgeIcon name="lock" size={14} /> Billing</Link>
+                  {landingBillingHref === "/status" ? (
+                    <Link href="/settings#billing"><RoleForgeIcon name="lock" size={14} /> Billing</Link>
+                  ) : (
+                    <Link href="/status"><RoleForgeIcon name="scan" size={14} /> System status</Link>
+                  )}
                   <Link href="/help"><RoleForgeIcon name="mail" size={14} /> Help</Link>
-                  <Link href="/support"><RoleForgeIcon name="mail" size={14} /> Support</Link>
                   <Link href="/updates"><RoleForgeIcon name="sparkle" size={14} /> Updates</Link>
-                  <Link href="/status"><RoleForgeIcon name="scan" size={14} /> System status</Link>
                 </div>
-                <div className="studio-account-utilities landing-account-utilities" aria-label="Account utilities">
-                  <a href="/api/account/export">
-                    <RoleForgeIcon name="download" size={14} /> Export account record
-                  </a>
-                  <Link href="/settings#security">
-                    <RoleForgeIcon name="lock" size={14} /> Security
-                  </Link>
-                  <Link href="/settings#preferences">
-                    <RoleForgeIcon name="layers" size={14} /> Preferences
-                  </Link>
-                  <Link href="/settings#support">
-                    <RoleForgeIcon name="mail" size={14} /> Support history
-                  </Link>
-                  {supportAdmin ? (
-                    <Link href="/admin/support">
-                      <RoleForgeIcon name="mail" size={14} /> Support inbox
+                <details className="account-fold">
+                  <summary>Plan and exports<small>{planLabel}</small></summary>
+                  <div className="studio-account-insights landing-account-insights" aria-label="Landing account summary">
+                    <Link href={billingHref}>
+                      <strong>{planLabel}</strong>
+                      <span>{planCaption}</span>
                     </Link>
-                  ) : null}
-                  <Link href="/support">
-                    <RoleForgeIcon name="mail" size={14} /> Contact support
-                  </Link>
-                </div>
+                    <Link href="/settings#exports">
+                      <strong>{exportLabel}</strong>
+                      <span>{exportCaption}</span>
+                    </Link>
+                    <Link href="/status">
+                      <strong>Status</strong>
+                      <span>Live readiness</span>
+                    </Link>
+                  </div>
+                </details>
+                <details className="account-fold">
+                  <summary>Account tools</summary>
+                  <div className="studio-account-utilities landing-account-utilities" aria-label="Account utilities">
+                    <a href="/api/account/export">
+                      <RoleForgeIcon name="download" size={14} /> Export account record
+                    </a>
+                    <Link href="/settings#security">
+                      <RoleForgeIcon name="lock" size={14} /> Security
+                    </Link>
+                    <Link href="/settings#preferences">
+                      <RoleForgeIcon name="layers" size={14} /> Preferences
+                    </Link>
+                    <Link href="/settings#support">
+                      <RoleForgeIcon name="mail" size={14} /> Support history
+                    </Link>
+                  </div>
+                </details>
                 <form className="studio-account-form" action="/auth/signout" method="post">
                   <input type="hidden" name="next" value="/login?account=signed-out" />
                   <button className="ghost-button studio-account-submit" type="submit">Sign out</button>

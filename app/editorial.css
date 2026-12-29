@@ -713,3 +713,42 @@ html[data-theme] body .site-header .public-account-loading > span[aria-hidden="t
 }
 html[data-theme] body .studio-opening .studio-auth-progress {height:4px;border-radius:4px;overflow:hidden}
 html[data-theme] body .studio-opening .studio-auth-progress::before {background:var(--action);border-radius:4px}
+
+/* Secondary controls use the same type weights and surfaces as the workspace. */
+html[data-theme] body {
+  & .site-header.nav {backdrop-filter: none; -webkit-backdrop-filter: none}
+  & .studio-auth-shell .studio-auth-card {
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: none;
+    &::before, &::after {content: none}
+    & .primary-button {color: var(--action-text); background: var(--action)}
+    & .primary-button:hover {background: var(--action-hover)}
+  }
+  & .site-footer :is(h3, a[aria-current]), & .login-page :is(.login-oauth, .studio-account-form label),
+  & .landing-page :is(.price-status,.faq-grid strong),
+  & .templates-page-shell :is(.templates-filter-summary strong,.templates-fit-guide strong),
+  & .help-hub-page :is(.support-detail strong,.support-intake strong) {font-weight: 600}
+  & .login-page .studio-account-divider span {font-size: 13px; letter-spacing: 0; font-weight: 500; text-transform: none}
+  & .updates-shell {
+    & :is(.updates-ledger-head strong,.updates-ledger a strong) {font-size: 16px; font-weight: 600}
+    & .updates-ledger a small {font-size: 14px; font-weight: 400; line-height: 1.5}
+    & :is(.updates-card-meta span,.updates-card-meta time,.updates-hero-card span,.updates-ledger a span) {font-weight: 500; letter-spacing: 0; text-transform: none}
+    & .updates-card-meta :is(span,time) {font-size: 13px}
+  }
+  & .rf-settings-page .settings-page-main {
+    & :is(label, .settings-account-health-copy strong,.settings-price-kicker,.settings-export-item span,.settings-plan-info-item strong,
+      .settings-project-empty strong,.settings-project-onboarding-steps span,.settings-status-pill) {font-weight: 600}
+    & :is(.settings-account-health-copy span,.settings-usage-meta span,.settings-document-hub-head small,.settings-export-item small,.settings-plan-info-item span) {font-weight: 500; letter-spacing: 0; text-transform: none}
+    & :is(.settings-account-reference-copy,.settings-account-email-copy) {font-weight: 500; font-size: 13px; min-height: 36px; border-radius: 8px; color: var(--action)}
+  }
+  & .rf-admin-page .admin-support-shell {
+    & :is(.admin-support-card,.admin-support-workbench,.admin-support-setup,.admin-support-readiness-card,.admin-support-playbook) {
+      background: var(--surface); color: var(--ink-1); border-color: var(--line);
+      box-shadow: none; transform: none; border-radius: 12px;
+    }
+    & :is(.admin-support-card,.admin-support-workbench,.admin-support-readiness-card)::before,
+    & :is(.admin-support-card,.admin-support-workbench,.admin-support-readiness-card)::after {content: none}
+    & :is(button,label,small,strong) {font-weight: 600; letter-spacing: 0}
+    & button {box-shadow: none; transform: none; border-radius: 8px}
+    & .admin-support-filter button.active {background: var(--action); color: var(--action-text)}
+  }
+}

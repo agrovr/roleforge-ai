@@ -115,8 +115,7 @@ export function PublicAccountMenu({ supportHref = "/support" }: PublicAccountMen
       ? "View Premium"
       : "Billing status";
   const billingActionHref = premiumActive || status?.billing?.checkoutReady ? "/settings#billing" : "/status";
-  const projectActionLabel = typeof savedProjectCount === "number" && savedProjectCount > 0 ? "Restore project" : "Start project";
-  const projectActionHref = typeof savedProjectCount === "number" && savedProjectCount > 0 ? "/settings#projects" : "/app";
+  const projectActionLabel = savedProjectCount === 0 ? "Start project" : "Resume work";
   const supportActionLabel = typeof supportRequestCount === "number" && supportRequestCount > 0 ? "Support history" : "Contact support";
   const supportActionHref = typeof supportRequestCount === "number" && supportRequestCount > 0 ? "/settings#support" : supportHref;
 
@@ -152,6 +151,7 @@ export function PublicAccountMenu({ supportHref = "/support" }: PublicAccountMen
       <div className="studio-account-popover settings-account-popover public-account-popover" role="group" aria-label="Account menu">
         <div className="studio-account-popover-head">
           <span>Account</span>
+          <button type="button" data-close-account aria-label="Close account menu"><RoleForgeIcon name="x" size={16} /></button>
         </div>
         <div className="studio-account-identity">
           <div className="studio-account-avatar" aria-hidden="true">
@@ -159,7 +159,7 @@ export function PublicAccountMenu({ supportHref = "/support" }: PublicAccountMen
           </div>
           <div>
             <strong className="studio-account-email" title={accountEmail}>{accountName}</strong>
-            <span>{accountEmail}</span>
+            {accountEmail !== accountName && <span>{accountEmail}</span>}
             {accountReferenceLabel ? (
               <span className="public-account-reference">
                 <span>Account ref {accountReferenceLabel}</span>
@@ -168,67 +168,66 @@ export function PublicAccountMenu({ supportHref = "/support" }: PublicAccountMen
             ) : null}
           </div>
         </div>
-        <div className="studio-account-insights public-account-insights" aria-label="Public page account summary">
-          <Link href="/settings#billing">
-            <strong>{planLabel}</strong>
-            <span>{planCaption}</span>
-          </Link>
-          <Link href="/settings#exports">
-            <strong>{exportLabel}</strong>
-            <span>{exportCaption}</span>
-          </Link>
-          <Link href="/settings#usage">
-            <strong>{usageLabel}</strong>
-            <span>{usageCaption}</span>
-          </Link>
-          <Link href="/settings#projects">
-            <strong>{savedProjectLabel}</strong>
-            <span>{savedProjectCaption}</span>
-          </Link>
-          <Link href="/settings#support">
-            <strong>{supportRequestLabel}</strong>
-            <span>{supportRequestCaption}</span>
-          </Link>
-        </div>
         <div className="studio-account-next-actions public-account-next-actions" aria-label="Recommended account actions">
-          <Link href="/app"><RoleForgeIcon name="file" size={14} /> Resume work</Link>
+          <Link href="/app"><RoleForgeIcon name="file" size={14} /> {projectActionLabel}</Link>
           <Link href={billingActionHref}><RoleForgeIcon name="lock" size={14} /> {billingActionLabel}</Link>
-          <Link href={projectActionHref}><RoleForgeIcon name="chart" size={14} /> {projectActionLabel}</Link>
+          <Link href="/settings#projects"><RoleForgeIcon name="chart" size={14} /> {savedProjectCount ? "Restore project" : "Saved projects"}</Link>
           <Link href={supportActionHref}><RoleForgeIcon name="mail" size={14} /> {supportActionLabel}</Link>
           {supportAdmin ? <Link href="/admin/support"><RoleForgeIcon name="mail" size={14} /> Support inbox</Link> : null}
         </div>
         <div className="studio-account-shortcuts settings-account-shortcuts public-account-shortcuts">
-          <Link href="/app"><RoleForgeIcon name="file" size={14} /> Studio</Link>
           <Link href="/settings"><RoleForgeIcon name="settings" size={14} /> Settings</Link>
-          <Link href="/settings#projects"><RoleForgeIcon name="chart" size={14} /> Saved projects</Link>
-          <Link href="/settings#billing"><RoleForgeIcon name="lock" size={14} /> Billing</Link>
           <Link href="/templates"><RoleForgeIcon name="layers" size={14} /> Templates</Link>
-          <Link href="/status"><RoleForgeIcon name="scan" size={14} /> Status</Link>
+          {billingActionHref === "/status" ? (
+            <Link href="/settings#billing"><RoleForgeIcon name="lock" size={14} /> Billing</Link>
+          ) : (
+            <Link href="/status"><RoleForgeIcon name="scan" size={14} /> Status</Link>
+          )}
           <Link href="/updates"><RoleForgeIcon name="sparkle" size={14} /> Updates</Link>
-          <Link href={supportHref}><RoleForgeIcon name="mail" size={14} /> Support</Link>
+          {supportActionHref !== supportHref && <Link href={supportHref}><RoleForgeIcon name="mail" size={14} /> Support</Link>}
         </div>
-        <div className="studio-account-utilities settings-account-utilities public-account-utilities" aria-label="Account utilities">
-          <a href="/api/account/export">
-            <RoleForgeIcon name="download" size={14} /> Export account record
-          </a>
-          <Link href="/settings#security">
-            <RoleForgeIcon name="lock" size={14} /> Security
-          </Link>
-          <Link href="/settings#support">
-            <RoleForgeIcon name="mail" size={14} /> Support history
-          </Link>
-          {supportAdmin ? (
-            <Link href="/admin/support">
-              <RoleForgeIcon name="mail" size={14} /> Support inbox
+        <details className="account-fold">
+          <summary>Plan and activity<small>{planLabel}</small></summary>
+          <div className="studio-account-insights public-account-insights" aria-label="Public page account summary">
+            <Link href="/settings#billing">
+              <strong>{planLabel}</strong>
+              <span>{planCaption}</span>
             </Link>
-          ) : null}
-          <Link href="/help">
-            <RoleForgeIcon name="mail" size={14} /> Help center
-          </Link>
-          <Link href={supportHref}>
-            <RoleForgeIcon name="mail" size={14} /> Contact support
-          </Link>
-        </div>
+            <Link href="/settings#exports">
+              <strong>{exportLabel}</strong>
+              <span>{exportCaption}</span>
+            </Link>
+            <Link href="/settings#usage">
+              <strong>{usageLabel}</strong>
+              <span>{usageCaption}</span>
+            </Link>
+            <Link href="/settings#projects">
+              <strong>{savedProjectLabel}</strong>
+              <span>{savedProjectCaption}</span>
+            </Link>
+            <Link href="/settings#support">
+              <strong>{supportRequestLabel}</strong>
+              <span>{supportRequestCaption}</span>
+            </Link>
+          </div>
+        </details>
+        <details className="account-fold">
+          <summary>Account tools</summary>
+          <div className="studio-account-utilities settings-account-utilities public-account-utilities" aria-label="Account utilities">
+            <a href="/api/account/export">
+              <RoleForgeIcon name="download" size={14} /> Export account record
+            </a>
+            <Link href="/settings#security">
+              <RoleForgeIcon name="lock" size={14} /> Security
+            </Link>
+            <Link href="/settings#support">
+              <RoleForgeIcon name="mail" size={14} /> Support history
+            </Link>
+            <Link href="/help">
+              <RoleForgeIcon name="mail" size={14} /> Help center
+            </Link>
+          </div>
+        </details>
         <form className="studio-account-form" action="/auth/signout" method="post">
           <input type="hidden" name="next" value="/login?account=signed-out" />
           <button className="ghost-button studio-account-submit" type="submit">Sign out</button>

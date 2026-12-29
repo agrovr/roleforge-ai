@@ -177,3 +177,59 @@ html[data-theme] body .rf-studio-page {
   }
 }
 @keyframes ink-settle {from{opacity:.6;transform:translateY(5px)}}
+
+/* Review tools sit on the same page as the working draft. */
+html[data-theme] body .rf-studio-page {
+  & #history :is(.history-application-kit,.history-export-panel) {
+    padding: 16px 0; background: none; box-shadow: none; border-radius: 0;
+    border: none; border-top: 1px solid var(--line);
+  }
+  & #history :is(.btn,.btn span,.history-selected-run span,.history-selected-run small,.history-version-formats,strong),
+  & :is(.rf-file-action,.rf-file-copy strong,.studio-top-button span,.export-format-chip,.export-format-chip small,
+      .studio-template-preference a,.studio-template-preference span,.studio-template-preference small,
+      .rf-target-segment button,.mode-segment button,.rf-target-text-hint strong,.rf-config-label,.rf-company-field span,
+      .rf-preflight-score,.rf-preflight-copy span,.rf-preflight-copy strong,.kw-label,.kw-count,.studio-jd-meta span,.copy-state) {
+    font-weight: 600;
+  }
+  & .studio-jd, & .copy-state {
+    background: var(--surface-2); box-shadow: none; border: 1px solid var(--line); border-radius: 8px;
+  }
+  & #ats {
+    min-width: 0; padding: 20px 0 0; border-top: 1px solid var(--line); color: var(--ink-0);
+    & header {display: flex; align-items: baseline; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap}
+    & h2 {margin: 0; font: 500 24px/1.2 var(--font-fraunces),Georgia,serif; letter-spacing: -.025em}
+    & header span {font: 500 24px/1.2 var(--font-fraunces),Georgia,serif; font-variant-numeric: tabular-nums}
+    & header small {font: 400 14px/1.4 var(--font-inter),sans-serif; color: var(--ink-2)}
+    & p {margin: 6px 0 0; font: 400 14px/1.6 var(--font-inter),sans-serif; color: var(--ink-2); text-wrap: pretty; overflow-wrap: anywhere}
+    & .ats-explanation {margin-top: 12px}
+    & .parser-notes {list-style: none; padding: 0; margin: 16px 0 0}
+    & .parser-notes li, & .parser-result {
+      display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
+      border-top: 1px solid var(--line); padding: 14px 0; font: 500 15px/1.45 var(--font-inter),sans-serif;
+      & strong {font-weight: 600; overflow-wrap: anywhere}
+      & p {flex-basis: 100%; margin: 0}
+    }
+    & .parser-notes small {color: var(--brand-dark); margin-left: auto; font-size: 13px}
+    & .parser-result {margin-top: 16px; align-items: start; padding-bottom: 0}
+    & .parser-result div {flex: 1; min-width: 0}
+    & .parser-result svg {margin-top: 2px; color: var(--good)}
+  }
+  & #assets .generated-list {
+    & summary {
+      display: grid; grid-template-columns: 20px minmax(0,1fr) 18px; gap: 8px;
+      align-items: start; padding: 15px 0; list-style: none; text-wrap: pretty;
+      font: 500 16px/1.5 var(--font-inter),sans-serif; color: var(--ink-0);
+      & span {min-width: 0; overflow-wrap: anywhere; word-break: normal}
+      &:hover {color: var(--action)}
+      &:focus-visible {outline: 2px solid var(--action); outline-offset: 3px}
+      &::-webkit-details-marker {display: none}
+      & svg {margin-top: 4px; color: var(--action)}
+    }
+    & details[open] > summary svg {transform: rotate(45deg)}
+    & .practice-number {color: var(--action); font-variant-numeric: tabular-nums}
+    & .practice-body {display: grid; padding: 0 0 20px 28px; gap: 14px; max-width: 68ch}
+    & .practice-body strong {display: block; color: var(--ink-0); font: 600 13px/1.5 var(--font-inter),sans-serif}
+    & .practice-body small {color: var(--ink-2); font: 400 13px/1.5 var(--font-inter),sans-serif}
+    & .practice-body p {margin: 4px 0 0; color: var(--ink-1); font: 400 15px/1.6 var(--font-inter),sans-serif; text-wrap: pretty}
+  }
+}

@@ -60,6 +60,7 @@ export default async function TemplatesPage() {
               <div className="studio-account-popover settings-account-popover templates-account-popover" role="group" aria-label="Account menu">
                 <div className="studio-account-popover-head">
                   <span>Account</span>
+                  <button type="button" data-close-account aria-label="Close account menu"><RoleForgeIcon name="x" size={16} /></button>
                 </div>
                 <div className="studio-account-identity">
                   <div className="studio-account-avatar" aria-hidden="true">
@@ -76,20 +77,6 @@ export default async function TemplatesPage() {
                     ) : null}
                   </div>
                 </div>
-                <div className="studio-account-insights" aria-label="Template account summary">
-                  <Link href="/templates">
-                    <strong>Templates</strong>
-                    <span>Choose a direction</span>
-                  </Link>
-                  <Link href="/settings#exports">
-                    <strong>Exports</strong>
-                    <span>Format access</span>
-                  </Link>
-                  <Link href="/settings#billing">
-                    <strong>Billing</strong>
-                    <span>Plan controls</span>
-                  </Link>
-                </div>
                 <div className="studio-account-next-actions templates-account-next-actions" aria-label="Recommended account actions">
                   <Link href="/app"><RoleForgeIcon name="file" size={14} /> Open studio</Link>
                   <Link href="/settings#preferences"><RoleForgeIcon name="layers" size={14} /> Save preference</Link>
@@ -97,38 +84,48 @@ export default async function TemplatesPage() {
                   <Link href={billingSupportHref}><RoleForgeIcon name="mail" size={14} /> Billing support</Link>
                 </div>
                 <div className="studio-account-shortcuts settings-account-shortcuts">
-                  <Link href="/app"><RoleForgeIcon name="file" size={14} /> Studio</Link>
                   <Link href="/settings"><RoleForgeIcon name="settings" size={14} /> Settings</Link>
                   <Link href="/settings#billing"><RoleForgeIcon name="lock" size={14} /> Billing</Link>
                   <Link href="/settings#security"><RoleForgeIcon name="lock" size={14} /> Security</Link>
-                  <Link href="/status"><RoleForgeIcon name="scan" size={14} /> Status</Link>
-                  <Link href="/updates"><RoleForgeIcon name="sparkle" size={14} /> Updates</Link>
                   <Link href="/support"><RoleForgeIcon name="mail" size={14} /> Support</Link>
-                  <Link href="/help"><RoleForgeIcon name="mail" size={14} /> Help</Link>
                 </div>
-                <div className="studio-account-utilities settings-account-utilities" aria-label="Account utilities">
-                  <a href="/api/account/export">
-                    <RoleForgeIcon name="download" size={14} /> Export account record
-                  </a>
-                  <Link href="/settings#preferences">
-                    <RoleForgeIcon name="layers" size={14} /> Preferences
-                  </Link>
-                  <Link href="/settings#support">
-                    <RoleForgeIcon name="mail" size={14} /> Support history
-                  </Link>
-                  <Link href="/help">
-                    <RoleForgeIcon name="mail" size={14} /> Help center
-                  </Link>
-                  <Link href={billingSupportHref}>
-                    <RoleForgeIcon name="mail" size={14} /> Billing support
-                  </Link>
-                  <Link href="/status">
-                    <RoleForgeIcon name="scan" size={14} /> System status
-                  </Link>
-                  <Link href="/updates">
-                    <RoleForgeIcon name="sparkle" size={14} /> Product updates
-                  </Link>
-                </div>
+                <details className="account-fold">
+                  <summary>Template and export access</summary>
+                  <div className="studio-account-insights" aria-label="Template account summary">
+                    <Link href="/templates">
+                      <strong>Templates</strong>
+                      <span>Choose a direction</span>
+                    </Link>
+                    <Link href="/settings#exports">
+                      <strong>Exports</strong>
+                      <span>Format access</span>
+                    </Link>
+                    <Link href="/settings#billing">
+                      <strong>Billing</strong>
+                      <span>Plan controls</span>
+                    </Link>
+                  </div>
+                </details>
+                <details className="account-fold">
+                  <summary>Account tools</summary>
+                  <div className="studio-account-utilities settings-account-utilities" aria-label="Account utilities">
+                    <a href="/api/account/export">
+                      <RoleForgeIcon name="download" size={14} /> Export account record
+                    </a>
+                    <Link href="/settings#support">
+                      <RoleForgeIcon name="mail" size={14} /> Support history
+                    </Link>
+                    <Link href="/help">
+                      <RoleForgeIcon name="mail" size={14} /> Help center
+                    </Link>
+                    <Link href="/status">
+                      <RoleForgeIcon name="scan" size={14} /> System status
+                    </Link>
+                    <Link href="/updates">
+                      <RoleForgeIcon name="sparkle" size={14} /> Product updates
+                    </Link>
+                  </div>
+                </details>
                 <form className="studio-account-form" action="/auth/signout" method="post">
                   <input type="hidden" name="next" value="/login?account=signed-out" />
                   <button className="ghost-button studio-account-submit" type="submit">Sign out</button>

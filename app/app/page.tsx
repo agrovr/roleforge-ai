@@ -34,7 +34,7 @@ import {
   type ExportFormat,
 } from "../lib/exportFormats";
 import { buildWorkflowExportPayload } from "../lib/exportPayload";
-import { formatInterviewPrepForClipboard } from "../lib/generatedAssets";
+import { formatInterviewPrepForClipboard, interviewNotes } from "../lib/generatedAssets";
 import {
   derivePreviewPanelState,
   previewStatusTone,
@@ -2696,7 +2696,7 @@ export default function Page() {
   }
 
   async function copyInterviewPrep() {
-    const prep = formatInterviewPrepForClipboard(interviewPrep);
+    const prep = formatInterviewPrepForClipboard(interviewPrep, sourcePreviewText);
     if (!prep) return;
     setAssetCopyState("Copying interview prep...");
     if (await writeClipboardText(prep)) {
@@ -2704,6 +2704,7 @@ export default function Page() {
       window.setTimeout(() => setAssetCopyState(""), 1800);
       return;
     }
+    document.querySelectorAll<HTMLDetailsElement>("#generated-interview-prep-copy details").forEach((row) => { row.open = true; });
     if (selectGeneratedAssetText("generated-interview-prep-copy")) {
       setAssetCopyState("Interview prep selected");
       window.setTimeout(() => setAssetCopyState(""), 2400);
@@ -2741,7 +2742,9 @@ export default function Page() {
   const keywordTotal = presentKeywords.length + missingKeywords.length;
   const readSeconds = result?.tailored_text ? Math.max(20, Math.round((result.tailored_text.split(/\s+/).length / 220) * 60)) : 0;
   const scoreDetail = result?.score_summary?.fit_delta ? `${formatDelta(result.score_summary.fit_delta)} from baseline` : result ? "Run complete" : "Run needed";
-  const atsDetail = result?.score_summary?.issues_resolved ? `${result.score_summary.issues_resolved} issues fixed` : result ? "Parser notes returned" : "Waiting for run";
+  const hasParserReport = Array.isArray(result?.ats_after?.issues);
+  const atsDetail = !result ? "Waiting for run" : !hasParserReport ? "Report unavailable"
+    : atsIssues.length ? `${atsIssues.length} ${atsIssues.length === 1 ? "item" : "items"} to review` : "No issues detected";
   const keywordDetail = keywordTotal ? `${missingKeywords.length} missing` : "Waiting for target terms";
   const runLabel = busy && stage === "exporting" ? "Preparing download…"
     : busy && stage === "uploading" ? "Reading resume…" : tailorAction.label;
@@ -3185,66 +3188,6 @@ export default function Page() {
         ? "Unlimited workspace"
         : "PDF export included"
     : "Sign in required";
-  const accountItems: Array<{ label: string; detail: string; href: string; icon: RoleForgeIconName }> = [
-    {
-      label: "Saved projects",
-      detail: signedIn ? "Completed runs save to History and reopen in the studio." : "Sign in first, then completed runs can follow you across browsers.",
-      href: "/app#history",
-      icon: "chart",
-    },
-    {
-      label: "Usage",
-      detail: accountStatus?.usage
-        ? accountStatus.usage.monthlyRunLimit === null
-          ? `${accountStatus.usage.monthlyRuns} ${runWord(accountStatus.usage.monthlyRuns)} this month. Premium is unlimited.`
-          : `${accountStatus.usage.monthlyRuns}/${accountStatus.usage.monthlyRunLimit} free ${runWord(accountStatus.usage.monthlyRuns)} used this month.`
-        : accountStatus?.entitlement?.monthlyRunLimit === null
-          ? "Premium is unlimited. Usage is refreshing."
-          : signedIn
-            ? "Usage is refreshing."
-            : "Sign in to see run usage.",
-      href: "/settings#usage",
-      icon: "sparkle",
-    },
-    {
-      label: "Plan",
-      detail: signedIn
-          ? accountPremiumEnding && accountPremiumEndLabel
-            ? `Premium access ends ${accountPremiumEndLabel}. PDF, DOCX, and TXT remain available until then.`
-          : accountPremiumActive
-            ? "Premium workspace. PDF, DOCX, and TXT exports are available."
-            : "Free workspace. PDF export is included."
-        : "Sign in to connect plan and saved project state.",
-      href: "/settings#billing",
-      icon: "lock",
-    },
-    {
-      label: "Exports",
-      detail: accountStatus?.entitlement?.exportFormats.docx
-        ? "PDF, DOCX, and TXT exports are available for this account."
-        : premiumBillingReady
-          ? "PDF exports are included. DOCX and TXT unlock with Premium."
-          : "PDF exports are included. Premium exports are unavailable right now.",
-      href: "/settings#exports",
-      icon: "download",
-    },
-    {
-      label: "Billing",
-      detail: premiumBillingReady || accountPremiumActive
-        ? "Manage plan changes and invoices from Settings."
-        : "Premium checkout is unavailable right now. Free studio access is available.",
-      href: "/settings#billing",
-      icon: "settings",
-    },
-    {
-      label: "Support",
-      detail: typeof accountSupportRequestCount === "number"
-        ? `${accountSupportRequestCount} account-linked support ${accountSupportRequestCount === 1 ? "request" : "requests"} saved.`
-        : "Support history and account-linked requests live in Settings.",
-      href: "/settings#support",
-      icon: "mail",
-    },
-  ];
   const localHistoryCount = history.filter((entry) => !isAccountHistoryItem(entry, syncedHistoryIds)).length;
   const syncableLocalHistoryCount = syncableLocalHistoryItems(history, syncedHistoryIds).length;
   const savedProjectCount = history.filter((entry) => isAccountHistoryItem(entry, syncedHistoryIds)).length;
@@ -3366,11 +3309,17 @@ export default function Page() {
                       };
   const onAccountMenuNextStep = () => {
     setAccountPanelOpen(false);
+    if (accountMenuNextStep.action === "resume" || accountMenuNextStep.action === "target") {
+      const intake = document.querySelector<HTMLDetailsElement>("details.desk-intake");
+      if (intake) intake.open = true;
+    }
     if (accountMenuNextStep.action === "resume") {
       document.getElementById("input")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.querySelector<HTMLInputElement>("#input input[type=file]")?.click();
       return;
     }
     if (accountMenuNextStep.action === "target") {
+      document.getElementById(inputMode === "url" ? "jdUrl" : "jdText")?.focus({ preventScroll: true });
       document.getElementById("target")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -3919,7 +3868,9 @@ export default function Page() {
                 <RoleForgeIcon name="download" size={16} /><span>{topExportLabel}</span>
               </button>
             )}
-            <div className="studio-account-menu" id="account" ref={accountMenuRef}>
+            <div className="studio-account-menu" id="account" ref={accountMenuRef} onBlur={(event) => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setAccountPanelOpen(false);
+            }}>
               <button
                 className="studio-account-button"
                 type="button"
@@ -3959,44 +3910,21 @@ export default function Page() {
                           ) : null}
                         </div>
                       </div>
-                      <div className="studio-account-insights" aria-label="Account status summary">
-                        <Link href="/settings#billing" onClick={() => setAccountPanelOpen(false)}>
-                          <strong>{accountPlanValue}</strong>
-                          <span>{accountPlanCaption}</span>
-                        </Link>
-                        <Link href="/settings#usage" onClick={() => setAccountPanelOpen(false)}>
-                          <strong>{accountUsageValue}</strong>
-                          <span>{accountUsageCaption}</span>
-                        </Link>
-                        <Link href="/settings#exports" onClick={() => setAccountPanelOpen(false)}>
-                          <strong>{accountExportValue}</strong>
-                          <span>{accountExportCaption}</span>
-                        </Link>
-                        <Link href="/settings#projects" onClick={() => setAccountPanelOpen(false)}>
-                          <strong>{accountProjectsValue}</strong>
-                          <span>{accountProjectsCaption}</span>
-                        </Link>
-                        <Link href="/settings#support" onClick={() => setAccountPanelOpen(false)}>
-                          <strong>{accountSupportValue}</strong>
-                          <span>{accountSupportCaption}</span>
-                        </Link>
-                      </div>
                       <div className={`studio-account-next-step ${accountMenuNextStep.tone}`} aria-label="Recommended workspace action">
                         <span className="studio-account-next-step-icon" aria-hidden="true">
                           <RoleForgeIcon name={accountMenuNextStep.icon} size={16} />
                         </span>
                         <span className="studio-account-next-step-copy">
-                          <span>Recommended</span>
                           <strong>{accountMenuNextStep.title}</strong>
-                          <small>{accountMenuNextStep.detail}</small>
+                          {accountMenuNextStep.tone === "warn" && <small>{accountMenuNextStep.detail}</small>}
                         </span>
                         {accountMenuNextStep.action === "link" && accountMenuNextStep.href ? (
-                          <Link className="studio-account-next-step-action" href={accountMenuNextStep.href} onClick={() => setAccountPanelOpen(false)}>
+                          <Link className="studio-account-next-step-action" title={accountMenuNextStep.detail} href={accountMenuNextStep.href} onClick={() => setAccountPanelOpen(false)}>
                             {accountMenuNextStep.label}
                           </Link>
                         ) : (
                           <button
-                            className="studio-account-next-step-action"
+                            className="studio-account-next-step-action" title={accountMenuNextStep.detail}
                             type="button"
                             onClick={onAccountMenuNextStep}
                             disabled={(accountMenuNextStep.action === "run" && !canRun) || (accountMenuNextStep.action === "export" && busy)}
@@ -4005,7 +3933,7 @@ export default function Page() {
                           </button>
                         )}
                       </div>
-                      <small className={`studio-account-sync ${historySyncState}`}>{historySyncMessage}</small>
+                      {(historySyncState !== "synced" || syncableLocalHistoryCount > 0) && <small className={`studio-account-sync ${historySyncState}`} role="status">{historySyncMessage}</small>}
                       {syncableLocalHistoryCount ? (
                         <div className="studio-account-sync-actions">
                           <button
@@ -4029,85 +3957,100 @@ export default function Page() {
                         <Link href="/settings" onClick={() => setAccountPanelOpen(false)}>
                           <RoleForgeIcon name="settings" size={14} /> Settings
                         </Link>
-                        <Link href="/help" onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="mail" size={14} /> Help
-                        </Link>
                         <Link href="/support" onClick={() => setAccountPanelOpen(false)}>
                           <RoleForgeIcon name="mail" size={14} /> Support
                         </Link>
-                        <Link href="/status" onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="scan" size={14} /> Status
-                        </Link>
-                        <Link href="/updates" onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="sparkle" size={14} /> Updates
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAccountPanelOpen(false);
-                            openHistoryPanel();
-                          }}
-                        >
+                        <Link href="/app#history" onClick={(event) => openAccountSummaryLink(event, "/app#history")}>
                           <RoleForgeIcon name="chart" size={14} /> Saved projects
-                        </button>
-                      </div>
-                      {recentAccountProjects.length ? (
-                        <div className="studio-account-recent" aria-label="Recent saved projects">
-                          <div className="studio-account-recent-head">
-                            <span>Recent projects</span>
-                            <Link href="/settings#projects" onClick={() => setAccountPanelOpen(false)}>Manage</Link>
-                          </div>
-                          {recentAccountProjects.map((project) => (
-                            <Link
-                              className="studio-account-recent-link"
-                              href={project.href}
-                              key={project.key}
-                              onClick={(event) => {
-                                event.preventDefault();
-                                setAccountPanelOpen(false);
-                                setHistoryFilter("all");
-                                setExpandedHistoryGroupKey(project.key);
-                                setSelectedHistoryId(project.entry.id);
-                                if (project.restore) {
-                                  restoreHistoryItem(project.entry);
-                                  return;
-                                }
-                                openHistoryPanel();
-                                window.setTimeout(() => scrollToHistoryDetails("auto"), 180);
-                              }}
-                            >
-                              <span>
-                                <strong>{project.title}</strong>
-                                <small>{project.detail}</small>
-                              </span>
-                              <RoleForgeIcon name={project.restore ? "sparkle" : "chart"} size={14} />
-                            </Link>
-                          ))}
-                        </div>
-                      ) : null}
-                      <div className="studio-account-utilities" aria-label="Account utilities">
-                        <Link href="/api/account/export" onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="download" size={14} /> Export account record
-                        </Link>
-                        <Link href="/settings#security" onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="lock" size={14} /> Security
                         </Link>
                         <Link href="/help" onClick={() => setAccountPanelOpen(false)}>
                           <RoleForgeIcon name="mail" size={14} /> Help center
                         </Link>
-                        <Link href={accountBillingSupportHref} onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="mail" size={14} /> Billing support
-                        </Link>
-                        <Link href="/settings#support" onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="mail" size={14} /> Support history
-                        </Link>
-                        <Link href="/status" onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="scan" size={14} /> System status
-                        </Link>
-                        <Link href="/updates" onClick={() => setAccountPanelOpen(false)}>
-                          <RoleForgeIcon name="sparkle" size={14} /> Product updates
-                        </Link>
                       </div>
+                      <details className="account-fold">
+                        <summary>Plan and activity<small>{accountPlanValue}</small></summary>
+                        <div className="studio-account-insights" aria-label="Account status summary">
+                          <Link href="/settings#billing" onClick={() => setAccountPanelOpen(false)}>
+                            <strong>{accountPlanValue}</strong>
+                            <span>{accountPlanCaption}</span>
+                          </Link>
+                          <Link href="/settings#usage" onClick={() => setAccountPanelOpen(false)}>
+                            <strong>{accountUsageValue}</strong>
+                            <span>{accountUsageCaption}</span>
+                          </Link>
+                          <Link href="/settings#exports" onClick={() => setAccountPanelOpen(false)}>
+                            <strong>{accountExportValue}</strong>
+                            <span>{accountExportCaption}</span>
+                          </Link>
+                          <Link href="/settings#projects" onClick={() => setAccountPanelOpen(false)}>
+                            <strong>{accountProjectsValue}</strong>
+                            <span>{accountProjectsCaption}</span>
+                          </Link>
+                          <Link href="/settings#support" onClick={() => setAccountPanelOpen(false)}>
+                            <strong>{accountSupportValue}</strong>
+                            <span>{accountSupportCaption}</span>
+                          </Link>
+                        </div>
+                      </details>
+                      {recentAccountProjects.length ? (
+                        <details className="account-fold">
+                          <summary>Recent projects</summary>
+                          <div className="studio-account-recent" aria-label="Recent saved projects">
+                            <div className="studio-account-recent-head">
+                              <Link href="/settings#projects" onClick={() => setAccountPanelOpen(false)}>Manage</Link>
+                            </div>
+                            {recentAccountProjects.map((project) => (
+                              <Link
+                                className="studio-account-recent-link"
+                                href={project.href}
+                                key={project.key}
+                                onClick={(event) => {
+                                  event.preventDefault();
+                                  setAccountPanelOpen(false);
+                                  setHistoryFilter("all");
+                                  setExpandedHistoryGroupKey(project.key);
+                                  setSelectedHistoryId(project.entry.id);
+                                  if (project.restore) {
+                                    restoreHistoryItem(project.entry);
+                                    return;
+                                  }
+                                  openHistoryPanel();
+                                  window.setTimeout(() => scrollToHistoryDetails("auto"), 180);
+                                }}
+                              >
+                                <span>
+                                  <strong>{project.title}</strong>
+                                  <small>{project.detail}</small>
+                                </span>
+                                <RoleForgeIcon name={project.restore ? "sparkle" : "chart"} size={14} />
+                              </Link>
+                            ))}
+                          </div>
+                        </details>
+                      ) : null}
+                      <details className="account-fold">
+                        <summary>Account tools</summary>
+                        <div className="studio-account-utilities" aria-label="Account utilities">
+                          <a href="/api/account/export" onClick={() => setAccountPanelOpen(false)}>
+                            <RoleForgeIcon name="download" size={14} /> Export account record
+                          </a>
+                          <Link href="/settings#security" onClick={() => setAccountPanelOpen(false)}>
+                            <RoleForgeIcon name="lock" size={14} /> Security
+                          </Link>
+                          <Link href={accountBillingSupportHref} onClick={() => setAccountPanelOpen(false)}>
+                            <RoleForgeIcon name="mail" size={14} /> Billing support
+                          </Link>
+                          <Link href="/settings#support" onClick={() => setAccountPanelOpen(false)}>
+                            <RoleForgeIcon name="mail" size={14} /> Support history
+                          </Link>
+                          <Link href="/status" onClick={() => setAccountPanelOpen(false)}>
+                            <RoleForgeIcon name="scan" size={14} /> System status
+                          </Link>
+                          <Link href="/updates" onClick={() => setAccountPanelOpen(false)}>
+                            <RoleForgeIcon name="sparkle" size={14} /> Product updates
+                          </Link>
+                        </div>
+                      </details>
                       <form className="studio-account-form" action="/auth/signout" method="post">
                         <input type="hidden" name="next" value="/login?account=signed-out" />
                         <button className="ghost-button studio-account-submit" type="submit">
@@ -4140,19 +4083,15 @@ export default function Page() {
                       <p>Account access is taking a moment. Try again shortly.</p>
                     </>
                   )}
-                  <div className="studio-account-list">
-                    {accountItems.map((item) => (
-                      <Link
-                        className="studio-account-summary"
-                        href={item.href}
-                        key={item.label}
-                        onClick={(event) => openAccountSummaryLink(event, item.href)}
-                      >
-                        <span><RoleForgeIcon name={item.icon} size={14} /> {item.label}</span>
-                        <small>{item.detail}</small>
-                      </Link>
-                    ))}
-                  </div>
+                  {!signedIn && (
+                    <div className="studio-account-shortcuts">
+                      <Link href="/app#history" onClick={(event) => openAccountSummaryLink(event, "/app#history")}>Saved projects</Link>
+                      <Link href="/settings#usage">Usage</Link>
+                      <Link href="/settings#billing">Plan and billing</Link>
+                      <Link href="/settings#exports">Exports</Link>
+                      <Link href="/settings#support">Support</Link>
+                    </div>
+                  )}
                 </div>
               ) : null}
             </div>
@@ -4544,34 +4483,32 @@ export default function Page() {
                 ) : null}
               </section>
 
-              <section className="studio-card" id="ats">
-                <div className="studio-card-head">
-                  <div>
-                    <div className="eyebrow">ATS check</div>
-                    <h2 className="panel-title">Recruiter parser preview</h2>
+              <section id="ats" aria-labelledby="readability-title">
+                <header>
+                  <h2 id="readability-title">ATS readability</h2>
+                  {atsScore != null && <span>{atsScore}<small>/100</small></span>}
+                </header>
+                <p className="ats-explanation">This checks headings, contact details and text formatting. Job fit measures keyword overlap. Neither predicts a hiring decision.</p>
+                {review.modified && <p className="ats-explanation">These results reflect the generated draft before your edits.</p>}
+                {atsIssues.length ? (
+                  <ul className="parser-notes">
+                    {atsIssues.map((issue, index) => (
+                      <li key={`${issue.issue}-${index}`}>
+                        <strong>{issue.issue}</strong>
+                        <small>{issue.severity?.toLowerCase() === "high" ? "Fix first" : "Review"}</small>
+                        {issue.fix && <p>{issue.fix}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="parser-result">
+                    {hasParserReport && <RoleForgeIcon name="check" size={18} />}
+                    <div>
+                      <strong>{!result ? "Waiting for a tailored resume" : hasParserReport ? "No readability issues detected" : "Readability report unavailable"}</strong>
+                      <p>{result ? "Check the exported document for formatting and accuracy before applying." : "Tailor your resume to check how a parser reads it."}</p>
+                    </div>
                   </div>
-                  <span className="ats-score">{atsScore != null ? `${atsScore}/100` : "Waiting"}</span>
-                </div>
-                <p className="ats-explanation">Readability checks section headings, contact details and text formatting. Job fit measures keyword overlap. Neither predicts a hiring decision.</p>
-                <div className="ats-list">
-                  {atsIssues.length ? atsIssues.slice(0, 6).map((issue, index) => (
-                    <article className={`ats-item ${issue.severity?.toLowerCase().includes("high") ? "warn" : "good"}`} key={`${issue.issue}-${index}`}>
-                      <div className="ats-dot"><RoleForgeIcon name={issue.severity?.toLowerCase().includes("high") ? "sparkle" : "check"} size={11} /></div>
-                      <div><strong>{issue.issue}</strong><p>{issue.fix}</p></div>
-                    </article>
-                  )) : result ? (
-                    <article className={`ats-item ${result.ats_after ? "good" : "warn"}`}>
-                      <div className="ats-dot"><RoleForgeIcon name={result.ats_after ? "check" : "sparkle"} size={11} /></div>
-                      <div><strong>{result.ats_after ? "No parser issues returned" : "Parser report unavailable"}</strong><p>Review the exported document for formatting and accuracy before applying.</p></div>
-                    </article>
-                  ) : (
-                    <>
-                      <article className="ats-item good"><div className="ats-dot"><RoleForgeIcon name="check" size={11} /></div><div><strong>Headings ready for review</strong><p>Run the workflow to surface parser notes.</p></div></article>
-                      <article className="ats-item good"><div className="ats-dot"><RoleForgeIcon name="check" size={11} /></div><div><strong>Single-column check</strong><p>Formatting notes will appear when the run completes.</p></div></article>
-                      <article className="ats-item warn"><div className="ats-dot"><RoleForgeIcon name="sparkle" size={11} /></div><div><strong>Keyword coverage waiting</strong><p>Matched and missing terms need a resume and target.</p></div></article>
-                    </>
-                  )}
-                </div>
+                )}
               </section>
             </div>
 
@@ -4607,14 +4544,26 @@ export default function Page() {
                   <div className="generated-head"><RoleForgeIcon name="briefcase" size={14} /> Interview prep{interviewQuestionCount > 0 && <small>{interviewQuestionCount} {interviewQuestionCount === 1 ? "question" : "questions"}</small>}</div>
                   {interviewPrep.length ? (
                     <ul className="generated-list" id="generated-interview-prep-copy">
-                      {interviewPrep.map((item, index) => (
-                        <li key={`${item.question}-${index}`}>
-                          <details>
-                            <summary>{item.question}</summary>
-                            <ul>{item.answer_bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul>
-                          </details>
-                        </li>
-                      ))}
+                      {interviewPrep.map((item, index) => {
+                        const { question, evidence, notes, outline, followUps } = interviewNotes(item, index, sourcePreviewText);
+                        return (
+                          <li key={`${question}-${index}`}>
+                            <details>
+                              <summary>
+                                <span className="practice-number" aria-hidden="true">{index + 1}</span>
+                                <span>{question || `Practice question ${index + 1}`}</span>
+                                <RoleForgeIcon name="plus" size={16} />
+                              </summary>
+                              <div className="practice-body">
+                                {evidence && <div><strong>From your resume</strong><p>{evidence}</p></div>}
+                                {notes.length > 0 && <div><strong>Talking points</strong>{notes.map((note, i) => <p key={i}>{note}</p>)}</div>}
+                                {outline && <div><strong>Practice answer</strong><small>Replace the brackets with details from your experience.</small><p>{outline}</p></div>}
+                                {followUps.length > 0 && <div><strong>Follow-up</strong>{followUps.map((line, i) => <p key={i}>{line}</p>)}</div>}
+                              </div>
+                            </details>
+                          </li>
+                        );
+                      })}
                     </ul>
                   ) : (
                     <div className="generated-body">Interview prompts will appear here when preparation notes are ready.</div>
@@ -4622,7 +4571,7 @@ export default function Page() {
                   <div className="suggestion-actions">
                     {interviewPrep.length ? (
                       <>
-                        <button className="btn btn-soft btn-sm" type="button" onClick={() => openGeneratedAsset("interview")}><RoleForgeIcon name="edit" size={12} />Open</button>
+                        {!interviewRailActive && <button className="btn btn-soft btn-sm" type="button" onClick={() => openGeneratedAsset("interview")}><RoleForgeIcon name="edit" size={12} />Open</button>}
                         <button className="btn btn-soft btn-sm" type="button" onClick={() => void copyInterviewPrep()}><RoleForgeIcon name="copy" size={12} />Copy prep</button>
                       </>
                     ) : (

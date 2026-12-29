@@ -9,6 +9,7 @@ import "./globals.css";
 import "./design-tokens.css";
 import "./site-chrome.css";
 import "./editorial.css";
+import "./account-menu.css";
 
 const deploymentCommit = process.env.VERCEL_GIT_COMMIT_SHA?.trim() || process.env.RAILWAY_GIT_COMMIT_SHA?.trim();
 

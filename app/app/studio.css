@@ -3691,13 +3691,6 @@ html[data-theme="dark"] .history-actions .ghost-button.danger {
   word-break: break-word;
 }
 
-.generated-list span {
-  margin-top: 5px;
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-}
-
 html[data-theme="dark"] .rf-studio-page {
   background:
     radial-gradient(circle at 18% 6%, rgba(221, 160, 74, 0.13), transparent 28%),
@@ -7533,8 +7526,9 @@ html[data-theme="dark"] :where(
   padding: .75rem 1rem;
   font-size: .9375rem;
   line-height: 1.5;
-  border-inline-start: 3px solid currentColor;
-  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: var(--ink-1);
+  background: var(--surface-2);
+  border-radius: 8px;
   overflow-wrap: anywhere;
 }
 .rf-studio-page :is(button, a, input, select, textarea, [tabindex]):focus-visible {

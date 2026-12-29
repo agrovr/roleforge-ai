@@ -1432,6 +1432,13 @@ async function verifyStudioKeyboard(send) {
   if (!await read("document.activeElement.matches('#studio-account-popover button')")) {
     throw new Error("Account dialog did not receive keyboard focus");
   }
+  if (!await read(`(() => {
+    const panel = document.querySelector("#studio-account-popover");
+    const style = getComputedStyle(panel);
+    return style.backgroundImage === "none" && style.backgroundColor !== "rgba(0, 0, 0, 0)"
+      && !panel.querySelector("form[action='/auth/signout'] ~ .studio-account-list")
+      && panel.scrollWidth <= panel.clientWidth + 1;
+  })()`)) throw new Error("Studio account menu has a layered, duplicated or overflowing layout");
   await keyPress("Escape", 27);
   await delay(250);
   if (!await read("document.activeElement.matches('" + trigger + "') && !document.querySelector('#studio-account-popover')")) {
@@ -1939,7 +1946,10 @@ async function evaluateHistoryRestore(send, baseUrl) {
           ],
           suggestions: ["Review the restored draft before exporting"],
           cover_letter: "Dear hiring team, I would like to bring my experience in sales and customer support to your store.",
-          interview_prep: [{ question: "How do you recommend products to a first-time customer?", answer_bullets: ["Ask about fit and budget.", "Explain the trade-offs."] }],
+          interview_prep: [
+            { question: "How do you recommend products to a first-time customer?", answer_bullets: ["RoleForge layout smoke original resume source.", "How did you check the fit?"] },
+            { question: "How do you explain the options?", answer_bullets: ["Ask about fit and budget.", "Explain the trade-offs."] }
+          ],
           ats_before: { issues: [] },
           ats_after: { issues: [] }
         }
@@ -2170,6 +2180,16 @@ async function evaluateHistoryRestore(send, baseUrl) {
       for (const [index, target] of [[2,"#ats"],[3,"#cover-letter"],[4,"#interview-prep"],[1,"#suggestions"]]) {
         await press(".desk-tabs button:nth-child(" + index + ")");
         if (!document.querySelector(target)?.offsetWidth) failures.push({selector:target, reason:"hidden-review-tool"});
+        if (target === "#ats" && !text("#ats .parser-result").includes("No readability issues detected")) {
+          failures.push({ selector: target, reason: "missing-parser-result" });
+        }
+        if (target === "#interview-prep") {
+          await press("#interview-prep summary");
+          const prep = text("#interview-prep .practice-body");
+          if (!["From your resume", "original resume source", "Practice answer", "Follow-up", "How did you check the fit?"].every(part => prep.includes(part))) {
+            failures.push({ selector: target, reason: "missing-interview-guidance" });
+          }
+        }
       }
       await press(".desk-notes > summary");
       const proofButton = document.querySelector("[data-proof-open]");

@@ -374,14 +374,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
       ? "View Premium"
       : "Billing status";
   const settingsAccountBillingActionHref = premiumActive || checkoutReady ? "#billing" : "/status";
-  const settingsAccountProjectActionLabel = projectCount ? "Restore project" : "Start project";
-  const settingsAccountProjectActionHref = projectCount ? "#projects" : "/app";
+  const settingsAccountProjectActionLabel = projectCount ? "Restore project" : "Saved projects";
   const settingsAccountSupportActionLabel = supportRequestCount ? "Support history" : "Contact support";
   const settingsAccountSupportActionHref = supportRequestCount ? "#support" : supportHistoryHref;
   const settingsAccountNextActions: Array<{ href: string; icon: RoleForgeIconName; label: string }> = [
-    { href: "/app", icon: "file", label: "Resume work" },
+    { href: "/app", icon: "file", label: projectCount ? "Resume work" : "Start project" },
     { href: settingsAccountBillingActionHref, icon: "lock", label: settingsAccountBillingActionLabel },
-    { href: settingsAccountProjectActionHref, icon: "chart", label: settingsAccountProjectActionLabel },
+    { href: "/app#history", icon: "chart", label: settingsAccountProjectActionLabel },
     { href: settingsAccountSupportActionHref, icon: "mail", label: settingsAccountSupportActionLabel },
   ];
   const billingDateLabel = premiumEnding ? premiumEndLabel : formatPlanDate(entitlement.currentPeriodEnd);
@@ -623,6 +622,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <div className="studio-account-popover settings-account-popover" role="group" aria-label="Account menu">
               <div className="studio-account-popover-head">
                 <span>Account</span>
+                <button type="button" data-close-account aria-label="Close account menu"><RoleForgeIcon name="x" size={16} /></button>
               </div>
               <div className="studio-account-identity">
                 <div className="studio-account-avatar" aria-hidden="true">
@@ -639,28 +639,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                   </span>
                 </div>
               </div>
-              <div className="studio-account-insights" aria-label="Account status summary">
-                <a href="#billing">
-                  <strong>{premiumEnding ? "Ending" : planLabel}</strong>
-                  <span>{settingsAccountPlanCaption}</span>
-                </a>
-                <a href="#usage">
-                  <strong>{settingsAccountUsageValue}</strong>
-                  <span>{settingsAccountUsageCaption}</span>
-                </a>
-                <a href="#exports">
-                  <strong>{settingsAccountExportValue}</strong>
-                  <span>{settingsAccountExportCaption}</span>
-                </a>
-                <a href="#projects">
-                  <strong>{projectCount}</strong>
-                  <span>{projectCount ? `${projectCountLabel} saved` : "Start first project"}</span>
-                </a>
-                <a href="#support">
-                  <strong>{supportOverviewValue}</strong>
-                  <span>{supportOverviewCaption}</span>
-                </a>
-              </div>
               <div className="studio-account-next-actions settings-account-next-actions" aria-label="Recommended account actions">
                 {settingsAccountNextActions.map((action) => (
                   <Link href={action.href} key={action.label}>
@@ -669,104 +647,125 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                 ))}
               </div>
               <div className="studio-account-shortcuts settings-account-shortcuts">
-                <Link href="/app"><RoleForgeIcon name="file" size={14} /> Studio</Link>
-                <a href="#security"><RoleForgeIcon name="lock" size={14} /> Security</a>
                 <a href="#preferences"><RoleForgeIcon name="layers" size={14} /> Preferences</a>
-                <Link href="/app#history"><RoleForgeIcon name="chart" size={14} /> Saved projects</Link>
                 <Link href="/templates"><RoleForgeIcon name="layers" size={14} /> Templates</Link>
-                <a href="#billing"><RoleForgeIcon name="lock" size={14} /> Billing</a>
-                <Link href="/status"><RoleForgeIcon name="scan" size={14} /> Status</Link>
-                <Link href="/updates"><RoleForgeIcon name="sparkle" size={14} /> Updates</Link>
+                {settingsAccountBillingActionHref === "/status" ? (
+                  <a href="#billing"><RoleForgeIcon name="lock" size={14} /> Billing</a>
+                ) : (
+                  <Link href="/status"><RoleForgeIcon name="scan" size={14} /> System status</Link>
+                )}
                 <Link href="/support"><RoleForgeIcon name="mail" size={14} /> Support</Link>
-                <Link href="/help"><RoleForgeIcon name="mail" size={14} /> Help</Link>
               </div>
-              {recentProjectSummaries.length ? (
-                <div className="studio-account-recent settings-account-recent" aria-label="Recent saved projects">
-                  <div className="studio-account-recent-head settings-account-recent-head">
-                    <span>Recent projects</span>
-                    <a href="#projects">Manage</a>
-                  </div>
-                  {recentProjectSummaries.map((project) => (
-                    <Link
-                      className="studio-account-recent-link settings-account-recent-link"
-                      href={project.href}
-                      key={project.key}
-                    >
-                      <span>
-                        <strong>{project.title}</strong>
-                        <small>{project.detail}</small>
-                      </span>
-                      <RoleForgeIcon name={project.downloads.length ? "download" : "chart"} size={14} />
-                    </Link>
-                  ))}
+              <details className="account-fold">
+                <summary>Plan and activity<small>{displayPlanLabel}</small></summary>
+                <div className="studio-account-insights" aria-label="Account status summary">
+                  <a href="#billing">
+                    <strong>{premiumEnding ? "Ending" : planLabel}</strong>
+                    <span>{settingsAccountPlanCaption}</span>
+                  </a>
+                  <a href="#usage">
+                    <strong>{settingsAccountUsageValue}</strong>
+                    <span>{settingsAccountUsageCaption}</span>
+                  </a>
+                  <a href="#exports">
+                    <strong>{settingsAccountExportValue}</strong>
+                    <span>{settingsAccountExportCaption}</span>
+                  </a>
+                  <a href="#projects">
+                    <strong>{projectCount}</strong>
+                    <span>{projectCount ? `${projectCountLabel} saved` : "Start first project"}</span>
+                  </a>
+                  <a href="#support">
+                    <strong>{supportOverviewValue}</strong>
+                    <span>{supportOverviewCaption}</span>
+                  </a>
                 </div>
+              </details>
+              {recentProjectSummaries.length ? (
+                <details className="account-fold">
+                  <summary>Recent projects</summary>
+                  <div className="studio-account-recent settings-account-recent" aria-label="Recent saved projects">
+                    <div className="studio-account-recent-head settings-account-recent-head">
+                      <a href="#projects">Manage</a>
+                    </div>
+                    {recentProjectSummaries.map((project) => (
+                      <Link
+                        className="studio-account-recent-link settings-account-recent-link"
+                        href={project.href}
+                        key={project.key}
+                      >
+                        <span>
+                          <strong>{project.title}</strong>
+                          <small>{project.detail}</small>
+                        </span>
+                        <RoleForgeIcon name={project.downloads.length ? "download" : "chart"} size={14} />
+                      </Link>
+                    ))}
+                  </div>
+                </details>
               ) : null}
               {recentSupportRequests.length ? (
-                <div className="studio-account-recent settings-account-recent settings-account-support-recent" aria-label="Recent support requests">
-                  <div className="studio-account-recent-head settings-account-recent-head">
-                    <span>Recent support</span>
-                    <a href="#support">View</a>
+                <details className="account-fold">
+                  <summary>Recent support</summary>
+                  <div className="studio-account-recent settings-account-recent settings-account-support-recent" aria-label="Recent support requests">
+                    <div className="studio-account-recent-head settings-account-recent-head">
+                      <a href="#support">View</a>
+                    </div>
+                    {recentSupportRequests.slice(0, 2).map((request) => (
+                      <a
+                        className="studio-account-recent-link settings-account-recent-link"
+                        href="#support"
+                        key={request.id}
+                      >
+                        <span>
+                          <strong>{request.referenceLabel}</strong>
+                          <small>{request.statusLabel} · {request.subject}</small>
+                        </span>
+                        <RoleForgeIcon name="mail" size={14} />
+                      </a>
+                    ))}
                   </div>
-                  {recentSupportRequests.slice(0, 2).map((request) => (
-                    <a
-                      className="studio-account-recent-link settings-account-recent-link"
-                      href="#support"
-                      key={request.id}
-                    >
-                      <span>
-                        <strong>{request.referenceLabel}</strong>
-                        <small>{request.statusLabel} · {request.subject}</small>
-                      </span>
-                      <RoleForgeIcon name="mail" size={14} />
-                    </a>
-                  ))}
-                </div>
+                </details>
               ) : null}
-              <div className="studio-account-utilities settings-account-utilities" aria-label="Account utilities">
-                <a href="/api/account/export">
-                  <RoleForgeIcon name="download" size={14} /> Export account record
-                </a>
-                <a href="#security">
-                  <RoleForgeIcon name="lock" size={14} /> Security
-                </a>
-                <Link href="/help">
-                  <RoleForgeIcon name="mail" size={14} /> Help center
-                </Link>
-                <Link href={accountSupportHref}>
-                  <RoleForgeIcon name="mail" size={14} /> Contact support
-                </Link>
-                <a href="#support">
-                  <RoleForgeIcon name="mail" size={14} /> Support requests
-                </a>
-                <Link href="/status">
-                  <RoleForgeIcon name="scan" size={14} /> System status
-                </Link>
-                <Link href="/updates">
-                  <RoleForgeIcon name="sparkle" size={14} /> Product updates
-                </Link>
-              </div>
-              <div className="studio-account-list">
-                <a className="studio-account-summary" href="#projects">
-                  <span><RoleForgeIcon name="chart" size={14} /> Saved projects</span>
-                  <small>{projectCount} {projectCountLabel.toLowerCase()} and {runCount} {runCountLabel.toLowerCase()} saved to this account.</small>
-                </a>
-                <a className="studio-account-summary" href="#usage">
-                  <span><RoleForgeIcon name="sparkle" size={14} /> Usage</span>
-                  <small>{usageUsedLabel}; {usageHelperLabel.toLowerCase()}.</small>
-                </a>
-                <a className="studio-account-summary" href="#security">
-                  <span><RoleForgeIcon name="lock" size={14} /> Security</span>
-                  <small>{signInMethodLabel}; last sign-in {lastSignInLabel.toLowerCase()}.</small>
-                </a>
-                <a className="studio-account-summary" href="#billing">
-                  <span><RoleForgeIcon name="settings" size={14} /> Billing</span>
-                  <small>{billingDetail}</small>
-                </a>
-                <a className="studio-account-summary" href="#support">
-                  <span><RoleForgeIcon name="mail" size={14} /> Support</span>
-                  <small>{supportRequestCount} {supportRequestCountLabel.toLowerCase()} saved; account export includes safe request references.</small>
-                </a>
-              </div>
+              <details className="account-fold">
+                <summary>Account tools</summary>
+                <div className="studio-account-utilities settings-account-utilities" aria-label="Account utilities">
+                  <a href="/api/account/export">
+                    <RoleForgeIcon name="download" size={14} /> Export account record
+                  </a>
+                  <Link href="/help">
+                    <RoleForgeIcon name="mail" size={14} /> Help center
+                  </Link>
+                  <Link href={accountSupportHref}>
+                    <RoleForgeIcon name="mail" size={14} /> Contact support
+                  </Link>
+                  <Link href="/updates">
+                    <RoleForgeIcon name="sparkle" size={14} /> Product updates
+                  </Link>
+                </div>
+                <div className="studio-account-list">
+                  <a className="studio-account-summary" href="#projects">
+                    <span><RoleForgeIcon name="chart" size={14} /> Saved projects</span>
+                    <small>{projectCount} {projectCountLabel.toLowerCase()} and {runCount} {runCountLabel.toLowerCase()} saved to this account.</small>
+                  </a>
+                  <a className="studio-account-summary" href="#usage">
+                    <span><RoleForgeIcon name="sparkle" size={14} /> Usage</span>
+                    <small>{usageUsedLabel}; {usageHelperLabel.toLowerCase()}.</small>
+                  </a>
+                  <a className="studio-account-summary" href="#security">
+                    <span><RoleForgeIcon name="lock" size={14} /> Security</span>
+                    <small>{signInMethodLabel}; last sign-in {lastSignInLabel.toLowerCase()}.</small>
+                  </a>
+                  <a className="studio-account-summary" href="#billing">
+                    <span><RoleForgeIcon name="settings" size={14} /> Billing</span>
+                    <small>{billingDetail}</small>
+                  </a>
+                  <a className="studio-account-summary" href="#support">
+                    <span><RoleForgeIcon name="mail" size={14} /> Support</span>
+                    <small>{supportRequestCount} {supportRequestCountLabel.toLowerCase()} saved; account export includes safe request references.</small>
+                  </a>
+                </div>
+              </details>
               <form className="studio-account-form" action="/auth/signout" method="post">
                 <input type="hidden" name="next" value="/login?account=signed-out" />
                 <button className="ghost-button studio-account-submit" type="submit">Sign out</button>
