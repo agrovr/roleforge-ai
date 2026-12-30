@@ -55,6 +55,7 @@ test("job context quotes verbatim lines, skips links and never fabricates requir
   assert.equal(jobEvidence("We work in strong teams. Run usability tests with customers.","Use usability tests with customers."),"Run usability tests with customers.");
   assert.equal(jobEvidence("https://example.com/design","design example"),"");
   assert.equal(jobEvidence("We want strong teams.","Strong teams"),"");
+  assert.equal(guidance("experience","Signups increased by 24%\nTested with 12 users","Tested with 12 users\nSignups increased by 24%")[0],"Check the order");
   assert.equal(guidance("experience","Tested with users","Tested with 10 users")[0],"Verify the numbers");
   assert.equal(guidance("experience","Tested with 7 users","Tested with users")[0],"Check the details");
 });

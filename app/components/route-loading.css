@@ -1,7 +1,7 @@
 .route-wait {
   min-height:100svh;
-  background:#fbfcfe;
-  color:#17243a;
+  background:var(--bg,#fbfcfe);
+  color:var(--ink-0,#17243a);
   display:grid;
   grid-template-rows:auto 1fr;
 }
@@ -14,7 +14,7 @@
   font:500 clamp(26px,3vw,38px)/1.15 var(--font-fraunces),serif;letter-spacing:-.04em;text-align:center;
 }
 .wait-copy .paper-swift {width:min(220px,50vw);height:auto;display:block;color:#ad461c;translate:-18% 0}
-html[data-theme="dark"] .route-wait {background:#101822;color:#faf8ef}
+html[data-theme="dark"] .route-wait {background:var(--bg,#101822);color:var(--ink-0,#faf8ef)}
 html[data-theme="dark"] .wait-copy .paper-swift {color:#ffac86}
 @media(prefers-reduced-motion:no-preference) {
   .wait-copy .paper-swift {animation:wait-flight 1.8s ease-in-out infinite alternate}
@@ -24,5 +24,8 @@ html[data-theme="dark"] .wait-copy .paper-swift {color:#ffac86}
 .route-retry {text-align:center;max-width:36rem;justify-self:center}
 .route-retry h1 {font:inherit;margin:0}
 .route-retry p,.route-retry button,.route-retry a {font:500 1rem/1.5 var(--font-inter),sans-serif;letter-spacing:normal;margin:0}
-.route-retry button {background:#454ec3;color:white;padding:12px 26px;min-height:48px;border:0;border-radius:12px;cursor:pointer}
+.route-retry button {background:var(--action);color:var(--action-text);padding:12px 26px;min-height:48px;border:0;border-radius:12px;cursor:pointer}
 .route-retry a {color:inherit;text-decoration:underline;padding:10px}
+
+.route-retry button:hover {background:var(--action-hover)}
+.route-retry a {text-underline-offset:.2em}

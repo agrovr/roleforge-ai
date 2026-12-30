@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { jobRequirement } from "../lib/reviewJournal";
 import { RoleForgeIcon } from "../components/RoleForgeIcons";
 
@@ -21,4 +22,52 @@ export function FitGuide({target,before,after,missing,matched,issues,changed,adv
     <small>{changed ? "Scores describe the generated draft, before your manual edits." : "Job fit estimates keyword overlap with your target."}</small>
     <a href="#ats"><RoleForgeIcon name="scan" size={14}/>Readability notes</a>
   </div>;
+}
+
+function KeywordGroup({ label, words, source }: { label: "Matched" | "Missing"; words: string[]; source: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [selected, select] = useState<string>();
+  const matched = label === "Matched";
+  const context = selected && jobRequirement(source, [selected]);
+  const limit = 8;
+  return <div className="term-group" data-match={matched}>
+    <h3>{label} <span>{words.length}</span></h3>
+    {!words.length ? <p>No {matched ? "matching" : "missing"} terms reported.</p> : <>
+      <div className="term-list" role="group" aria-label={label + " keywords"}>
+        {(expanded ? words : words.slice(0, limit)).map((word, index) =>
+          <button key={index} type="button" aria-pressed={selected === word}
+            onClick={() => select(selected === word ? undefined : word)}>
+            <RoleForgeIcon name={matched ? "check" : "plus"} size={13}/>{word}
+          </button>)}
+        {words.length > limit && <button type="button" className="term-more" aria-expanded={expanded}
+          onClick={() => {
+            if (expanded && selected && !words.slice(0, limit).includes(selected)) select(undefined);
+            setExpanded(!expanded);
+          }}>{expanded ? "Show less" : "Show " + (words.length - limit) + " more"}</button>}
+      </div>
+      <div role="status" className="term-detail">
+        {selected && <>
+          <strong>{selected}{context && (matched ? " in the generated draft" : " in the posting")}</strong>
+          {context && <blockquote>“{context}”</blockquote>}
+          <p>{matched ? "Check that your example explains what you did and how it helped." :
+            "If you’ve used this skill, add a specific example to your experience. Otherwise, leave it out."}</p>
+        </>}
+      </div>
+    </>}
+  </div>;
+}
+
+export function KeywordMap({ matched, missing, draft, target }: {
+  matched: string[]; missing: string[]; draft: string; target: string;
+}) {
+  const total = matched.length + missing.length;
+  if (!total) return <p className="field-hint">No keyword comparison available for this draft.</p>;
+  return <section className="term-map" aria-label="Keyword comparison">
+    <div className="term-strip" aria-hidden="true">
+      <span style={{ width: (matched.length * 100 / total) + "%" }} />
+    </div>
+    <p>Select a term to see how it relates to your draft.</p>
+    <KeywordGroup label="Matched" words={matched} source={draft} />
+    <KeywordGroup label="Missing" words={missing} source={target} />
+  </section>;
 }

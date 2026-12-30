@@ -855,6 +855,9 @@ html.rf-polish-ready :where(.landing-page) :is(.steps, .faq-grid, .cta-band)[dat
   & .sample-choices button[aria-pressed=true], & .sample-bottom > a {background:var(--action);color:var(--action-text);border-color:transparent}
   & .sample-choices button[aria-pressed=true]:hover, & .sample-bottom > a:hover {background:var(--action-hover);color:var(--action-text)}
   & .sample-feedback {font-size:13px;line-height:1.5}
+  & .sample-pdf-action {display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
+  & .sample-pdf-action small {max-width:28ch;color:var(--ink-2);font:400 13px/1.45 var(--font-sans);text-wrap:pretty}
+  & .sample-live-line {display:none}
   & .sample-write {display:block;margin-top:18px;font-size:14px;font-weight:600}
   & textarea {display:block;width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:9px;margin-top:6px;resize:vertical;padding:12px;font:400 16px/1.5 var(--font-sans);color:var(--ink-0);caret-color:var(--action)}
   & .sample-source {background:var(--surface);padding:14px 16px;border-radius:8px}
@@ -881,6 +884,14 @@ html.rf-polish-ready :where(.landing-page) :is(.steps, .faq-grid, .cta-band)[dat
 @media (max-width:900px) {
   #studio .dash-demo {
     & .sample-workbench {grid-template-columns:minmax(0,1fr);gap:24px}
+    & .sample-live-line {
+      display:block;padding:14px 16px;background:var(--surface);border-inline-start:2px solid var(--action);
+      margin-top:16px;overflow-wrap:anywhere;white-space:pre-wrap;font:400 15px/1.55 var(--font-sans)
+    }
+    & .sample-live-line strong {display:block;margin-bottom:5px;font-size:13px}
+    & .sample-write textarea {font-size:16px;scroll-margin-block-start:12rem}
+    & .sample-pdf-action {display:grid;justify-items:stretch;text-align:center}
+    & .sample-pdf-action small {max-width:none}
     & .sample-paper {padding:24px}
     & .sample-margin p {max-width:65ch}
     & .sample-bar {padding:10px;gap:4px}
@@ -904,7 +915,7 @@ html.rf-polish-ready :where(.landing-page) :is(.steps, .faq-grid, .cta-band)[dat
     & .sample-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     & .sample-choices button {padding-inline:4px}
     & .sample-choices button:last-child {grid-column:1 / -1}
-    & .sample-bottom {display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+    & .sample-bottom {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
     & .sample-highlight {margin:0}
     & .sample-proof {padding:12px}
   }

@@ -1,5 +1,6 @@
 /* Shared paper, ink and proof marks. Keep document/export styles independent. */
-html[data-theme] body :is(.landing-page, .studio-auth-shell, .templates-page-shell, .pricing-page, .login-page, .home-page, .rf-studio-page, .rf-settings-page, .help-hub-page, .rf-admin-page, .public-info-page) {
+html[data-theme] body[data-session-check],
+html[data-theme] body :is(.route-wait, .landing-page, .studio-auth-shell, .templates-page-shell, .pricing-page, .login-page, .home-page, .rf-studio-page, .rf-settings-page, .help-hub-page, .rf-admin-page, .public-info-page) {
   --action: #3856cf;
   --action-hover: #2945b6;
   --action-text: #fff;
@@ -23,7 +24,8 @@ html[data-theme] body :is(.landing-page, .studio-auth-shell, .templates-page-she
   --lift: 0 2px 3px #13254106, 0 14px 40px -22px #13254138;
   background: var(--bg);
 }
-html[data-theme="dark"] body :is(.landing-page, .studio-auth-shell, .templates-page-shell, .pricing-page, .login-page, .home-page, .rf-studio-page, .rf-settings-page, .help-hub-page, .rf-admin-page, .public-info-page) {
+html[data-theme="dark"] body[data-session-check],
+html[data-theme="dark"] body :is(.route-wait, .landing-page, .studio-auth-shell, .templates-page-shell, .pricing-page, .login-page, .home-page, .rf-studio-page, .rf-settings-page, .help-hub-page, .rf-admin-page, .public-info-page) {
   --action: #a9bcff;
   --action-hover: #c4d0ff;
   --action-text: #101822;
@@ -751,4 +753,29 @@ html[data-theme] body {
     & button {box-shadow: none; transform: none; border-radius: 8px}
     & .admin-support-filter button.active {background: var(--action); color: var(--action-text)}
   }
+}
+
+/* Keep the interaction cues consistent on public and signed-in pages. */
+html[data-theme] body {
+  & :where(a[href],button,summary,input,textarea,select,[tabindex="0"]):focus-visible {
+    outline:2px solid var(--action);outline-offset:3px
+  }
+  & :is(button,a)[aria-busy=true] {cursor:progress}
+  & :is(.export-status-note,.generated-copy-state,.settings-action-notice,.sample-feedback,.desk-notice) {
+    overflow-wrap:anywhere;line-height:1.5;font-variant-numeric:tabular-nums
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    & :where(.site-header a,.btn,.primary-button,.home-button,.route-retry a,.route-retry button,
+        .studio-account-popover button,.studio-account-popover summary,.term-list button,.answer-tools button,
+        .desk-tabs button,.studio-run-progress a,.sample-choices button,.home-filters button,.project-tools button) {
+      transition:color .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,translate .12s ease
+    }
+    & :is(.btn,.primary-button,.home-button,.sample-choices button,.answer-tools button):active:not(:disabled,[aria-disabled=true]) {translate:0 1px}
+    & :is(.export-status-note,.generated-copy-state,.settings-action-notice,.desk-notice,.term-detail,.answer-started,.sample-live-line):not(:empty) {animation:rf-feedback .17s ease-out}
+    & #interview-prep summary svg {transition:transform .18s ease}
+  }
+}
+@keyframes rf-feedback {from {opacity:.35;translate:0 3px}}
+@media (forced-colors:active) {
+  html[data-theme] body :is(button,a)[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-4px}
 }

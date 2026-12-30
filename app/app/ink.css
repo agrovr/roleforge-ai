@@ -4,6 +4,13 @@ html[data-theme] body .rf-studio-page {
   & .example-entry button, & .sample-note button {display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--action);font:600 14px/1.45 var(--font-inter),sans-serif;border-radius:10px;cursor:pointer}
   & .example-entry small,& .sample-note {font:400 13px/1.55 var(--font-inter),sans-serif;color:var(--ink-2);text-wrap:pretty}
   & .example-entry button:hover,& .sample-note button:hover {background:var(--brand-soft);text-decoration:underline;text-underline-offset:4px}
+  & .studio-first-upload .studio-run-summary {gap:5px;margin-top:6px;font-size:13px}
+  & .studio-first-upload .rf-intake-resume {margin-bottom:0}
+  @media (min-width:901px) {
+    & .studio-first-upload .rf-file-drop {min-height:clamp(235px,19vw,280px)}
+    & .studio-first-welcome h1 {font-size:clamp(36px,3.7vw,52px);margin:5px 0 10px}
+    & .studio-first-upload .rf-intake-card-body {row-gap:14px}
+  }
   & .studio-first-upload .rf-file-drop {box-shadow:0 8px 26px -17px #322e6233}
   & .studio-first-upload .rf-file-drop:focus-within, & .example-entry button:focus-visible {outline:3px solid var(--action);outline-offset:4px}
   & .rf-intake-grid .rf-intake-card-header {font:500 23px/1.18 var(--font-fraunces),Georgia,serif;letter-spacing:-.025em}
@@ -232,4 +239,73 @@ html[data-theme] body .rf-studio-page {
     & .practice-body small {color: var(--ink-2); font: 400 13px/1.5 var(--font-inter),sans-serif}
     & .practice-body p {margin: 4px 0 0; color: var(--ink-1); font: 400 15px/1.6 var(--font-inter),sans-serif; text-wrap: pretty}
   }
+}
+
+html[data-theme] body .rf-studio-page {
+  & .studio-run-progress {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:transparent;
+    padding:0;border:none;border-radius:0;overflow:visible;
+    & li {min-width:0}
+    & :is(a,.studio-run-locked) {border-radius:9px;border:0;background:none;min-height:44px;padding:8px 10px}
+    & a[aria-current=step] {box-shadow:none;background:color-mix(in srgb,var(--action) 10%,var(--surface))}
+    @media (max-width:740px) {
+      & :is(a,.studio-run-locked) {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:7px 2px}
+      & :is(a,.studio-run-locked) > span {width:22px;height:22px;font-size:12px}
+      & small {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      & strong {font-size:12px}
+    }
+  }
+  & #interview-prep {
+    & .practice-body {grid-template-columns:minmax(0,1fr);gap:16px}
+    & .answer-started {display:block;color:var(--good);font-size:12px;font-weight:500;margin-top:3px}
+    & .prep-retention {display:block;margin:4px 0 10px;font:400 13px/1.55 var(--font-inter),sans-serif;color:var(--ink-2)}
+    & .answer-space, & .manual-prep {display:grid;grid-template-columns:minmax(0,1fr);row-gap:6px;min-width:0}
+    & label {color:var(--ink-0);font-weight:600;font-size:14px}
+    & .answer-space p {margin:0 0 4px;color:var(--ink-2);font-size:14px}
+    & .answer-space p.answer-model {font:italic 15px/1.6 Georgia,serif;padding-inline-start:12px;border-inline-start:2px solid var(--line-2);margin-top:5px}
+    & textarea {
+      display:block;min-width:0;width:100%;box-sizing:border-box;resize:vertical;
+      padding:12px 14px;font:400 16px/1.55 var(--font-inter),sans-serif;letter-spacing:0;
+      background:var(--surface);color:var(--ink-0);border:1px solid var(--line-2);border-radius:9px;
+      &:focus {border-color:var(--action);outline:2px solid var(--brand-soft);outline-offset:1px}
+    }
+    & .answer-tools {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 8px;font-variant-numeric:tabular-nums}
+    & .answer-tools button {padding:6px 8px;min-height:38px;font:600 13px var(--font-inter),sans-serif;background:none;color:var(--action);border:none;cursor:pointer;border-radius:6px}
+    & .answer-tools button:hover {background:var(--brand-soft)}
+    & .manual-prep {margin-top:14px}
+    @media (max-width:560px) {& .practice-body {padding-left:0}}
+  }
+  & .term-map {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0;
+    & .term-strip {height:7px;border-radius:5px;overflow:hidden;background:var(--line-2)}
+    & .term-strip span {display:block;height:100%;background:var(--action)}
+    & h3 {margin:0 0 7px;font:600 15px/1.45 var(--font-inter),sans-serif;color:var(--ink-0)}
+    & h3 span {margin-left:4px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+    & p {color:var(--ink-2);font:400 14px/1.55 var(--font-inter),sans-serif;margin:0;text-wrap:pretty}
+    & .term-list {display:flex;flex-wrap:wrap;gap:6px}
+    & button {
+      display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:36px;cursor:pointer;overflow-wrap:anywhere;
+      padding:6px 10px;border-radius:8px;color:var(--ink-1);background:var(--surface);border:1px solid var(--line);
+      font:500 14px/1.35 var(--font-inter),sans-serif;text-align:start;white-space:normal
+    }
+    & button svg {flex:none}
+    & [data-match=true] button svg {color:var(--good)}
+    & button.term-more {background:none;color:var(--action);border-color:transparent}
+    & button:hover {border-color:var(--action)}
+    & button[aria-pressed=true] {background:color-mix(in srgb,var(--action) 10%,var(--surface));color:var(--action);border-color:var(--action)}
+    & .term-detail:not(:empty) {margin-top:12px;overflow-wrap:anywhere;padding-left:14px;border-left:2px solid var(--action)}
+    & .term-detail strong {display:block;margin-bottom:4px;font:600 14px/1.45 var(--font-inter),sans-serif}
+    & .term-detail blockquote {margin:4px 0 8px;font:400 16px/1.5 Georgia,serif}
+    @media (pointer:coarse) {& button {min-height:44px}}
+  }
+  & #ats .ats-meter {display:block;appearance:none;border:none;background:var(--line);margin-top:12px;width:100%;height:6px;overflow:hidden;border-radius:8px}
+  & .ats-meter::-webkit-meter-bar {background:var(--line);border:none;height:6px}
+  & .ats-meter::-webkit-meter-optimum-value {background:var(--action)}
+  & .ats-meter::-moz-meter-bar {background:var(--action)}
+}
+html[data-theme=dark] body .rf-studio-page[data-studio=review] .desk-edits .review-phrase {
+  color:var(--desk-text);background:var(--surface);
+  --positive:#adf0d3;--negative:#ffc1b7;--add-paper:#163e37;--cut-paper:#4c2d32;
+  & .desk-comparison :is(p,.review-label,mark) {color:var(--desk-text)}
+  & .desk-comparison mark {background:var(--brand-soft)}
 }

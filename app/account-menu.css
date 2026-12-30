@@ -58,6 +58,7 @@ html[data-theme] body .site-header {
     overscroll-behavior: contain;
     scrollbar-color: var(--line-2) transparent;
     scrollbar-width: thin;
+    scrollbar-gutter: stable;
     scroll-padding: 62px 0 12px;
     z-index: 80;
     text-align: start;
@@ -99,12 +100,12 @@ html[data-theme] body .site-header {
       & button {display: grid; place-items: center; width: 40px; height: 40px; margin-right: -6px}
     }
     & .studio-account-identity {
-      display: grid; grid-template-columns: 40px minmax(0,1fr); padding: 16px 0 12px;
+      display: grid; grid-template-columns: 40px minmax(0,1fr); padding: 16px 2px 14px;
       margin: 0; gap: 12px; align-items: start; background: none; border: none; box-shadow: none;
-      & > div + div {display: grid; gap: 2px; min-width: 0}
+      & > div + div {display: grid; gap: 4px; min-width: 0}
       & .studio-account-email {font: 600 15px/1.45 var(--font-inter), sans-serif; text-wrap: pretty; white-space: normal; overflow-wrap: anywhere}
       & > div + div span {color: var(--ink-2); font: 400 13px/1.5 var(--font-inter), sans-serif; margin: 0; white-space: normal}
-      & :is(.public-account-reference,.studio-account-reference) {display: flex; align-items: center; flex-wrap: wrap; gap: 0 7px; padding: 0}
+      & :is(.public-account-reference,.studio-account-reference) {display: flex; align-items: center; flex-wrap: wrap; gap: 0 7px; font-variant-numeric: tabular-nums; padding: 0}
       & button {display: inline-flex; gap: 4px; align-items: center; font-size: 12px; min-height: 32px; color: var(--action); padding: 4px}
     }
     & .studio-account-next-step {
@@ -147,12 +148,13 @@ html[data-theme] body .site-header {
       display: block; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0;
       background: none; box-shadow: none;
       & > summary {
-        display: flex; align-items: center; gap: 12px; min-height: 45px; list-style: none;
+        display: flex; align-items: center; gap: 12px; min-height: 48px; list-style: none; padding-inline: 6px;
         &::-webkit-details-marker {display: none}
         & small {margin-left: auto; color: var(--ink-2); font: 400 13px/1.4 var(--font-inter), sans-serif}
         &::after {content: ""; flex: none; width: 7px; height: 7px; margin: -3px 5px 0 auto; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg)}
         &:has(small)::after {margin-left: 2px}
       }
+      &[open] > summary {color: var(--action)}
       &[open] > summary::after {transform: rotate(225deg); margin-top: 3px}
       & :is(.studio-account-insights,.studio-account-recent,.studio-account-list) {
         display: grid; grid-template-columns: minmax(0,1fr); padding: 0 0 8px;
@@ -192,4 +194,12 @@ html[data-theme] body .site-header {
     & .studio-account-popover {padding-inline: 14px}
     & .studio-account-popover :is(button,a,summary) {min-height: 44px}
   }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  html[data-theme] body .site-header {
+    & .studio-account-popover, & .site-header-menu-links {animation:rf-menu-enter .16s ease-out}
+    & .account-fold summary::after {transition:transform .16s ease}
+  }
+  @keyframes rf-menu-enter {from {opacity:0;translate:0 -4px}}
 }

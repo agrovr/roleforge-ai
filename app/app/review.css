@@ -41,13 +41,13 @@ html[data-theme] body .rf-studio-page[data-studio=review] {
   & .rf-studio-main > * {grid-column:1/-1;min-width:0}
   & .review-landscape {
     position:relative;isolation:isolate;overflow:hidden;border-radius:18px;
-    padding:18px clamp(20px,3.2vw,52px);background:linear-gradient(110deg,#f2f4ff 8%,#d9dfff 66%,#ffe9ce);
+    padding:14px clamp(20px,2.5vw,38px);background:linear-gradient(110deg,#f2f4ff 8%,#d9dfff 66%,#ffe9ce);
     border:1px solid #d8dcf2;
   }
   & .review-landscape > div {position:relative;max-width:60%;overflow-wrap:anywhere}
   & .review-label {display:flex;gap:6px;align-items:center;color:var(--desk-accent);font:700 11px/1.45 var(--font-inter),sans-serif;text-transform:uppercase;letter-spacing:.135em}
   & .review-landscape .review-label {color:#893d21}
-  & .review-landscape h1 {font:500 clamp(32px,3.35vw,54px)/1.1 var(--font-fraunces),Georgia,serif;color:#19213c;letter-spacing:-.035em;margin:5px 0;text-wrap:balance}
+  & .review-landscape h1 {font:500 clamp(30px,2.8vw,44px)/1.1 var(--font-fraunces),Georgia,serif;color:#19213c;letter-spacing:-.035em;margin:5px 0;text-wrap:balance}
   & .review-landscape em {font-family:Georgia,serif;color:#4546ac}
   & .review-landscape p {font:500 14px/1.5 var(--font-inter),sans-serif;color:#444b69;margin:0}
   & .review-hills {position:absolute;right:-1px;bottom:0;width:54%;max-height:110%;pointer-events:none}
@@ -58,7 +58,7 @@ html[data-theme] body .rf-studio-page[data-studio=review] {
   & .rf-review-nav > :is(a,button) {text-decoration:none;min-height:40px;color:var(--desk-muted);font:600 14px/1.35 var(--font-inter),sans-serif;padding:6px 9px;border-radius:8px;border:0;background:none;display:inline-flex;align-items:center}
   & .rf-review-nav > button.mobile-copy, & .rf-review-nav > .mobile-copy, & .rf-review-nav > :is(a[href="#suggestions"],a[href="#ats"],a[href="#export-formats"]) {display:none}
   & .rf-review-nav > :is(a,button):hover, & .rf-review-nav > button[data-proof-open] {background:var(--desk-fill);color:var(--desk-accent)}
-  & .rf-studio-grid[data-tool] {display:grid;grid-template-columns:minmax(0,1.44fr) minmax(350px,1fr);gap:clamp(18px,3vw,50px);align-items:start}
+  & .rf-studio-grid[data-tool] {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(355px,1fr);gap:clamp(18px,2.1vw,36px);align-items:start}
   & .rf-studio-grid[data-tool][data-wide=true] {grid-template-columns:minmax(0,1fr)}
   & [data-wide=true] #preview {position:static;max-width:920px;justify-self:center;width:100%}
   & .desk-tools {display:block;min-width:0}

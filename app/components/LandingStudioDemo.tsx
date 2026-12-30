@@ -45,7 +45,7 @@ function SampleProof() {
   }
 
   return <>
-    <button type="button" className="sample-proof-open" aria-haspopup="dialog" onClick={openSample}>
+    <button type="button" className="sample-proof-open" aria-describedby="sample-pdf-note" aria-haspopup="dialog" onClick={openSample}>
       <RoleForgeIcon name="file" size={17}/>Preview sample PDF
     </button>
     <dialog ref={dialog} className="sample-proof" aria-labelledby="sample-document">
@@ -120,9 +120,15 @@ export function LandingStudioDemo({ studioHref }: { studioHref: string }) {
               <button type="button" aria-pressed={choice === "original"} onClick={() => choose("original")}>Keep original</button>
               <button type="button" aria-pressed={writing} onClick={() => choose("write")}><RoleForgeIcon name="edit" size={15}/>Write my own</button>
             </div>
-            {writing && <label className="sample-write">Your wording
+            {writing && <>
+              <div className="sample-live-line" aria-hidden="true">
+                <strong>On Maya’s resume</strong>
+                <mark data-highlight={highlight}>{draft}</mark>
+              </div>
+              <label className="sample-write">Your wording
               <textarea rows={3} maxLength={240} value={words} onChange={e => setWords(e.target.value)}/>
-            </label>}
+              </label>
+            </>}
             <p className="sample-feedback" role="status" aria-live="polite">{writing && words.trim() ? "Previewing your wording." : choice === "apply" ? "Edit applied to Maya’s resume." : "Showing the original sentence."}</p>
           </>}
           {activeView === "target" && <>
@@ -167,7 +173,10 @@ export function LandingStudioDemo({ studioHref }: { studioHref: string }) {
         <button type="button" className="sample-highlight" aria-pressed={highlight} onClick={() => setHighlight(!highlight)}>
           <RoleForgeIcon name="edit" size={16}/>{highlight ? "Hide" : "Show"} highlight
         </button>
-        <SampleProof/>
+        <div className="sample-pdf-action">
+          <SampleProof/>
+          <small id="sample-pdf-note">Fixed example with the suggested edit. Your edits stay here.</small>
+        </div>
         <Link href={studioHref} prefetch={false}>Use my resume <RoleForgeIcon name="arrow" size={16}/></Link>
       </div>
     </div>

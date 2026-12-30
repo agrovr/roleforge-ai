@@ -1726,7 +1726,12 @@ async function evaluateLandingStudioDemo(send, baseUrl, width = 1280) {
       field.dispatchEvent(new Event("input",{bubbles:true}));
       await waitForUpdate();
       if (sentence() !== custom) failures.push({reason:"studio-demo-custom-mismatch"});
-      demo.querySelector(".sample-proof-open").click();
+      const liveLine = demo.querySelector(".sample-live-line mark");
+      if (innerWidth <= 900 && (liveLine?.textContent !== custom || !liveLine.getClientRects().length)) failures.push({reason:"studio-demo-mobile-line"});
+      const pdfTrigger = demo.querySelector(".sample-proof-open");
+      const pdfNote = document.getElementById(pdfTrigger.getAttribute("aria-describedby"));
+      if (!pdfNote?.getClientRects().length || !pdfNote.textContent.includes("Fixed example")) failures.push({reason:"studio-demo-missing-pdf-note"});
+      pdfTrigger.click();
       const deadline = performance.now() + 12000;
       while (!demo.querySelector("dialog[open] canvas:not([hidden])") && performance.now() < deadline) {
         await new Promise(resolve => setTimeout(resolve, 75));
@@ -1939,6 +1944,7 @@ async function evaluateHistoryRestore(send, baseUrl) {
           run_id: ${JSON.stringify(smokeRunId)},
           tailored_text: "RoleForge smoke tailored draft restored into the studio.",
           tailoring_mode: "balanced",
+          fit_score_after: { present: ["resume"], missing: ["customer service"] },
           score_summary: { fit_after: 91, ats_after: 93, fit_delta: 12, issues_resolved: 2 },
           change_log: [
             "Layout smoke restored a saved run",
@@ -2183,8 +2189,22 @@ async function evaluateHistoryRestore(send, baseUrl) {
         if (target === "#ats" && !text("#ats .parser-result").includes("No readability issues detected")) {
           failures.push({ selector: target, reason: "missing-parser-result" });
         }
+        if (target === "#ats") {
+          await press('.term-group[data-match=false] .term-list button');
+          if (!text('.term-group[data-match=false] .term-detail').includes("customer service")) {
+            failures.push({selector: target, reason: "missing-keyword-context"});
+          }
+        }
         if (target === "#interview-prep") {
           await press("#interview-prep summary");
+          const answer = document.querySelector("#interview-prep textarea");
+          await press("#interview-prep .answer-tools button");
+          if (!answer.value.includes("[")) failures.push({selector:target,reason:"missing-practice-outline"});
+          const response = "I explained two options.";
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(answer, response);
+          answer.dispatchEvent(new Event("input", {bubbles:true}));
+          await wait(160);
+          if (!text("#interview-prep .answer-tools").includes("4 words")) failures.push({selector:target,reason:"practice-word-count"});
           const prep = text("#interview-prep .practice-body");
           if (!["From your resume", "original resume source", "Practice answer", "Follow-up", "How did you check the fit?"].every(part => prep.includes(part))) {
             failures.push({ selector: target, reason: "missing-interview-guidance" });

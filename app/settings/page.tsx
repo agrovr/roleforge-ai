@@ -819,7 +819,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <details className="settings-fold" open>
             <summary className="settings-section-copy">
               <h2>Account</h2>
-              <p>Your studio access is tied to this signed-in account.</p>
+              <p>Manage your display name and sign-in email.</p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel">
               {profileNotice && profileNoticeArea === "account" ? (
@@ -859,7 +860,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                   />
                   <ActionSubmitButton className="primary-button" label="Update email" pendingLabel="Sending confirmation…" />
                 </div>
-                <small>Supabase may send confirmation links to your current and new email before the change applies.</small>
+                <small>We may send confirmation links to your current and new email. Check both inboxes.</small>
               </form>
               <div className="settings-metric-row">
                 <div className="settings-metric">
@@ -900,6 +901,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <summary className="settings-section-copy">
               <h2>Security</h2>
               <p>Manage sign-in and review account activity.</p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel">
               <div className="settings-security-review" aria-label="Security review checklist">
@@ -943,6 +945,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <summary className="settings-section-copy">
               <h2>Data & privacy</h2>
               <p>Export your account record, review legal policies, and manage destructive account actions from one place.</p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel">
               {profileNotice && profileNoticeArea === "data-privacy" ? (
@@ -1001,6 +1004,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <summary className="settings-section-copy">
               <h2>Preferences</h2>
               <p>Set the default resume direction RoleForge sends with new exports.</p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel">
               {profileNotice && profileNoticeArea === "preferences" ? (
@@ -1026,6 +1030,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <summary className="settings-section-copy">
               <h2>Saved projects</h2>
               <p>Completed runs are stored with your account and can be restored from History.</p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel">
               {profileNotice && profileNoticeArea === "projects" ? (
@@ -1169,6 +1174,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <summary className="settings-section-copy">
               <h2>Usage</h2>
               <p>Completed tailoring runs count against the current monthly plan period.</p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel">
               <div className="settings-usage-card">
@@ -1211,6 +1217,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
                     : "PDF, DOCX, and TXT exports are active for this account."
                   : "PDF export is included on Free. DOCX and TXT unlock with Premium."}
               </p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel settings-export-list">
               {exportRows.map((row) => (
@@ -1267,6 +1274,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <summary className="settings-section-copy">
               <h2>Support</h2>
               <p>Track account-linked requests for workflow, export, billing, and saved project issues.</p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel">
               {recentSupportRequests.length ? (
@@ -1312,6 +1320,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Set
             <summary className="settings-section-copy">
               <h2>Billing</h2>
               <p>Premium includes unlimited runs and PDF, DOCX, and TXT exports for ${PREMIUM_PRICE.monthly / 100}/month or ${PREMIUM_PRICE.yearly / 100}/year.</p>
+              <span className="settings-disclosure" aria-hidden="true"><RoleForgeIcon name="plus" size={16}/></span>
             </summary>
             <div className="settings-section-panel settings-billing-panel">
               {notice ? (

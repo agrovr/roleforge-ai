@@ -45,6 +45,7 @@ type PublicAccountStatus = {
 
 type PublicAccountMenuProps = {
   supportHref?: string;
+  signedInFallback?: boolean;
 };
 
 function runAllowanceLabel(limit: number | null | undefined) {
@@ -63,7 +64,7 @@ function currentPagePath() {
   return path.startsWith("/") ? path : "/app";
 }
 
-export function PublicAccountMenu({ supportHref = "/support" }: PublicAccountMenuProps) {
+export function PublicAccountMenu({ supportHref = "/support", signedInFallback }: PublicAccountMenuProps) {
   const [status, setStatus] = useState<PublicAccountStatus | null | undefined>(undefined);
 
   useEffect(() => {
@@ -129,6 +130,7 @@ export function PublicAccountMenu({ supportHref = "/support" }: PublicAccountMen
   }
 
   if (!signedIn) {
+    if (signedInFallback) return <Link href="/settings" prefetch={false} className="home-account">My account</Link>;
     return (
       <Link
         className="btn btn-soft btn-sm public-account-signin"

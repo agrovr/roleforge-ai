@@ -126,8 +126,8 @@ export function ResumeProof() {
           </div>
         </div>
         <div className="proof-editor" key={key} aria-label="Sample editor" role="group">
-          <div className="proof-label">Interactive sample</div>
-          <h2>{["Try a rewrite.", "Check the fit.", "Make it personal.", "Practice your answer."][tool]}</h2>
+          <div className="proof-label">Before and after</div>
+          <h2>{["See the difference.", "Check the fit.", "Make it personal.", "Practice your answer."][tool]}</h2>
           {review && <div className="proof-toolbar">
             <div>
               {["Original", "Tailored"].map((label, version) => (

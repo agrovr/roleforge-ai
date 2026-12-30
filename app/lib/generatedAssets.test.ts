@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formatInterviewPrepForClipboard, interviewNotes } from "./generatedAssets";
+import { formatInterviewPrepForClipboard, interviewNotes, practiceQuestions, wordCount } from "./generatedAssets";
 
 test("prep separates source evidence, a practice answer and a follow-up on restore and copy", () => {
   const bullet = "Assisted customers with product selection and purchasing decisions.";
@@ -59,4 +59,19 @@ test("skips empty interview prep rows", () => {
     ]),
     "2. Tell me about your process.",
   );
+});
+
+test("coaching varies on repeated topics and edited answers only replace their own outline", () => {
+  const source = "Collaborated with a team.";
+  const items = ["What did the team do?", "How did the team work?", "What helped the team?"]
+    .map(question => ({ question, answer_bullets: [source, "How did you check?"] }));
+  const practice = practiceQuestions(items, source);
+  assert.equal(new Set(practice.map(q => q.outline)).size, 3);
+  assert.equal(new Set(practice.map(q => q.prompt)).size, 3);
+  const prep = formatInterviewPrepForClipboard(items, source, ["", "  I checked the design.  "]);
+  assert.equal(wordCount(" I checked\nthe design. "), 4);
+  assert.match(prep, /My answer — I checked the design\.\nFollow-up/);
+  assert.ok(prep.includes(practice[0].outline!) && prep.includes(practice[2].outline!));
+  assert.ok(!prep.includes(practice[1].outline!));
+  assert.ok(!formatInterviewPrepForClipboard(items, source).includes("I checked the design."));
 });

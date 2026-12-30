@@ -83,6 +83,14 @@ export function guidance(section: string, before: string, after: string) {
   if (!after) return ["Check the removal", "Make sure the removed lines do not contain a qualification or accomplishment you want to keep."];
   if (/skills/.test(section)) return ["Check your skills", "Keep only tools you’ve used and skills you can demonstrate in an interview."];
   if (/summary|profile|objective/.test(section)) return ["Refine your introduction", "Check that the opening describes your actual experience and names the work most relevant to this role."];
+  const lines = (value: string) => value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const original = lines(before);
+  const edited = lines(after);
+  if (original.length > 1 && original.length === edited.length &&
+      original.some((line, index) => line !== edited[index]) &&
+      original.sort().join("\n") === edited.sort().join("\n")) {
+    return ["Check the order", "These lines changed places. Lead with the example that best matches the role."];
+  }
   if (numbers(after).length && after.search(/\d/) < before.search(/\d/))
     return ["Put the result first", "The new version brings your numbers forward. Check that the outcome is still tied to the right responsibility."];
   if (after.length < before.length * .82)

@@ -6,6 +6,15 @@ export type InterviewPrepClipboardItem = {
 // Current runs pair an original bullet with a follow-up. Older snapshots can
 // contain ordinary coaching notes instead. Keep the saved payload untouched.
 function practiceOutline(topic: string, index: number) {
+  if (/\b(onboarding|signups?|conversion)\b/i.test(topic)) {
+    return "People were getting stuck at [step]. I changed [part of the experience] because [reason]. I checked [measure] to see whether it helped.";
+  }
+  if (/\b(usability|user research|prototypes?)\b/i.test(topic)) {
+    return "I noticed [pattern] while watching [task]. I tested [change] in a prototype and learned [finding].";
+  }
+  if (/\b(library|design system|shared components?)\b/i.test(topic)) {
+    return "Several people needed [common feature]. I decided what to standardize by [criterion]. One example was [component], which helped [user] by [effect].";
+  }
   if (/\b(product selection|purchasing decisions|recommend(?:ed|ing)? products)\b/i.test(topic)) {
     return "A customer was deciding between [two options]. I asked what mattered most to them. Once I understood [their priority], I recommended [choice] because [specific benefit].";
   }
@@ -45,17 +54,56 @@ export function interviewNotes(item: InterviewPrepClipboardItem, index: number, 
   return { question, evidence, notes, outline, followUps };
 }
 
-export function formatInterviewPrepForClipboard(items: InterviewPrepClipboardItem[], source = "") {
-  return items
-    .map((item, index) => {
-      const { question, evidence, notes, outline, followUps } = interviewNotes(item, index, source);
-      if (!question && !notes.length && !evidence && !followUps.length) return "";
+// Keep coaching specific to the question, even when the same skill occurs twice.
+export function practicePrompt(question: string, evidence: string | undefined, index: number) {
+  const figure = evidence?.match(/\b\d+(?:[.,]\d+)?%/)?.[0];
+  if (figure) return `How did you measure the ${figure} change, and what part was yours?`;
+  const subject = [question, evidence].join(" ");
+  if (/\b(complaints?|concerns?|refunds?)\b/i.test(subject)) return "What was the customer worried about, and how did you know it was resolved?";
+  if (/\b(sales opportunities|leads|upsell\w*)\b/i.test(subject)) return "What signal told you the customer might benefit from another option?";
+  if (/\b(interviewed|mapped|journey map)\b/i.test(subject)) return "How did you turn what you heard into a change someone could use?";
+  if (/\b(customer|sales|purchasing)\b/i.test(subject)) return "Which detail from the conversation changed your recommendation?";
+  if (/\b(usability|research|test\w*|data)\b/i.test(subject)) return "What did you observe that changed your next decision?";
+  if (/\b(library|built|created|design\w*)\b/i.test(subject)) return "Which alternative did you rule out, and why?";
+  return [
+    "What was at stake, and what did you do personally?",
+    "What made this difficult, and how did you choose a way forward?",
+    "What changed for the people involved? How did you know?",
+  ][index % 3];
+}
+
+export function wordCount(answer: string) {
+  return answer.trim().split(/\s+/).filter(Boolean).length;
+}
+
+export function practiceQuestions(items: InterviewPrepClipboardItem[], source = "") {
+  const outlines = new Set<string>();
+  const prompts = new Set<string>();
+  return items.map((item, index) => {
+    const notes = interviewNotes(item, index, source);
+    let prompt = practicePrompt(notes.question, notes.evidence, index);
+    if (prompts.has(prompt)) prompt = practicePrompt("", undefined, index);
+    if (prompts.has(prompt)) prompt = "What detail best illustrates your role in this example?";
+    prompts.add(prompt);
+    if (notes.outline && outlines.has(notes.outline)) {
+      notes.outline = [0, 1, 2].map(offset => practiceOutline("", index + offset)).find(option => !outlines.has(option));
+    }
+    if (notes.outline) outlines.add(notes.outline);
+    return { ...notes, prompt };
+  });
+}
+
+export function formatInterviewPrepForClipboard(items: InterviewPrepClipboardItem[], source = "", answers: readonly string[] = []) {
+  return practiceQuestions(items, source)
+    .map(({ question, evidence, notes, outline, followUps }, index) => {
+      const answer = answers[index]?.trim();
+      if (!answer && !question && !notes.length && !evidence && !followUps.length) return "";
       const heading = question || `Interview question ${index + 1}`;
       return [
         `${index + 1}. ${heading}`,
         evidence && `From your resume — ${evidence}`,
         ...notes.map((bullet) => `- ${bullet}`),
-        outline && `Practice answer (fill in your details) — ${outline}`,
+        answer ? `My answer — ${answer}` : outline && `Practice answer (fill in your details) — ${outline}`,
         ...followUps.map((line) => `Follow-up — ${line}`),
       ].filter(Boolean).join("\n");
     })

@@ -3,7 +3,7 @@
 import { SessionBoundary } from "../components/SessionBoundary";
 import { EditReview, ReadingCopy, ReviewLandscape, ReviewTools, useStudioReview } from "./ReviewDesk";
 import { Reader } from "./Reader";
-import { FitGuide, exampleResume, exampleTarget } from "./StudioDetails";
+import { FitGuide, KeywordMap, exampleResume, exampleTarget } from "./StudioDetails";
 import { clearReview } from "../lib/reviewJournal";
 import { ProofDialog } from "./ProofDialog";
 import { checkWithWakeRetry } from "../lib/wakeRetry";
@@ -34,7 +34,7 @@ import {
   type ExportFormat,
 } from "../lib/exportFormats";
 import { buildWorkflowExportPayload } from "../lib/exportPayload";
-import { formatInterviewPrepForClipboard, interviewNotes } from "../lib/generatedAssets";
+import { formatInterviewPrepForClipboard, practiceQuestions, wordCount } from "../lib/generatedAssets";
 import {
   derivePreviewPanelState,
   previewStatusTone,
@@ -239,10 +239,6 @@ type AccountStatus = {
 type ExportNotice = { format: ExportFormat; label: string };
 type ReviewDecision = "reviewed" | "edit";
 type WorkflowAccessToken = { accessToken: string; expiresAt: number };
-
-function Pill({ text, kind }: { text: string; kind: "good" | "bad" }) {
-  return <span className={`pill ${kind}`}>{text}</span>;
-}
 
 function StudioMetric({
   label,
@@ -958,6 +954,9 @@ export default function Page() {
   const [previewUploadError, setPreviewUploadError] = useState("");
   const [sourcePreviewText, setSourcePreviewText] = useState("");
   const [result, storeResult] = useState<TailorResult | null>(null);
+  // Rehearsals stay in memory. Never serialize them into history or send them to a provider.
+  const [manualPrep, setManualPrep] = useState("");
+  const [answers, setAnswers] = useState<string[]>([]);
   const [reviewDecisions, setReviewDecisions] = useState<Record<string, ReviewDecision>>({});
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadFormat, setDownloadFormat] = useState<ExportFormat>("pdf");
@@ -1023,6 +1022,8 @@ export default function Page() {
   const showPaper = review.showPaper;
   const setResult = useCallback((next: TailorResult | null) => {
     storeResult(next);
+    setAnswers([]);
+    setManualPrep("");
     resetReview();
   }, [resetReview]);
   const { loadHistory, saveHistory, loadSyncedHistoryIds, saveSyncedHistoryIds, forMerge, recoverLocal } =
@@ -1794,7 +1795,8 @@ export default function Page() {
   const score = result?.score_summary?.fit_after ?? result?.fit_score_after?.score ?? result?.fit_score?.score;
   const presentKeywords = result?.fit_score_after?.present ?? result?.fit_score?.present ?? [];
   const missingKeywords = result?.fit_score_after?.missing ?? result?.fit_score?.missing ?? [];
-  const atsIssues = result?.ats_after?.issues ?? [];
+  const atsIssues = [...(result?.ats_after?.issues ?? [])].sort((a, b) =>
+    Number(b.severity?.toLowerCase() === "high") - Number(a.severity?.toLowerCase() === "high"));
   const gapEvidence = result?.gap_analysis?.evidence_to_add ?? [];
   const interviewPrep = result?.interview_prep ?? [];
   const warnings = result?.warnings ?? [];
@@ -2696,21 +2698,22 @@ export default function Page() {
   }
 
   async function copyInterviewPrep() {
-    const prep = formatInterviewPrepForClipboard(interviewPrep, sourcePreviewText);
+    const prep = formatInterviewPrepForClipboard(interviewPrep, sourcePreviewText, answers);
     if (!prep) return;
+    setManualPrep("");
     setAssetCopyState("Copying interview prep...");
     if (await writeClipboardText(prep)) {
       setAssetCopyState("Interview prep copied");
       window.setTimeout(() => setAssetCopyState(""), 1800);
       return;
     }
-    document.querySelectorAll<HTMLDetailsElement>("#generated-interview-prep-copy details").forEach((row) => { row.open = true; });
-    if (selectGeneratedAssetText("generated-interview-prep-copy")) {
-      setAssetCopyState("Interview prep selected");
-      window.setTimeout(() => setAssetCopyState(""), 2400);
-      return;
-    }
-    setAssetCopyState("Copy unavailable");
+    setManualPrep(prep);
+    setAssetCopyState("");
+    requestAnimationFrame(() => {
+      const field = document.querySelector<HTMLTextAreaElement>("#manual-prep");
+      field?.focus();
+      field?.select();
+    });
   }
 
   const firstTargetLine = activeTargetValue.split(/\r?\n/).map((line) => line.trim()).find(Boolean) || "";
@@ -4123,12 +4126,7 @@ export default function Page() {
             <a className={`rail-item ${atsRailActive ? "active" : ""}`} href="#ats" onClick={() => setActiveTab("ats")}><RoleForgeIcon name="scan" size={15} /> ATS check</a>
             <a className={`rail-item ${coverRailActive ? "active" : ""}`} href="#cover-letter" onClick={(event) => { event.preventDefault(); openGeneratedAsset("cover"); }}><RoleForgeIcon name="mail" size={15} /> Cover letter</a>
             <a className={`rail-item ${interviewRailActive ? "active" : ""}`} href="#interview-prep" onClick={(event) => { event.preventDefault(); openGeneratedAsset("interview"); }}><RoleForgeIcon name="briefcase" size={15} /> Interview prep</a>
-            </> : <>
-              <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="sparkle" size={15} /> AI tailor</span>
-              <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="scan" size={15} /> ATS check</span>
-              <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="mail" size={15} /> Cover letter</span>
-              <span className="rail-item studio-rail-unavailable" aria-disabled="true"><RoleForgeIcon name="briefcase" size={15} /> Interview prep</span>
-            </>}
+            </> : null}
             <div className="rail-divider" />
             <div className="rail-section-title">Workspace</div>
             <Link className="rail-item" href="/home"><RoleForgeIcon name="doc" size={15} /> Projects</Link>
@@ -4151,7 +4149,7 @@ export default function Page() {
                 <button type="button" onClick={tryExample}><RoleForgeIcon name="file" size={16}/>Try a sample resume and job</button>
                 <small>Fictional example · Only tailoring uses a run.</small>
               </div>}
-              <div className="studio-run-summary">{accountPlanValue} · {accountUsageValue} · {accountUsageCaption}</div></div> : intakePanel) : null}
+              <div className="studio-run-summary">{accountPlanValue} · {accountUsageValue}{accountStatus?.usage?.monthlyRunLimit != null ? " " : " · "}{accountUsageCaption}</div></div> : intakePanel) : null}
             {!hasActiveWorkspace && <StudioFirstRunGuide viewer={formatViewer} selected={selectedTemplateSlug} onSelect={(slug) => { setSelectedTemplateSlug(slug); saveResumeTemplatePreference(slug); }} />}
             {hasActiveWorkspace && <>
             {hasTailoredDraft && <ReviewLandscape title={targetLabel} name={activeResumeName}/>}
@@ -4465,14 +4463,8 @@ export default function Page() {
                   </div>
                   <p>{runTarget || activeTargetValue || "Add a job description or public posting URL to give RoleForge a role target."}</p>
                 </div>
-                <div className="kw-section">
-                  <div className="kw-label">Matched <span className="kw-count">{presentKeywords.length}</span></div>
-                  <div className="kw-row">{presentKeywords.length ? presentKeywords.slice(0, 16).map((keyword) => <Pill key={`matched-${keyword}`} text={keyword} kind="good" />) : <span className="field-hint">{result ? "No matching terms reported." : "Matched keywords appear after tailoring."}</span>}</div>
-                </div>
-                <div className="kw-section">
-                  <div className="kw-label">Missing <span className="kw-count miss">{missingKeywords.length}</span></div>
-                  <div className="kw-row">{missingKeywords.length ? missingKeywords.slice(0, 16).map((keyword) => <Pill key={`missing-${keyword}`} text={keyword} kind="bad" />) : <span className="field-hint">{result ? "No missing terms reported." : "Missing keywords appear after tailoring."}</span>}</div>
-                </div>
+                {result && <KeywordMap key={reviewId} matched={presentKeywords} missing={missingKeywords}
+                  target={runTarget || activeTargetValue} draft={result.tailored_text ?? ""} />}
                 {gapEvidence.length ? (
                   <div className="kw-section">
                     <div className="kw-label">Evidence to add <span className="kw-count">{gapEvidence.length}</span></div>
@@ -4488,6 +4480,7 @@ export default function Page() {
                   <h2 id="readability-title">ATS readability</h2>
                   {atsScore != null && <span>{atsScore}<small>/100</small></span>}
                 </header>
+                {atsScore != null && <meter className="ats-meter" aria-label="ATS readability" min={0} max={100} value={atsScore}/>}
                 <p className="ats-explanation">This checks headings, contact details and text formatting. Job fit measures keyword overlap. Neither predicts a hiring decision.</p>
                 {review.modified && <p className="ats-explanation">These results reflect the generated draft before your edits.</p>}
                 {atsIssues.length ? (
@@ -4542,22 +4535,54 @@ export default function Page() {
                 </article>
                 <article className={`generated-card ${interviewRailActive ? "active" : ""}${interviewPrep.length ? " filled" : ""}`} id="interview-prep">
                   <div className="generated-head"><RoleForgeIcon name="briefcase" size={14} /> Interview prep{interviewQuestionCount > 0 && <small>{interviewQuestionCount} {interviewQuestionCount === 1 ? "question" : "questions"}</small>}</div>
+                  {interviewPrep.length > 0 && <small className="prep-retention" id="prep-retention">Answers stay in this session. Use Copy prep before leaving or switching projects.</small>}
                   {interviewPrep.length ? (
                     <ul className="generated-list" id="generated-interview-prep-copy">
-                      {interviewPrep.map((item, index) => {
-                        const { question, evidence, notes, outline, followUps } = interviewNotes(item, index, sourcePreviewText);
+                      {practiceQuestions(interviewPrep, sourcePreviewText).map(({ question, evidence, notes, outline, followUps, prompt }, index) => {
+                        const answer = answers[index] ?? "";
+                        const count = wordCount(answer);
                         return (
                           <li key={`${question}-${index}`}>
                             <details>
                               <summary>
                                 <span className="practice-number" aria-hidden="true">{index + 1}</span>
-                                <span>{question || `Practice question ${index + 1}`}</span>
+                                <span>{question || `Practice question ${index + 1}`}{count > 0 && <small className="answer-started">Answer drafted</small>}</span>
                                 <RoleForgeIcon name="plus" size={16} />
                               </summary>
                               <div className="practice-body">
                                 {evidence && <div><strong>From your resume</strong><p>{evidence}</p></div>}
                                 {notes.length > 0 && <div><strong>Talking points</strong>{notes.map((note, i) => <p key={i}>{note}</p>)}</div>}
-                                {outline && <div><strong>Practice answer</strong><small>Replace the brackets with details from your experience.</small><p>{outline}</p></div>}
+                                <div className="answer-space">
+                                  <label htmlFor={`answer-${index}`}><strong>Practice answer</strong></label>
+                                  <p id={`cue-${index}`}>{prompt}</p>
+                                  <textarea id={`answer-${index}`} aria-label={`Your answer to question ${index + 1}`}
+                                    aria-describedby={`cue-${index} prep-retention`} value={answer} rows={4}
+                                    placeholder="Try saying it in your own words…"
+                                    onChange={(event) => {
+                                      const value = event.currentTarget.value;
+                                      setManualPrep("");
+                                      setAnswers(current => {
+                                        const next = current.slice();
+                                        next[index] = value;
+                                        return next;
+                                      });
+                                    }}/>
+                                  <div className="answer-tools">
+                                    <small>{count} {count === 1 ? "word" : "words"}{count > 0 && ` · about ${Math.ceil(count / 2)} sec aloud`}</small>
+                                    {outline && !answer && <button type="button" onClick={() => {
+                                      const next = answers.slice();
+                                      next[index] = outline;
+                                      setManualPrep("");
+                                      setAnswers(next);
+                                      const input = document.getElementById(`answer-${index}`) as HTMLTextAreaElement;
+                                      input.focus();
+                                      const slot = /\[[^\]]+\]/.exec(outline);
+                                      if (slot) requestAnimationFrame(() => input.setSelectionRange(slot.index, slot.index + slot[0].length));
+                                    }}>Use outline</button>}
+                                  </div>
+                                  {outline && !answer && <p className="answer-model">{outline}</p>}
+                                  {answer.includes("[") && <small>Replace the brackets with details from your experience.</small>}
+                                </div>
                                 {followUps.length > 0 && <div><strong>Follow-up</strong>{followUps.map((line, i) => <p key={i}>{line}</p>)}</div>}
                               </div>
                             </details>
@@ -4572,12 +4597,15 @@ export default function Page() {
                     {interviewPrep.length ? (
                       <>
                         {!interviewRailActive && <button className="btn btn-soft btn-sm" type="button" onClick={() => openGeneratedAsset("interview")}><RoleForgeIcon name="edit" size={12} />Open</button>}
-                        <button className="btn btn-soft btn-sm" type="button" onClick={() => void copyInterviewPrep()}><RoleForgeIcon name="copy" size={12} />Copy prep</button>
+                        <button className="btn btn-soft btn-sm" type="button" onClick={() => void copyInterviewPrep()}><RoleForgeIcon name="copy" size={12} />{assetCopyState === "Interview prep copied" ? "Copied" : "Copy prep"}</button>
                       </>
                     ) : (
                       <span className="generated-action-note">Ready after tailoring</span>
                     )}
                   </div>
+                  {manualPrep && <label className="manual-prep">Copy the selected text
+                    <textarea id="manual-prep" readOnly rows={5} value={manualPrep} onFocus={e => e.currentTarget.select()} />
+                  </label>}
                 </article>
               </div>
             </section>

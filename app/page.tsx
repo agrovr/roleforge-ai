@@ -321,7 +321,7 @@ function StudioPreview({ studioHref }: Pick<LandingLinks, "studioHref">) {
       <div className="section-inner">
         <div className="story-title">
           <h2>Try the <em>studio.</em></h2>
-          <p>Try an edit on Maya’s resume and preview a sample PDF. No upload or sign-up needed.</p>
+          <p>Write your own edit, check it against the job and compare drafts. No sign-up needed.</p>
         </div>
         <DeferredLandingStudioDemo studioHref={studioHref} />
       </div>

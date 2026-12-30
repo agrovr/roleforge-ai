@@ -1,5 +1,7 @@
 "use client";
 
+import { PublicAccountMenu } from "../components/PublicAccountMenu";
+import { parseResumeText } from "../lib/previewResume";
 import { StudioSky } from "../components/StudioSky";
 import { RoleForgeIcon } from "../components/RoleForgeIcons";
 import Link from "next/link";
@@ -15,7 +17,25 @@ import { usageProgressPercent, type AccountUsage } from "../lib/usage";
 
 function ResumeExcerpt({ run }: { run: SavedHistoryItem }) {
   const text = projectResumeText(run);
-  return <div className="home-resume" aria-hidden="true">{text ? <pre>{text.slice(0, 1800)}</pre> : <span>Resume preview unavailable<br />Open the saved run to view its files.</span>}</div>;
+  const resume = parseResumeText(text.slice(0, 2400));
+  const format = typeof run.snapshot?.templateName === "string" ? run.snapshot.templateName.toLowerCase() : "";
+  return (
+    <div className="home-resume" data-format={format} aria-hidden="true">
+      {resume ? (
+        <div className="home-manuscript">
+          <b>{resume.name}</b>
+          {resume.role && <em>{resume.role}</em>}
+          {resume.sections.slice(0, 4).map(({title, lines}, index) => (
+            <div key={index}>
+              <strong>{title}</strong>
+              {lines.slice(0, 5).map((line, i) => <div key={i}>{line}</div>)}
+            </div>
+          ))}
+        </div>
+      ) : text ? <pre>{text.slice(0, 1800)}</pre> :
+        <span>Resume preview unavailable<br />Open the saved run to view its files.</span>}
+    </div>
+  );
 }
 
 export function ProjectHome({ name, initialPage, usage, scope }: { scope: string; name: string; initialPage: SavedRunsPage | null; usage: AccountUsage | null }) {
@@ -66,8 +86,8 @@ export function ProjectHome({ name, initialPage, usage, scope }: { scope: string
   return <main className="home-page">
     <a className="site-skip-link" href="#workspace">Skip to projects</a>
     <div className="home-content">
-      <SiteHeader active="projects" signedIn studioHref="/app"><Link className="home-account" href="/settings" prefetch={false}>My account</Link></SiteHeader>
-      <section className="home-greeting" id="workspace" tabIndex={-1}>
+      <SiteHeader active="projects" signedIn studioHref="/app"><PublicAccountMenu signedInFallback /></SiteHeader>
+      <section className="home-greeting" data-returning={projects.length > 0} id="workspace" tabIndex={-1}>
         <div className="home-intro">
           <span className="home-eyebrow">Your workspace</span>
           <h1>{name ? <>Welcome back, <em>{name.split(" ")[0]}.</em></> : <>Your <em>projects.</em></>}</h1>
@@ -76,7 +96,7 @@ export function ProjectHome({ name, initialPage, usage, scope }: { scope: string
             <Link className="home-button" href="/app#target" prefetch={false}><RoleForgeIcon name="target" size={16}/>Start from a job</Link>
           </div>
         </div>
-        <StudioSky />
+        {!projects.length && <StudioSky />}
       </section>
       <div className="project-overview">
         {latest ? <section className="home-continue" aria-labelledby="continue-title">
@@ -105,7 +125,7 @@ export function ProjectHome({ name, initialPage, usage, scope }: { scope: string
       </div>
       <section aria-labelledby="projects-title" aria-busy={loading} data-layout={layout}>
         <div className="home-section-heading">
-          <h2 id="projects-title">{projects.length ? "Your projects" : "Project library"}</h2>
+          <h2 id="projects-title">Project library</h2>
           {projects.length > 0 && <div className="project-tools">
             <label className="project-search"><RoleForgeIcon name="search" size={16} /><input type="search" placeholder="Search projects" aria-label="Search loaded projects by title, role or file" value={query} onChange={event => setQuery(event.target.value)} /></label>
             <div role="group" aria-label="Project layout">
@@ -127,7 +147,7 @@ export function ProjectHome({ name, initialPage, usage, scope }: { scope: string
             <option value="title">Title</option><option value="fit">Highest fit</option>
           </select></label>
           {(search || filter !== "All") && <button className="home-text-button" onClick={() => { setQuery(""); setFilter("All"); }}>Reset filters</button>}
-        <p role="status" className="home-filter-help">{visible.length} of {projects.length} projects {nextOffset === null ? "saved" : "loaded"}. Active excludes archived projects.{nextOffset !== null ? " Load older runs to see more." : ""}</p></div>
+        <p role="status" className="home-filter-help">{(filter !== "All" || search) && <>{visible.length} of </>}{projects.length} {projects.length === 1 ? "project" : "projects"} {nextOffset === null ? "saved" : "loaded"}. {filter === "Active" && "Active excludes archived projects."}{nextOffset !== null ? " Load older runs to see more." : ""}</p></div>
         </>}
         {error && <p className="home-error" role="alert">{error}</p>}<p className="home-notice" role="status">{notice}</p>
         {visible.length ? <div className="home-project-grid">{visible.map((run) => <article className="home-project" data-status={run.applicationStatus} key={run.projectId || run.accountRunId || run.id}><ResumeExcerpt run={run} /><div className="home-project-info"><span className="home-status">{applicationStatusCopy(run.applicationStatus).label}</span><h3>{run.projectTitle || run.filename}</h3><p>{run.filename}</p><small>{projectDate(run.createdAt)} · {run.score}/100 fit</small>

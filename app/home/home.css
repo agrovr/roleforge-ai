@@ -157,3 +157,44 @@ html[data-theme] body .home-page .project-search input {background:transparent;b
 .home-page .home-empty {padding:clamp(24px,4vw,48px);background:var(--bg-alt);border:0}
 .home-empty h3 {font:500 clamp(22px,2.3vw,30px)/1.2 var(--font-display);letter-spacing:-.025em;color:var(--ink-0)}
 .home-empty p {max-width:48ch;margin:10px auto 0;color:var(--ink-2);line-height:1.55}
+
+/* Returning users can go straight to their last document. */
+.home-page {
+  & .home-greeting[data-returning=true] {
+    grid-template-columns:minmax(0,1fr);background:transparent;border-radius:0;
+    & .home-intro {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 24px;padding:10px 0}
+    & h1 {grid-column:1;font-size:clamp(34px,3.6vw,48px);margin:0}
+    & .home-actions {grid-area:1/2/3/3;align-self:center}
+    & .home-eyebrow {color:var(--ink-2)}
+    @media (max-width:800px) {
+      & .home-intro {grid-template-columns:minmax(0,1fr);padding:4px 0}
+      & .home-actions {grid-area:auto;margin-top:12px}
+    }
+  }
+  & .home-status {display:inline-flex;align-items:center;gap:7px;letter-spacing:.01em}
+  & .home-status::before {content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  & [data-status=exported] .home-status {color:var(--good)}
+  & [data-status=active] .home-status {color:var(--brand-dark)}
+  & [data-status=archived] .home-status {color:var(--ink-2)}
+  & [data-status=archived] .home-status::before {background:none;border:1px solid currentColor}
+  & .home-resume {container-type:inline-size}
+  & .home-manuscript {
+    overflow-wrap:anywhere;display:grid;gap:.8em;font:400 4.3cqi/1.5 var(--font-inter),sans-serif;
+    & b {font:600 9cqi/1.08 var(--font-fraunces),serif;letter-spacing:-.025em}
+    & em {margin-top:-.55em;font-style:normal;color:#384467}
+    & strong {display:block;padding-bottom:.28em;margin-bottom:.48em;text-transform:uppercase;
+      color:#35428a;letter-spacing:.1em;font-size:1.08em;border-bottom:1px solid #cdd3e1}
+    & div div + div {margin-top:.42em}
+  }
+  & .home-resume[data-format*=professional] .home-manuscript {
+    font-family:Georgia,serif;
+    & :is(b,em) {text-align:center}
+    & strong {color:#282d40;border-color:currentColor}
+  }
+  & .home-resume[data-format=essential] .home-manuscript b {font-family:var(--font-inter),sans-serif;font-weight:700}
+  & .home-resume[data-format*=technical] .home-manuscript :is(b,strong) {font-family:var(--font-inter),sans-serif;color:#213858}
+  & .home-resume[data-format*=studio] .home-manuscript b {color:#255c50;font-style:italic}
+  & .home-resume[data-format*="career pivot"] .home-manuscript :is(b,strong) {color:#724b5a}
+  & .home-resume[data-format*="early career"] .home-manuscript :is(b,strong) {color:#255c50}
+  & .home-resume[data-format*=studio] .home-manuscript strong {color:#255c50;border-color:#86bbae}
+}

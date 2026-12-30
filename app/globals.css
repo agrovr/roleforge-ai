@@ -6324,9 +6324,14 @@ html[data-theme="dark"] :where(
 /* Keep stale private views out of sight while revalidating a resumed tab. */
 body[data-session-check] > * { visibility: hidden !important; opacity: 0 !important; }
 body[data-session-check]::after {
-  content: "Checking your sign-in…  Retrying automatically if offline.";
+  content: "Checking your sign-in…";
+  color:var(--ink-1);background:var(--bg);
   position: fixed; inset: 0; display: grid; place-content: center;
   padding: 2rem; text-align: center; font: 500 1rem/1.55 var(--font-inter), sans-serif;
-  animation: session-check .2s .35s both;
+  animation: session-check .2s .35s both, session-retry 0s 4s forwards;
 }
 @keyframes session-check { from { opacity: 0 } to { opacity: 1 } }
+@keyframes session-retry { to { content: "Still checking your sign-in. Retrying automatically…"; } }
+@media (prefers-reduced-motion: reduce) {
+  body[data-session-check]::after { animation: none; content: "Checking your sign-in… Retrying automatically if offline."; }
+}
